@@ -1,0 +1,121 @@
+// Grafana Alloy — zbiera metryki i logi z serwera i wysyła je do Grafana Cloud (D29).
+// Uruchamiany profilem „monitoring” w deploy/compose.yml; adresy i klucz z deploy/.env (GRAFANA_CLOUD_*).
+// Opis i dashboardy: docs/monitoring.md.
+
+// ------------------------------------------------------------------ metryki
+
+// Backend (Spring Boot Actuator + Micrometer): HTTP, JVM, pula połączeń, czas generowania PDF.
+// /actuator/prometheus jest osiągalny tylko w sieci Dockera.
+prometheus.scrape "backend" {
+  targets         = [{ "__address__" = "backend:8080", "service" = "backend" }]
+  metrics_path    = "/actuator/prometheus"
+  scrape_interval = "60s"
+  forward_to      = [prometheus.relabel.instance.receiver]
+}
+
+// Serwer: CPU, pamięć, dysk, sieć. Na Mikrusie (LXC) część metryk sprzętowych może być niedostępna — to nie błąd.
+prometheus.exporter.unix "host" {
+  procfs_path = "/host/proc"
+  sysfs_path  = "/host/sys"
+  rootfs_path = "/host/root"
+
+  // tylko to, czego używają dashboardy i alerty — mniej serii w darmowym limicie
+  set_collectors = ["cpu", "loadavg", "meminfo", "filesystem", "diskstats", "netdev", "uname"]
+
+  filesystem {
+    fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|tmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+    mount_points_exclude = "^/(dev|proc|run|sys|var/lib/docker/.+)($|/)"
+  }
+}
+
+prometheus.scrape "host" {
+  targets         = prometheus.exporter.unix.host.targets
+  scrape_interval = "60s"
+  forward_to      = [prometheus.relabel.instance.receiver]
+}
+
+// Wspólna etykieta serwera — przy kilku środowiskach łatwo je rozróżnić w Grafanie.
+prometheus.relabel "instance" {
+  rule {
+    target_label = "instance"
+    replacement  = sys.env("MONITORING_INSTANCE")
+  }
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = sys.env("GRAFANA_CLOUD_PROMETHEUS_URL")
+    basic_auth {
+      username = sys.env("GRAFANA_CLOUD_PROMETHEUS_USER")
+      password = sys.env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}
+
+// ------------------------------------------------------------------ logi
+
+// Logi kontenerów projektu „showroom” (Caddy, frontend, backend, PostgreSQL).
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=showroom"]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  // własne logi Alloy nie są potrzebne w Grafanie
+  rule {
+    source_labels = ["service"]
+    regex         = "alloy"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.privacy.receiver]
+}
+
+// Prywatność (RODO): nie wysyłamy adresów IP ani e-maili — w projekcie celowo nie przechowujemy IP (CLAUDE.md,
+// analityka bez IP). Maskowanie odbywa się na serwerze, zanim log opuści maszynę.
+// Każde wyrażenie ma jedną grupę przechwytującą — to ją zastępuje „replace”.
+loki.process "privacy" {
+  // adresy e-mail
+  stage.replace {
+    expression = "([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[email]"
+  }
+  // IPv4
+  stage.replace {
+    expression = "(\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b)"
+    replace    = "[ip]"
+  }
+  // IPv6: pełny zapis (8 grup) albo skrócony z „::”. Godziny w rodzaju 22:22:39 nie pasują — mają tylko 3 grupy
+  // i nie zawierają „::”.
+  stage.replace {
+    expression = "(\\b(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}\\b|(?:[0-9A-Fa-f]{1,4}:){1,7}:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6})?|::(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6}))"
+    replace    = "[ip]"
+  }
+  stage.static_labels {
+    values = { instance = sys.env("MONITORING_INSTANCE") }
+  }
+  forward_to = [loki.write.grafana_cloud.receiver]
+}
+
+loki.write "grafana_cloud" {
+  endpoint {
+    url = sys.env("GRAFANA_CLOUD_LOKI_URL")
+    basic_auth {
+      username = sys.env("GRAFANA_CLOUD_LOKI_USER")
+      password = sys.env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}

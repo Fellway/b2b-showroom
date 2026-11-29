@@ -246,3 +246,18 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   Wybór w przeglądarce w wersji 3 magazynu: stare pozycje (pojedyncze rozmiary) łączone w rozmiarówki koloru,
   liczba paczek = największa podana ilość.
 - **Analityka:** `SELECTION_ADDED/REMOVED` jedno zdarzenie na rozmiarówkę (bez `variantId`).
+
+## D29. Monitoring w Grafana Cloud (plan darmowy) przez Grafana Alloy *(użytkownik, 2026-11-29)*
+- **Decyzja:** metryki, logi, dashboard i alerty w Grafana Cloud Free; na serwerze tylko agent Grafana Alloy
+  (usługa `alloy`, profil Compose `monitoring` — opcjonalny, wdrożenie działa bez niego). Szczegóły: `docs/monitoring.md`.
+- **Odrzucone:** własna Grafana + Prometheus + Loki na Mikrusie — za mało RAM i dysku (4 GB / 10 GB dzielone z aplikacją),
+  a monitoring padałby razem z serwerem.
+- **Metryki backendu:** Micrometer + `micrometer-registry-prometheus`, `/actuator/prometheus`. Endpoint otwarty w Spring
+  Security, ale nieosiągalny z internetu (Caddy przekazuje do backendu tylko `/api/*`, port 8080 niewystawiony).
+  Czasy odpowiedzi jako kilka progów SLO zamiast pełnego histogramu (mało serii w darmowym limicie); własna metryka
+  czasu generowania PDF (`showroom.linesheet.pdf.render`) w adapterze PDF — aplikacja i domena bez Micrometera.
+- **Prywatność:** logi przed wysłaniem maskowane na serwerze (IP → `[ip]`, e-mail → `[email]`) — zgodnie z zasadą „bez
+  IP”; stack w regionie UE; klucz z uprawnieniami tylko do zapisu.
+- **Alerty** w formacie Prometheus (`deploy/monitoring/alerts.yml`), dashboard JSON — oba w repozytorium i sprawdzane
+  w CI (promtool, `alloy fmt`, `docker compose config`). Dostępność z zewnątrz: Synthetic Monitoring w Grafana Cloud.
+- **Ryzyko:** Alloy ma dostęp do gniazda Dockera (logi kontenerów) — tylko oficjalny obraz z przypiętą wersją.

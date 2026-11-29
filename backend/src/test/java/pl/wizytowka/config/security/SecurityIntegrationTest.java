@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -69,6 +70,12 @@ class SecurityIntegrationTest {
     void publicPathsAreOpenAndAdminPathsRequireToken() throws Exception {
         mvc.perform(get("/api/v1/catalog/ping")).andExpect(status().isOk());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        // metryki dla Alloy (D29) — z internetu nieosiągalne, bo Caddy przekazuje do backendu tylko /api/*
+        mvc.perform(get("/actuator/prometheus"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("http_server_requests_seconds")))
+                .andExpect(content().string(containsString("application=\"b2b-showroom\"")));
+        mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/admin/ping"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))

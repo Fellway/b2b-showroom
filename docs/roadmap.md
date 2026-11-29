@@ -18,6 +18,7 @@
 | — | Wersja mobilna: katalog na telefonie, kluczowe akcje panelu (kupcy, zestawienia, szybkie zmiany modeli), PWA (D26) | ✅ 2026-11-26 |
 | — | Tabele rozmiarów marki, wymiary modeli, skład (włókna + %) i symbole pielęgnacji (D27) | ✅ 2026-11-29 |
 | — | Zestawienia tylko z pełnych rozmiarówek (model × kolor × paczki), PDF z wierszem na kolor (D28) | ✅ 2026-11-29 |
+| — | Monitoring: Grafana Cloud (Free) przez Alloy — metryki, logi z maskowaniem IP, dashboard, alerty (D29) | 🟡 przygotowane 2026-11-29, włączenie przy wdrożeniu |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
 CI na GitHubie: testy backendu (z bazą w Testcontainers), typy/lint/build frontendu, obrazy w GHCR z `main`. Repozytorium: [github.com/Fellway/b2b-showroom](https://github.com/Fellway/b2b-showroom).
@@ -77,7 +78,7 @@ i zapisz decyzje w `decisions.md`.
 ### Technika
 - **Testy end-to-end frontendu w CI**, automatyczny audyt dostępności (axe) i wydajności (Lighthouse).
 - **SEO dla nowych kupców** — sitemap, hreflang, podglądy linków (Open Graph) przy udostępnianiu w social media.
-- **Monitoring i alerty** (logi, metryki, błędy) po wdrożeniu.
+- ~~Monitoring i alerty~~ — przygotowane (D29, [monitoring.md](monitoring.md)); włączenie razem z wdrożeniem.
 
 ### Marka i prawo
 - **Strona „O marce”** — szyte w Polsce, autorski design, warunki współpracy (ważne dla nowych kupców z Instagrama).
@@ -94,6 +95,8 @@ zestawienia jako mini-CRM.
 - [x] `SHOWROOM_RATE_LIMIT_ENABLED` nie wyłączony — wymuszone w `deploy/compose.yml`
 - [ ] Kopie zapasowe bazy i magazynu plików — `deploy/backup.sh` w cronie + kopia poza serwerem
 - [ ] Odtworzenie z kopii przećwiczone
+- [ ] Monitoring: konto Grafana Cloud (region UE), `COMPOSE_PROFILES=monitoring` i klucze w `deploy/.env`, import
+  dashboardu i alertów, kontakt e-mail, test dostępności z zewnątrz (`docs/monitoring.md`)
 - [ ] SMTP dla e-maili kont kupców (`SMTP_*`, `SHOWROOM_MAIL_FROM`), SPF i DKIM na domenie nadawcy; test: rejestracja → e-mail dochodzi.
   Konto Brevo założone, wysyłka sprawdzona lokalnie (2026-11-25, nadawca tymczasowo z hotmail) — zostało: własna
   domena w Brevo z DKIM/DMARC i osobny klucz SMTP dla produkcji.

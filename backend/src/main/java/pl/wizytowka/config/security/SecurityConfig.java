@@ -81,6 +81,9 @@ class SecurityConfig {
                         // katalog publiczny bez cen i EAN (D23) — te są tylko pod /api/v1/buyer/**
                         .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**", "/api/v1/media/**", "/api/v1/contact/**", "/api/v1/legal/**",
                                 "/actuator/health", "/actuator/health/**").permitAll()
+                        // metryki dla Grafana Alloy w sieci Dockera; z internetu nieosiągalne — Caddy przekazuje
+                        // do backendu wyłącznie /api/* (D29)
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/analytics/events",
                                 "/api/v1/admin/auth/login", "/api/v1/admin/auth/refresh",
                                 "/api/v1/admin/auth/logout").permitAll()

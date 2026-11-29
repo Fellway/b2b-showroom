@@ -189,6 +189,14 @@ Panel (`/admin`, JWT):
 | Analityka | `GET /admin/analytics/summary?from=&to=` |
 | Konta (ADMIN) | `GET/POST /admin/users`, `PUT /admin/users/{id}`, `POST /admin/users/{id}/enable` · `/disable` · `/password` |
 
+## Actuator i metryki (D29)
+
+- `/actuator/health` — healthcheck obrazu Dockera i skryptów deweloperskich.
+- `/actuator/prometheus` — metryki dla Grafana Alloy (`docs/monitoring.md`): `http_server_requests_seconds` z progami
+  100 ms / 300 ms / 1 s / 3 s, JVM, Hikari, `showroom_linesheet_pdf_render_seconds` (progi 1 / 3 / 10 s); etykieta
+  `application=b2b-showroom`. Bez uwierzytelnienia, bo jest osiągalny tylko w sieci Dockera — Caddy przekazuje do
+  backendu wyłącznie `/api/*`. Pozostałe endpointy Actuatora: `denyAll`.
+
 ## Testy
 
 | Rodzaj | Gdzie | Narzędzia |

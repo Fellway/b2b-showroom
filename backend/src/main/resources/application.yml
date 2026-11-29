@@ -44,7 +44,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        # /actuator/** nie jest dostępne z internetu: Caddy kieruje do backendu wyłącznie /api/* (D29)
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      # kilka progów zamiast pełnego histogramu — mało serii (limit darmowego Grafana Cloud), a wystarcza do alertów
+      slo:
+        http.server.requests: 100ms,300ms,1s,3s
+        showroom.linesheet.pdf.render: 1s,3s,10s
 
 showroom:
   storage:

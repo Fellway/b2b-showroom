@@ -68,10 +68,35 @@ jobs:
       - run: npm run lint
       - run: npx next build
 
+  deploy-config:
+    name: Wdrożenie — compose i Alloy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v5
+      # wzór .env z przykładowymi wartościami wymaganymi przez compose — sprawdzamy składnię, nie sekrety
+      - name: docker compose config (z monitoringiem i bez)
+        run: |
+          cp .env.example .env
+          sed -i 's/^SHOWROOM_DOMAIN=.*/SHOWROOM_DOMAIN=example.test/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=x/; s/^SHOWROOM_JWT_SECRET=.*/SHOWROOM_JWT_SECRET=x/; s/^SMTP_HOST=.*/SMTP_HOST=smtp.example.test/' .env
+          docker compose config --quiet
+          docker compose --profile monitoring config --quiet
+          rm .env
+      - name: Składnia konfiguracji Grafana Alloy
+        run: |
+          image=$(grep -oP 'image: \Kgrafana/alloy:\S+' compose.yml)
+          docker run --rm -v "$PWD/monitoring:/cfg:ro" "$image" fmt /cfg/config.alloy > /dev/null
+      - name: Reguły alertów (promtool) i dashboard (JSON)
+        run: |
+          docker run --rm -v "$PWD/monitoring:/cfg:ro" --entrypoint promtool prom/prometheus:v3.5.0 check rules /cfg/alerts.yml
+          jq empty monitoring/dashboard-showroom.json
+
   images:
     name: Obrazy → GHCR
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [backend, frontend]
+    needs: [backend, frontend, deploy-config]
     runs-on: ubuntu-latest
     permissions:
       contents: read
