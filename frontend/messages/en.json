@@ -362,5 +362,111 @@
       "dismiss": "Got it",
       "error": "Could not save — please try again."
     }
+  },
+  "specs": {
+    "composition": "Composition",
+    "care": "Care",
+    "measurements": "Garment measurements",
+    "measurementsHint": "Finished garment measurements in cm, measured flat (circumference is about twice the width).",
+    "sizeChart": "Size chart",
+    "sizeChartHint": "Body measurements in cm each size is made for — {category}.",
+    "size": "Size",
+    "fiber": {
+      "COTTON": "cotton",
+      "LINEN": "linen",
+      "HEMP": "hemp",
+      "SILK": "silk",
+      "WOOL": "wool",
+      "CASHMERE": "cashmere",
+      "ALPACA": "alpaca",
+      "MOHAIR": "mohair",
+      "ANGORA": "angora",
+      "CAMEL": "camel",
+      "VISCOSE": "viscose",
+      "MODAL": "modal",
+      "LYOCELL": "lyocell",
+      "CUPRO": "cupro",
+      "ACETATE": "acetate",
+      "TRIACETATE": "triacetate",
+      "POLYESTER": "polyester",
+      "POLYAMIDE": "polyamide",
+      "ACRYLIC": "acrylic",
+      "MODACRYLIC": "modacrylic",
+      "ELASTANE": "elastane",
+      "ELASTODIENE": "elastodiene",
+      "POLYPROPYLENE": "polypropylene",
+      "METAL": "metal fibre",
+      "METALLISED": "metallised fibre",
+      "OTHER": "other fibres"
+    },
+    "part": {
+      "SHELL": "Main fabric",
+      "LINING": "Lining",
+      "TRIM": "Trims"
+    },
+    "garment": {
+      "TOTAL_LENGTH": "Total length",
+      "SHOULDER_WIDTH": "Shoulder width",
+      "BUST_WIDTH": "Bust width",
+      "WAIST_WIDTH": "Waist width",
+      "HIP_WIDTH": "Hip width",
+      "HEM_WIDTH": "Hem width",
+      "SLEEVE_LENGTH": "Sleeve length",
+      "INSIDE_LEG": "Inside leg"
+    },
+    "body": {
+      "HEIGHT": "Height",
+      "BUST": "Bust",
+      "UNDERBUST": "Underbust",
+      "WAIST": "Waist",
+      "HIPS": "Hips",
+      "INSIDE_LEG": "Inside leg"
+    },
+    "careSymbol": {
+      "group": {
+        "washing": "Washing",
+        "bleaching": "Bleaching",
+        "drying": "Tumble drying",
+        "ironing": "Ironing",
+        "professional": "Professional cleaning"
+      },
+      "washing": {
+        "WASH_95": "Machine wash at max. 95°C",
+        "WASH_60": "Machine wash at max. 60°C",
+        "WASH_60_GENTLE": "Machine wash at max. 60°C, gentle cycle",
+        "WASH_40": "Machine wash at max. 40°C",
+        "WASH_40_GENTLE": "Machine wash at max. 40°C, gentle cycle",
+        "WASH_40_VERY_GENTLE": "Machine wash at max. 40°C, very gentle cycle",
+        "WASH_30": "Machine wash at max. 30°C",
+        "WASH_30_GENTLE": "Machine wash at max. 30°C, gentle cycle",
+        "WASH_30_VERY_GENTLE": "Machine wash at max. 30°C, very gentle cycle",
+        "HAND_WASH": "Hand wash",
+        "DO_NOT_WASH": "Do not wash"
+      },
+      "bleaching": {
+        "ANY_BLEACH": "Any bleach allowed",
+        "OXYGEN_ONLY": "Oxygen bleach only (non-chlorine)",
+        "DO_NOT_BLEACH": "Do not bleach"
+      },
+      "drying": {
+        "TUMBLE_NORMAL": "Tumble dry, normal temperature",
+        "TUMBLE_LOW": "Tumble dry, low temperature",
+        "DO_NOT_TUMBLE_DRY": "Do not tumble dry"
+      },
+      "ironing": {
+        "IRON_HIGH": "Iron at max. 200°C",
+        "IRON_MEDIUM": "Iron at max. 150°C",
+        "IRON_LOW": "Iron at max. 110°C, no steam",
+        "DO_NOT_IRON": "Do not iron"
+      },
+      "professional": {
+        "DRY_CLEAN_P": "Professional dry cleaning (P)",
+        "DRY_CLEAN_P_GENTLE": "Gentle professional dry cleaning (P)",
+        "DRY_CLEAN_F": "Professional dry cleaning in hydrocarbons (F)",
+        "DRY_CLEAN_F_GENTLE": "Gentle dry cleaning in hydrocarbons (F)",
+        "WET_CLEAN": "Professional wet cleaning (W)",
+        "DO_NOT_DRY_CLEAN": "Do not dry clean"
+      }
+    }
   }
 }

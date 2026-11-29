@@ -362,5 +362,111 @@
       "dismiss": "Rozumím",
       "error": "Nepodařilo se uložit — zkuste to znovu."
     }
+  },
+  "specs": {
+    "composition": "Složení",
+    "care": "Péče",
+    "measurements": "Rozměry modelu",
+    "measurementsHint": "Rozměry hotového výrobku v cm, měřeno naplocho (obvod je přibližně dvojnásobek šířky).",
+    "sizeChart": "Tabulka velikostí",
+    "sizeChartHint": "Tělesné míry v cm, pro které je velikost určena — {category}.",
+    "size": "Velikost",
+    "fiber": {
+      "COTTON": "bavlna",
+      "LINEN": "len",
+      "HEMP": "konopí",
+      "SILK": "hedvábí",
+      "WOOL": "vlna",
+      "CASHMERE": "kašmír",
+      "ALPACA": "alpaka",
+      "MOHAIR": "mohér",
+      "ANGORA": "angora",
+      "CAMEL": "velbloudí srst",
+      "VISCOSE": "viskóza",
+      "MODAL": "modal",
+      "LYOCELL": "lyocel",
+      "CUPRO": "kupro",
+      "ACETATE": "acetát",
+      "TRIACETATE": "triacetát",
+      "POLYESTER": "polyester",
+      "POLYAMIDE": "polyamid",
+      "ACRYLIC": "akryl",
+      "MODACRYLIC": "modakryl",
+      "ELASTANE": "elastan",
+      "ELASTODIENE": "elastodien",
+      "POLYPROPYLENE": "polypropylen",
+      "METAL": "kovové vlákno",
+      "METALLISED": "metalizované vlákno",
+      "OTHER": "ostatní vlákna"
+    },
+    "part": {
+      "SHELL": "Svrchní materiál",
+      "LINING": "Podšívka",
+      "TRIM": "Doplňky"
+    },
+    "garment": {
+      "TOTAL_LENGTH": "Celková délka",
+      "SHOULDER_WIDTH": "Šířka ramen",
+      "BUST_WIDTH": "Šířka přes prsa",
+      "WAIST_WIDTH": "Šířka v pase",
+      "HIP_WIDTH": "Šířka přes boky",
+      "HEM_WIDTH": "Šířka spodního okraje",
+      "SLEEVE_LENGTH": "Délka rukávu",
+      "INSIDE_LEG": "Vnitřní délka nohavice"
+    },
+    "body": {
+      "HEIGHT": "Výška",
+      "BUST": "Obvod hrudníku",
+      "UNDERBUST": "Obvod pod prsy",
+      "WAIST": "Obvod pasu",
+      "HIPS": "Obvod boků",
+      "INSIDE_LEG": "Vnitřní délka nohy"
+    },
+    "careSymbol": {
+      "group": {
+        "washing": "Praní",
+        "bleaching": "Bělení",
+        "drying": "Sušení v bubnové sušičce",
+        "ironing": "Žehlení",
+        "professional": "Profesionální čištění"
+      },
+      "washing": {
+        "WASH_95": "Praní při max. 95 °C",
+        "WASH_60": "Praní při max. 60 °C",
+        "WASH_60_GENTLE": "Praní při max. 60 °C, šetrný program",
+        "WASH_40": "Praní při max. 40 °C",
+        "WASH_40_GENTLE": "Praní při max. 40 °C, šetrný program",
+        "WASH_40_VERY_GENTLE": "Praní při max. 40 °C, velmi šetrný program",
+        "WASH_30": "Praní při max. 30 °C",
+        "WASH_30_GENTLE": "Praní při max. 30 °C, šetrný program",
+        "WASH_30_VERY_GENTLE": "Praní při max. 30 °C, velmi šetrný program",
+        "HAND_WASH": "Ruční praní",
+        "DO_NOT_WASH": "Neprat"
+      },
+      "bleaching": {
+        "ANY_BLEACH": "Bělení povoleno",
+        "OXYGEN_ONLY": "Pouze kyslíková bělidla (bez chloru)",
+        "DO_NOT_BLEACH": "Nebělit"
+      },
+      "drying": {
+        "TUMBLE_NORMAL": "Sušení v sušičce, normální teplota",
+        "TUMBLE_LOW": "Sušení v sušičce, snížená teplota",
+        "DO_NOT_TUMBLE_DRY": "Nesušit v bubnové sušičce"
+      },
+      "ironing": {
+        "IRON_HIGH": "Žehlit při max. 200 °C",
+        "IRON_MEDIUM": "Žehlit při max. 150 °C",
+        "IRON_LOW": "Žehlit při max. 110 °C, bez páry",
+        "DO_NOT_IRON": "Nežehlit"
+      },
+      "professional": {
+        "DRY_CLEAN_P": "Chemické čištění (P)",
+        "DRY_CLEAN_P_GENTLE": "Šetrné chemické čištění (P)",
+        "DRY_CLEAN_F": "Čištění v uhlovodících (F)",
+        "DRY_CLEAN_F_GENTLE": "Šetrné čištění v uhlovodících (F)",
+        "WET_CLEAN": "Profesionální mokré čištění (W)",
+        "DO_NOT_DRY_CLEAN": "Nečistit chemicky"
+      }
+    }
   }
 }

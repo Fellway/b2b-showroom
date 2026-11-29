@@ -362,5 +362,111 @@
       "dismiss": "Rozumiem",
       "error": "Nie udało się zapisać — spróbuj ponownie."
     }
+  },
+  "specs": {
+    "composition": "Skład",
+    "care": "Pielęgnacja",
+    "measurements": "Wymiary modelu",
+    "measurementsHint": "Wymiary gotowego wyrobu w cm, mierzone na płasko (obwód to około dwukrotność szerokości).",
+    "sizeChart": "Tabela rozmiarów",
+    "sizeChartHint": "Wymiary ciała w cm, dla których przeznaczony jest rozmiar — {category}.",
+    "size": "Rozmiar",
+    "fiber": {
+      "COTTON": "bawełna",
+      "LINEN": "len",
+      "HEMP": "konopie",
+      "SILK": "jedwab",
+      "WOOL": "wełna",
+      "CASHMERE": "kaszmir",
+      "ALPACA": "alpaka",
+      "MOHAIR": "moher",
+      "ANGORA": "angora",
+      "CAMEL": "wielbłąd",
+      "VISCOSE": "wiskoza",
+      "MODAL": "modal",
+      "LYOCELL": "liocel",
+      "CUPRO": "miedziowy",
+      "ACETATE": "octan",
+      "TRIACETATE": "trójoctan",
+      "POLYESTER": "poliester",
+      "POLYAMIDE": "poliamid",
+      "ACRYLIC": "akryl",
+      "MODACRYLIC": "modakryl",
+      "ELASTANE": "elastan",
+      "ELASTODIENE": "elastodien",
+      "POLYPROPYLENE": "polipropylen",
+      "METAL": "włókno metalowe",
+      "METALLISED": "włókno metalizowane",
+      "OTHER": "inne włókna"
+    },
+    "part": {
+      "SHELL": "Materiał zasadniczy",
+      "LINING": "Podszewka",
+      "TRIM": "Wstawki"
+    },
+    "garment": {
+      "TOTAL_LENGTH": "Długość całkowita",
+      "SHOULDER_WIDTH": "Szerokość ramion",
+      "BUST_WIDTH": "Szerokość w biuście",
+      "WAIST_WIDTH": "Szerokość w talii",
+      "HIP_WIDTH": "Szerokość w biodrach",
+      "HEM_WIDTH": "Szerokość dołu",
+      "SLEEVE_LENGTH": "Długość rękawa",
+      "INSIDE_LEG": "Długość nogawki (wewn.)"
+    },
+    "body": {
+      "HEIGHT": "Wzrost",
+      "BUST": "Obwód biustu",
+      "UNDERBUST": "Obwód pod biustem",
+      "WAIST": "Obwód talii",
+      "HIPS": "Obwód bioder",
+      "INSIDE_LEG": "Długość nogi (wewn.)"
+    },
+    "careSymbol": {
+      "group": {
+        "washing": "Pranie",
+        "bleaching": "Wybielanie",
+        "drying": "Suszenie w suszarce",
+        "ironing": "Prasowanie",
+        "professional": "Czyszczenie profesjonalne"
+      },
+      "washing": {
+        "WASH_95": "Pranie w temp. do 95°C",
+        "WASH_60": "Pranie w temp. do 60°C",
+        "WASH_60_GENTLE": "Pranie w temp. do 60°C, program delikatny",
+        "WASH_40": "Pranie w temp. do 40°C",
+        "WASH_40_GENTLE": "Pranie w temp. do 40°C, program delikatny",
+        "WASH_40_VERY_GENTLE": "Pranie w temp. do 40°C, program bardzo delikatny",
+        "WASH_30": "Pranie w temp. do 30°C",
+        "WASH_30_GENTLE": "Pranie w temp. do 30°C, program delikatny",
+        "WASH_30_VERY_GENTLE": "Pranie w temp. do 30°C, program bardzo delikatny",
+        "HAND_WASH": "Pranie ręczne",
+        "DO_NOT_WASH": "Nie prać"
+      },
+      "bleaching": {
+        "ANY_BLEACH": "Dozwolone każde wybielanie",
+        "OXYGEN_ONLY": "Tylko wybielacze tlenowe (bez chloru)",
+        "DO_NOT_BLEACH": "Nie wybielać"
+      },
+      "drying": {
+        "TUMBLE_NORMAL": "Suszenie w suszarce, normalna temperatura",
+        "TUMBLE_LOW": "Suszenie w suszarce, obniżona temperatura",
+        "DO_NOT_TUMBLE_DRY": "Nie suszyć w suszarce bębnowej"
+      },
+      "ironing": {
+        "IRON_HIGH": "Prasowanie w temp. do 200°C",
+        "IRON_MEDIUM": "Prasowanie w temp. do 150°C",
+        "IRON_LOW": "Prasowanie w temp. do 110°C, bez pary",
+        "DO_NOT_IRON": "Nie prasować"
+      },
+      "professional": {
+        "DRY_CLEAN_P": "Czyszczenie chemiczne (P)",
+        "DRY_CLEAN_P_GENTLE": "Łagodne czyszczenie chemiczne (P)",
+        "DRY_CLEAN_F": "Czyszczenie w węglowodorach (F)",
+        "DRY_CLEAN_F_GENTLE": "Łagodne czyszczenie w węglowodorach (F)",
+        "WET_CLEAN": "Profesjonalne czyszczenie na mokro (W)",
+        "DO_NOT_DRY_CLEAN": "Nie czyścić chemicznie"
+      }
+    }
   }
 }

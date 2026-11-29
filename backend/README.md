@@ -141,7 +141,7 @@ Publiczne (bez cen i EAN — D23):
 | Metoda | Ścieżka | Opis |
 |---|---|---|
 | GET | `/catalog/products` | lista: `category`, `color`*, `size`*, `q`, `featured`, `sort` (`RECOMMENDED`, `NEWEST`, `PRICE_ASC`, `PRICE_DESC`), `page`, `pageSize` |
-| GET | `/catalog/products/{slug}` | karta produktu: kolory → warianty (rozmiar, SKU), zdjęcia |
+| GET | `/catalog/products/{slug}` | karta produktu: kolory → warianty (rozmiar, SKU), zdjęcia; specyfikacja (D27): `composition`, `care`, `careNote`, `measurements`, `sizeChart` (kody — nazwy tłumaczy frontend) |
 | GET | `/catalog/categories` · `/catalog/facets` | drzewo kategorii · filtry z liczbą produktów |
 | GET | `/media/products/**` | zdjęcia produktów (cache `immutable`) |
 | GET | `/contact/representatives` | opiekunowie handlowi |
@@ -180,6 +180,8 @@ Panel (`/admin`, JWT):
 | Warianty | `POST …/{id}/colors`, `DELETE …/{id}/colors/{colorId}`, `PUT …/{id}/colors/order`, `POST …/{id}/variants`, `PUT/DELETE …/{id}/variants/{variantId}` |
 | Zdjęcia | `POST …/{id}/images` (multipart), `DELETE …/{id}/images/{imageId}`, `PUT …/{id}/images/order`, `PUT …/{id}/images/{imageId}/color` |
 | Słowniki | `/admin/categories`, `/admin/colors`, `/admin/sizes` (GET, POST, PUT `/{id}`, DELETE `/{id}`) |
+| Specyfikacja (D27) | `PUT /admin/products/{id}/specification` (`{version, composition:[{part, fibers:[{fiber, percent}]}], care:{washing, bleaching, drying, ironing, professional}, measurements:[{sizeId, values:{TOTAL_LENGTH: 98.5}}]}`) |
+| Tabele rozmiarów (D27) | `GET /admin/size-charts`, `PUT /admin/size-charts/{categoryId}` (`{version?, columns:[BUST…], rows:[{sizeId, values:{BUST:{min, max?}}}]}` → stan po zapisie), `DELETE /admin/size-charts/{categoryId}` |
 | Opiekunowie | `/admin/sales-representatives` (CRUD) |
 | Zestawienia | `GET /admin/line-sheets`, `GET /admin/line-sheets/{id}`, `GET /admin/line-sheets/{id}/pdf` |
 | Dokumenty prawne | `GET /admin/legal`, `GET/PUT/DELETE /admin/legal/versions/{id}` (szkic), `POST /admin/legal/{terms|privacy}/drafts`, `POST /admin/legal/versions/{id}/publish` (`{version, requireAcceptance}`, tylko ADMIN) |

@@ -105,10 +105,11 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
         <Field label="Opis (polski)" className="md:col-span-2">
           <TextArea value={pl.description} maxLength={10000} rows={4} onChange={(e) => setPl("description", e.target.value)} />
         </Field>
-        <Field label="Skład (polski)" hint="Zostaw puste, jeśli nie znasz dokładnego składu.">
-          <TextInput value={pl.materialComposition} maxLength={500} onChange={(e) => setPl("materialComposition", e.target.value)} />
-        </Field>
-        <Field label="Pielęgnacja (polski)">
+        <Field
+          label="Dodatkowa uwaga o pielęgnacji (polski)"
+          hint="Np. „Prać na lewej stronie”. Skład i symbole prania ustawisz w kroku Specyfikacja."
+          className="md:col-span-2"
+        >
           <TextInput value={pl.careInstructions} maxLength={2000} onChange={(e) => setPl("careInstructions", e.target.value)} />
         </Field>
       </div>
@@ -151,8 +152,7 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
   const rows: { field: keyof TranslationDraft; label: string; multiline?: boolean; max: number }[] = [
     { field: "name", label: "Nazwa", max: 200 },
     { field: "description", label: "Opis", multiline: true, max: 10000 },
-    { field: "materialComposition", label: "Skład", max: 500 },
-    { field: "careInstructions", label: "Pielęgnacja", max: 2000 },
+    { field: "careInstructions", label: "Uwaga o pielęgnacji", max: 2000 },
   ];
 
   return (

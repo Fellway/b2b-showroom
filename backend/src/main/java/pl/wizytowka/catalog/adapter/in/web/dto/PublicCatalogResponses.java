@@ -6,6 +6,7 @@ import pl.wizytowka.catalog.application.view.CatalogFacetsView;
 import pl.wizytowka.catalog.application.view.CategoryView;
 import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
+import pl.wizytowka.catalog.domain.CareLabel;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,8 +42,11 @@ public final class PublicCatalogResponses {
                                         String styleCode,
                                         String name,
                                         String description,
-                                        String materialComposition,
-                                        String careInstructions,
+                                        List<ProductDetailView.CompositionPart> composition,
+                                        CareLabel care,
+                                        String careNote,
+                                        ProductDetailView.MeasurementTable measurements,
+                                        ProductDetailView.SizeChartTable sizeChart,
                                         CategoryRefResponse category,
                                         List<ColorOptionResponse> colors,
                                         List<ImageResponse> images) {
@@ -50,7 +54,7 @@ public final class PublicCatalogResponses {
         public static ProductDetailResponse of(ProductDetailView view) {
             ProductDetailView.CategoryRef category = view.category();
             return new ProductDetailResponse(view.id(), view.slug(), view.styleCode(), view.name(), view.description(),
-                    view.materialComposition(), view.careInstructions(),
+                    view.composition(), view.care(), view.careNote(), view.measurements(), view.sizeChart(),
                     category == null ? null : new CategoryRefResponse(category.id(), category.slug(), category.name()),
                     view.colors().stream().map(ColorOptionResponse::of).toList(),
                     view.images().stream().map(ImageResponse::of).toList());

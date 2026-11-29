@@ -22,6 +22,7 @@ import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.ColorOrderRe
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.ImageColorRequest;
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.ImageOrderRequest;
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.ProductRequest;
+import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.SpecificationRequest;
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.StatusChangeRequest;
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.VariantRequest;
 import pl.wizytowka.catalog.adapter.in.web.dto.AdminProductRequests.VariantUpdateRequest;
@@ -96,6 +97,13 @@ class AdminProductController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable UUID id) {
         products.delete(ProductId.of(id));
+    }
+
+    /** Skład, symbole konserwacji i wymiary modelu (D27). */
+    @PutMapping("/{id}/specification")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updateSpecification(@PathVariable UUID id, @Valid @RequestBody SpecificationRequest request) {
+        products.updateSpecification(ProductId.of(id), request.version(), request.toDomain());
     }
 
     @PostMapping("/{id}/status")

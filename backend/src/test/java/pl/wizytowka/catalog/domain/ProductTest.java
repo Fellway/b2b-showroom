@@ -166,7 +166,7 @@ class ProductTest {
         Product template = CatalogTestData.product();
 
         assertThatThrownBy(() -> Product.restore(template.id(), template.details(), ProductStatus.DRAFT, null,
-                List.of(), List.of(orphan), List.of(), 0)).isInstanceOf(ResourceNotFoundException.class);
+                List.of(), List.of(orphan), List.of(), ProductSpecification.empty(), 0)).isInstanceOf(ResourceNotFoundException.class);
     }
 
     private static void assertCode(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, String code) {

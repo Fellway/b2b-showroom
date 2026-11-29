@@ -130,9 +130,20 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
                 colors,
                 variants,
                 CatalogDictionary.images(product),
+                specification(product, dictionary),
                 product.getCreatedAt(),
                 product.getUpdatedAt(),
                 product.getVersion()));
+    }
+
+    private static AdminProductView.Specification specification(ProductJpaEntity product, CatalogDictionary dictionary) {
+        List<AdminProductView.MeasurementRow> rows = ProductSpecificationMapper.measurements(product).values().entrySet().stream()
+                .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey().value(), b.getKey().value()))
+                .map(e -> new AdminProductView.MeasurementRow(e.getKey().value(), dictionary.sizeCode(e.getKey().value()),
+                        e.getValue()))
+                .toList();
+        return new AdminProductView.Specification(ProductSpecificationMapper.composition(product).parts(),
+                ProductSpecificationMapper.care(product), rows);
     }
 
     @Override

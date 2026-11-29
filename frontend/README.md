@@ -34,6 +34,15 @@ administracyjny pod `/admin`.
   nagłówkiem. Po akceptacji ceny pobierane od nowa (`invalidatePricing`). „Moje konto”: akceptacja w treści strony,
   historia zgód, pobranie danych (JSON), usunięcie konta z hasłem (`components/account/account-privacy.tsx`).
 
+## Specyfikacja modelu (D27)
+
+- Kody włókien, części, wymiarów i symboli w `src/lib/specs.ts`; nazwy w 4 językach w komunikatach `specs.*`
+  (panel bierze polskie z `messages/pl.json` przez `lib/admin/spec-labels.ts`).
+- Karta produktu: wymiary modelu, tabela rozmiarów marki, skład, pielęgnacja z ikonami (`components/specs/*`; ikony
+  symboli to własne SVG w `care-icon.tsx`).
+- Panel: krok „Specyfikacja” w edytorze modelu (`product-editor/specification-section.tsx`) i Słowniki → Tabele
+  rozmiarów (`dictionaries/size-charts-view.tsx`, edycja w `?category=<id>`).
+
 ## Telefon i PWA (D26)
 
 - Katalog: w nagłówku poniżej `sm` ikony konta i zestawienia (pola dotyku 44 px), zawijany wiersz karty produktu,

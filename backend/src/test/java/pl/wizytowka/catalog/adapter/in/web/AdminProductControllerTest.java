@@ -20,12 +20,18 @@ import pl.wizytowka.catalog.application.view.AdminProductView;
 import pl.wizytowka.catalog.application.view.ColorSwatchView;
 import pl.wizytowka.catalog.application.view.ImageView;
 import pl.wizytowka.catalog.application.view.PriceView;
+import pl.wizytowka.catalog.domain.CareLabel;
 import pl.wizytowka.catalog.domain.CategoryId;
+import pl.wizytowka.catalog.domain.Composition;
+import pl.wizytowka.catalog.domain.Fiber;
+import pl.wizytowka.catalog.domain.GarmentMeasurement;
+import pl.wizytowka.catalog.domain.GarmentPart;
 import pl.wizytowka.catalog.domain.ColorId;
 import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
+import pl.wizytowka.catalog.domain.ProductSpecification;
 import pl.wizytowka.catalog.domain.ProductStatus;
 import pl.wizytowka.catalog.domain.ProductTranslation;
 import pl.wizytowka.catalog.domain.SizeId;
@@ -96,7 +102,7 @@ class AdminProductControllerTest {
     }
 
     static final String TRANSLATIONS = """
-            {"pl":{"name":"Koszula lniana","materialComposition":"100% len"},"en":{"name":"Linen shirt"}}""";
+            {"pl":{"name":"Koszula lniana","careInstructions":"Prać na lewej stronie"},"en":{"name":"Linen shirt"}}""";
 
     @Test
     void createsProductMappingTranslationsAndDefaultCurrency() throws Exception {
@@ -117,7 +123,7 @@ class AdminProductControllerTest {
         assertThat(value.pricing()).isEqualTo(Pricing.pln("149.00", "349.99"));
         assertThat(value.featured()).isTrue();
         assertThat(value.sortOrder()).isEqualTo(3);
-        assertThat(value.translations().resolve(CatalogLanguage.PL).materialComposition()).isEqualTo("100% len");
+        assertThat(value.translations().resolve(CatalogLanguage.PL).careInstructions()).isEqualTo("Prać na lewej stronie");
         assertThat(value.translations().resolve(CatalogLanguage.EN).name()).isEqualTo("Linen shirt");
         assertThat(value.translations().exact(CatalogLanguage.CS)).isEmpty();
     }
@@ -318,7 +324,13 @@ class AdminProductControllerTest {
                         CatalogLanguage.PL, ProductTranslation.named("Koszula lniana")),
                 List.of(new ColorSwatchView(COLOR, "NAVY", "Granatowy", "#1C2340")),
                 List.of(new AdminProductView.Variant(variant, COLOR, SIZE, "M", "LS001-NAV-M", "5901234123457", true)),
-                List.of(new ImageView(image, COLOR, "products/p/i.webp", 10, 20)), now, now, 4));
+                List.of(new ImageView(image, COLOR, "products/p/i.webp", 10, 20)),
+                new AdminProductView.Specification(Map.of(GarmentPart.SHELL, List.of(
+                        new Composition.Share(Fiber.LINEN, 100))),
+                        new CareLabel(CareLabel.Washing.WASH_30, null, null, CareLabel.Ironing.IRON_MEDIUM, null),
+                        List.of(new AdminProductView.MeasurementRow(SIZE, "M", Map.of(GarmentMeasurement.TOTAL_LENGTH,
+                                new BigDecimal("74.5"))))),
+                now, now, 4));
 
         mvc.perform(get("/api/v1/admin/products").param("q", "len").param("status", "DRAFT")
                         .param("categoryId", CATEGORY.toString()))
@@ -337,7 +349,46 @@ class AdminProductControllerTest {
                 .andExpect(jsonPath("$.variants[0].size").value("M"))
                 .andExpect(jsonPath("$.variants[0].active").value(true))
                 .andExpect(jsonPath("$.images[0].url").value("/api/v1/media/products/p/i.webp"))
+                .andExpect(jsonPath("$.specification.composition[0].part").value("SHELL"))
+                .andExpect(jsonPath("$.specification.composition[0].fibers[0].fiber").value("LINEN"))
+                .andExpect(jsonPath("$.specification.care.washing").value("WASH_30"))
+                .andExpect(jsonPath("$.specification.measurements[0].values.TOTAL_LENGTH").value(74.5))
                 .andExpect(jsonPath("$.version").value(4));
+    }
+
+    @Test
+    void updatesSpecificationMappingCodesAndCentimeters() throws Exception {
+        mvc.perform(put("/api/v1/admin/products/{id}/specification", PRODUCT).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"version":7,
+                                 "composition":[{"part":"SHELL","fibers":[{"fiber":"ELASTANE","percent":5},{"fiber":"VISCOSE","percent":95}]},
+                                                {"part":"LINING","fibers":[{"fiber":"POLYESTER","percent":100}]}],
+                                 "care":{"washing":"WASH_30_GENTLE","bleaching":"DO_NOT_BLEACH"},
+                                 "measurements":[{"sizeId":"%s","values":{"TOTAL_LENGTH":98.46,"BUST_WIDTH":46}}]}"""
+                                .formatted(SIZE)))
+                .andExpect(status().isNoContent());
+
+        ArgumentCaptor<ProductSpecification> captured = ArgumentCaptor.forClass(ProductSpecification.class);
+        verify(products).updateSpecification(eq(ProductId.of(PRODUCT)), eq(7L), captured.capture());
+        ProductSpecification spec = captured.getValue();
+        assertThat(spec.composition().parts().get(GarmentPart.SHELL)).extracting(Composition.Share::fiber)
+                .as("malejąco według udziału").containsExactly(Fiber.VISCOSE, Fiber.ELASTANE);
+        assertThat(spec.care().washing()).isEqualTo(CareLabel.Washing.WASH_30_GENTLE);
+        assertThat(spec.care().drying()).isNull();
+        assertThat(spec.measurements().values().get(SizeId.of(SIZE)).get(GarmentMeasurement.TOTAL_LENGTH))
+                .isEqualByComparingTo("98.5");
+
+        mvc.perform(put("/api/v1/admin/products/{id}/specification", PRODUCT).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"version":7,"composition":[{"part":"SHELL","fibers":[{"fiber":"COTTON","percent":90}]}],
+                                 "measurements":[]}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("catalog.composition.sum"));
+        mvc.perform(put("/api/v1/admin/products/{id}/specification", PRODUCT).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"version":7,"composition":[{"part":"SHELL","fibers":[{"fiber":"UNOBTANIUM","percent":100}]}],
+                                 "measurements":[]}"""))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
