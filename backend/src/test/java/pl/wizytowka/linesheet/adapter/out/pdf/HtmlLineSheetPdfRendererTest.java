@@ -73,11 +73,12 @@ class HtmlLineSheetPdfRendererTest {
                 {"JK-410", "Kurtka pikowana", "Czarny", "products/missing.jpg"},
         };
         String[] sizes = {"S", "M", "L", "XL", "XXL"};
+        // pełne rozmiarówki (D28): każdy rozmiar koloru w ilości = liczba paczek (1…5)
         int position = 1;
-        for (String[] product : products) {
+        for (int p = 0; p < products.length; p++) {
+            String[] product = products[p];
             for (String size : sizes) {
-                Integer quantity = position % 4 == 0 ? null : position;
-                items.add(item(position++, product[0], product[1], product[2], size, product[3], "149.00", "349.99", quantity));
+                items.add(item(position++, product[0], product[1], product[2], size, product[3], "149.00", "349.99", p + 1));
             }
         }
         LineSheetDocument document = document(CatalogLanguage.PL, items,
@@ -89,14 +90,16 @@ class HtmlLineSheetPdfRendererTest {
 
         try (PDDocument loaded = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(loaded);
-            assertThat(squash(text)).contains("ZESTAWIENIEOFERTOWE", "KLIENT", "OPIEKUNHANDLOWY");
+            assertThat(squash(text)).contains("ZESTAWIENIEOFERTOWE", "KLIENT", "OPIEKUNHANDLOWY", "ROZMIARÓWKA", "PACZKI");
             assertThat(text).contains("LS-2026-000042", "Koszula lniana z kołnierzykiem",
                     "Butik Żółć s.c.", "Jadwiga Łęcka", "PL5213000000", "Anna Nowak", "anna@atelier.example",
-                    "terminach dostaw", "5901234123457", "LS001-S", "Pozycje", "Łączna ilość", "Wartość hurtowa netto",
-                    "dotyczy pozycji z podaną ilością", "Ceny hurtowe są cenami netto", "Atelier Północ sp. z o.o.",
-                    "Strona 1 z");
+                    "terminach dostaw", "5901234123457", "S–XXL", "Pozycje (model × kolor)", "Łączna ilość",
+                    "Wartość hurtowa netto", "Ceny hurtowe są cenami netto", "Atelier Północ sp. z o.o.", "Strona 1 z");
+            assertThat(text).doesNotContain("dotyczy pozycji z podaną ilością");
             assertThat(text).contains("6 października 2026");
-            assertThat(normalizeSpaces(text)).contains("149,00 zł", "349,99 zł");
+            // 5 kolorów × 5 rozmiarów, paczki 1…5: 15 paczek, 75 szt., 75 × 149 zł
+            assertThat(normalizeSpaces(text)).contains("149,00 zł", "349,99 zł", "11 175,00 zł", "75 szt.");
+            assertThat(text.split("Koszula lniana z kołnierzykiem", -1)).as("jeden wiersz na kolor").hasSize(2);
             assertThat(loaded.getDocumentInformation().getTitle()).isEqualTo("Zestawienie ofertowe LS-2026-000042");
             assertThat(loaded.getDocumentInformation().getAuthor()).isEqualTo("Atelier Północ");
             // JPEG, PNG i WebP mają miniatury (identyczne obrazy są współdzielone); AVIF i brakujący plik -> placeholder
@@ -156,7 +159,7 @@ class HtmlLineSheetPdfRendererTest {
                 stripper.setEndPage(page);
                 String pageText = stripper.getText(loaded);
                 if (pageText.contains("Produkt numer")) {
-                    assertThat(squash(pageText)).as("page %d header", page).contains("EAN", "ROZMIAR");
+                    assertThat(squash(pageText)).as("page %d header", page).contains("ROZMIARÓWKA", "PACZKI");
                 }
                 assertThat(pageText).contains("Strona " + page + " z " + loaded.getNumberOfPages());
             }
@@ -223,7 +226,8 @@ class HtmlLineSheetPdfRendererTest {
     private static LineSheetItem item(int position, String styleCode, String name, String color, String size,
                                       String imageKey, String wholesale, String retail, Integer quantity) {
         String ean = position == 1 ? "5901234123457" : String.format("%013d", 5_900_000_000_000L + position);
-        return new LineSheetItem(position, UUID.randomUUID(), UUID.randomUUID(), styleCode, name, color, size,
+        UUID productId = UUID.nameUUIDFromBytes(styleCode.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return new LineSheetItem(position, productId, UUID.randomUUID(), styleCode, name, color, size,
                 styleCode.replace("-", "") + "-" + size, ean, new BigDecimal(wholesale), new BigDecimal(retail),
                 imageKey, quantity);
     }

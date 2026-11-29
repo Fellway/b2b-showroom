@@ -11,7 +11,15 @@ import { problemMessageKey } from "@/lib/problem";
 import { BuyerApiError, buyerApi, useBuyerSession, usePricing } from "@/lib/buyer/api";
 import type { CreatedLineSheet, SalesRepresentative } from "@/lib/types";
 import { useHydrated } from "@/lib/use-hydrated";
-import { groupLines, summarize, useSelection, type SelectionLine } from "@/store/selection";
+import {
+  lineKey,
+  linePieces,
+  MAX_PACKS,
+  sizeRange,
+  summarize,
+  useSelection,
+  type SelectionLine,
+} from "@/store/selection";
 import { RepresentativeContact } from "@/components/site/representative-contact";
 import { track, visitorId } from "@/lib/analytics";
 
@@ -95,11 +103,9 @@ function EmptyStep({ onClose }: { onClose: () => void }) {
 function LinesStep({ lines, onContinue }: { lines: SelectionLine[]; onContinue: () => void }) {
   const t = useTranslations("selection");
   const locale = useLocale();
-  const setQuantity = useSelection((s) => s.setQuantity);
+  const setPacks = useSelection((s) => s.setPacks);
   const remove = useSelection((s) => s.remove);
-  const removeGroup = useSelection((s) => s.removeGroup);
   const setOpen = useSelection((s) => s.setDrawerOpen);
-  const groups = groupLines(lines);
   const productIds = useMemo(() => [...new Set(lines.map((line) => line.productId))], [lines]);
   const pricing = usePricing(productIds);
   const prices = useMemo(
@@ -112,78 +118,55 @@ function LinesStep({ lines, onContinue }: { lines: SelectionLine[]; onContinue: 
   const totals = summarize(lines, prices);
 
   const removeTracked = (line: SelectionLine) => {
-    track({ type: "SELECTION_REMOVED", language: locale, productId: line.productId, variantId: line.variantId });
-    remove(line.variantId);
+    // analityka liczy produkty dodawane do wyboru — wariantów linia nie zna, wystarcza produkt
+    track({ type: "SELECTION_REMOVED", language: locale, productId: line.productId });
+    remove(line.productId, line.colorId);
   };
 
   return (
     <>
       <ul className="flex-1 divide-y divide-line overflow-y-auto">
-        {groups.map((group) => (
-          <li key={group.key} className="flex gap-4 px-6 py-5">
+        {lines.map((line) => (
+          <li key={lineKey(line)} className="flex gap-4 px-6 py-5">
             <Link
-              href={`/p/${group.slug}`}
+              href={`/p/${line.slug}`}
               onClick={() => setOpen(false)}
               className="relative aspect-[2/3] w-16 shrink-0 self-start bg-well"
             >
-              {group.imageUrl && <Image src={group.imageUrl} alt="" fill sizes="64px" className="object-cover" />}
+              {line.imageUrl && <Image src={line.imageUrl} alt="" fill sizes="64px" className="object-cover" />}
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-small font-medium">{group.name}</p>
+                  <p className="truncate text-small font-medium">{line.name}</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-meta text-ink-3">
                     <span
                       aria-hidden
                       className="inline-block size-2.5 border border-black/15"
-                      style={{ backgroundColor: group.colorHex ?? "transparent" }}
+                      style={{ backgroundColor: line.colorHex ?? "transparent" }}
                     />
-                    {group.colorName} · {group.styleCode}
+                    {line.colorName} · {line.styleCode}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    group.lines.forEach((line) =>
-                      track({ type: "SELECTION_REMOVED", language: locale, productId: line.productId, variantId: line.variantId }),
-                    );
-                    removeGroup(group.productId, group.colorId);
-                  }}
-                  className="shrink-0 text-meta text-ink-3 underline underline-offset-4 hover:text-foreground"
+                  aria-label={t("remove", { name: line.name, color: line.colorName })}
+                  onClick={() => removeTracked(line)}
+                  className="-mr-2 -mt-1.5 flex size-8 shrink-0 items-center justify-center text-ink-3 hover:text-foreground"
                 >
-                  {t("removeGroup")}
+                  <X aria-hidden className="size-4" strokeWidth={1.5} />
                 </button>
               </div>
-              {group.lines.length > 1 && (
-                <div className="mt-3 flex items-center gap-3 border-b border-line pb-2">
-                  <span className="w-16 shrink-0 text-meta text-ink-3">{t("allSizesShort")}</span>
-                  <MiniStepper
-                    value={commonQuantity(group.lines)}
-                    label={t("allSizesLabel")}
-                    onChange={(q) => group.lines.forEach((line) => setQuantity(line.variantId, q))}
-                  />
-                </div>
-              )}
-              <ul className="mt-3 flex flex-col gap-1.5">
-                {group.lines.map((line) => (
-                  <li key={line.variantId} className="flex items-center gap-3">
-                    <span className="tabular w-16 shrink-0 text-small">{line.size}</span>
-                    <MiniStepper
-                      value={line.quantity}
-                      label={line.size}
-                      onChange={(q) => setQuantity(line.variantId, q)}
-                    />
-                    <button
-                      type="button"
-                      aria-label={t("remove", { name: group.name, color: group.colorName, size: line.size })}
-                      onClick={() => removeTracked(line)}
-                      className="ml-auto flex size-8 items-center justify-center text-ink-3 hover:text-foreground"
-                    >
-                      <X aria-hidden className="size-4" strokeWidth={1.5} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span className="tabular text-meta text-ink-3">
+                  {t("sizeRun", { range: sizeRange(line.sizes), pieces: linePieces(line) })}
+                </span>
+                <MiniStepper
+                  value={line.packs}
+                  label={line.name}
+                  onChange={(packs) => setPacks(line.productId, line.colorId, packs)}
+                />
+              </div>
             </div>
           </li>
         ))}
@@ -193,20 +176,17 @@ function LinesStep({ lines, onContinue }: { lines: SelectionLine[]; onContinue: 
         <dl className="tabular grid grid-cols-[1fr_auto] gap-y-1 text-small">
           <dt className="text-ink-3">{t("summary.lines")}</dt>
           <dd className="text-right">{totals.lines}</dd>
-          {totals.hasQuantities && (
+          <dt className="text-ink-3">{t("summary.packs")}</dt>
+          <dd className="text-right">{totals.packs}</dd>
+          <dt className="text-ink-3">{t("summary.units")}</dt>
+          <dd className="text-right">{totals.units}</dd>
+          {totals.hasValue && (
             <>
-              <dt className="text-ink-3">{t("summary.units")}</dt>
-              <dd className="text-right">{totals.units}</dd>
-              {totals.hasValue && (
-                <>
-                  <dt className="text-ink-3">{t("summary.value")}</dt>
-                  <dd className="text-right font-medium">{formatMoney(totals.value, totals.currency, locale)}</dd>
-                </>
-              )}
+              <dt className="text-ink-3">{t("summary.value")}</dt>
+              <dd className="text-right font-medium">{formatMoney(totals.value, totals.currency, locale)}</dd>
             </>
           )}
         </dl>
-        {totals.partial && totals.hasValue && <p className="mt-2 text-meta text-ink-3">{t("summary.partial")}</p>}
         <button
           type="button"
           onClick={onContinue}
@@ -248,7 +228,7 @@ function FormStep({
     setSubmitting(true);
     try {
       const created = await buyerApi.post<CreatedLineSheet>(`/line-sheets?lang=${locale}`, {
-        items: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
+        items: lines.map((line) => ({ productId: line.productId, colorId: line.colorId, packs: line.packs })),
         message: message.trim() === "" ? null : message.trim(),
         visitorId: visitorId() ?? null,
       });
@@ -445,25 +425,27 @@ function DoneStep({
     </div>
   );
 }
+/** Liczba paczek: co najmniej 1 — pozycję usuwa się krzyżykiem, nie zerem. */
 function MiniStepper({
   value,
   label,
   onChange,
 }: {
-  value: number | null;
+  value: number;
   label: string;
-  onChange: (value: number | null) => void;
+  onChange: (value: number) => void;
 }) {
   const t = useTranslations("selection");
-  const current = value ?? 0;
-  const set = (next: number) => onChange(next <= 0 ? null : Math.min(next, 9999));
+  // pole może być chwilowo puste w trakcie wpisywania; do magazynu trafia tylko poprawna liczba
+  const [draft, setDraft] = useState<string | null>(null);
+  const set = (next: number) => onChange(Math.min(Math.max(next, 1), MAX_PACKS));
   return (
     <div className="flex items-center border border-edge">
       <button
         type="button"
-        aria-label={t("decrease", { size: label })}
-        onClick={() => set(current - 1)}
-        disabled={current === 0}
+        aria-label={t("decrease", { name: label })}
+        onClick={() => set(value - 1)}
+        disabled={value <= 1}
         className="flex size-8 items-center justify-center text-ink-2 hover:text-foreground disabled:text-line"
       >
         <Minus aria-hidden className="size-3.5" strokeWidth={1.5} />
@@ -471,31 +453,26 @@ function MiniStepper({
       <input
         type="number"
         inputMode="numeric"
-        min={0}
-        max={9999}
+        min={1}
+        max={MAX_PACKS}
         aria-label={`${t("quantity")} ${label}`}
-        value={value ?? ""}
-        placeholder=""
+        value={draft ?? value}
         onChange={(e) => {
+          setDraft(e.target.value);
           const parsed = Number.parseInt(e.target.value, 10);
-          onChange(Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 9999) : null);
+          if (Number.isFinite(parsed) && parsed > 0) set(parsed);
         }}
+        onBlur={() => setDraft(null)}
         className="tabular h-8 w-11 border-x border-line bg-transparent text-center text-small outline-none [appearance:textfield] focus-visible:bg-well [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button
         type="button"
-        aria-label={t("increase", { size: label })}
-        onClick={() => set(current + 1)}
+        aria-label={t("increase", { name: label })}
+        onClick={() => set(value + 1)}
         className="flex size-8 items-center justify-center text-ink-2 hover:text-foreground"
       >
         <Plus aria-hidden className="size-3.5" strokeWidth={1.5} />
       </button>
     </div>
   );
-}
-
-/** Wspólna ilość wszystkich rozmiarów grupy albo `null`, gdy rozmiary mają różne ilości. */
-function commonQuantity(lines: SelectionLine[]): number | null {
-  const first = lines[0]?.quantity ?? null;
-  return lines.every((line) => (line.quantity ?? null) === first) ? first : null;
 }

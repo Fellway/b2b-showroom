@@ -66,51 +66,45 @@
     "retail": "Recommended retail price incl. VAT",
     "markup": "Retail markup",
     "color": "Colour",
-    "sizes": "Sizes",
-    "allSizes": "Select all",
-    "noneSizes": "Clear",
-    "quantityHint": "Indicative quantity is optional — it is printed on the PDF line sheet.",
-    "quantity": "Quantity for size {size}",
-    "add": "{count, plural, =0 {Choose sizes} one {Add # size to line sheet} other {Add # sizes to line sheet}}",
+    "sizes": "Size run",
+    "add": "{packs, plural, one {Add 1 pack to line sheet} other {Add # packs to line sheet}}",
     "update": "Update line sheet",
     "added": "Added to line sheet",
-    "inSelection": "On your line sheet: {sizes}",
+    "inSelection": "In line sheet: {packs, plural, one {# pack} other {# packs}}",
     "description": "Description",
     "composition": "Composition",
     "care": "Care",
     "codes": "EAN and SKU codes",
     "codesSize": "Size",
     "image": "{name}, colour {color}, photo {index}",
-    "pack": {
-      "title": "Full size run",
-      "sizes": "{range} · {count, plural, one {# size} other {# sizes}}",
-      "count": "Number of packs",
-      "add": "{count, plural, one {Add pack} other {Add # packs}}"
-    },
     "gate": {
       "title": "Prices and EAN codes for wholesale buyers",
       "lead": "Sign in to your business account to see the wholesale price, recommended retail price and EAN codes.",
       "signIn": "Sign in",
       "register": "Create account"
     },
-    "eanLocked": "after sign-in"
+    "eanLocked": "after sign-in",
+    "sizeRunNote": "You order full size runs: one pack holds one piece of every size.",
+    "packs": "Number of packs",
+    "packInfo": "{count, plural, one {# size} other {# sizes}} × {packs} = {pieces} pcs",
+    "removeFromSelection": "Remove from line sheet"
   },
   "selection": {
     "title": "Line sheet",
     "open": "Open line sheet",
     "close": "Close",
-    "empty": "Your line sheet is empty. Choose sizes on a product page to prepare a sheet with prices and EAN codes.",
+    "empty": "Your line sheet is empty. Add a full size run of a colour on the product page to prepare a sheet with prices and EAN codes.",
     "browse": "Browse the collection",
     "summary": {
       "lines": "Lines",
       "units": "Units",
       "value": "Wholesale value excl. VAT",
-      "partial": "Value counts only lines with a quantity."
+      "packs": "Packs"
     },
-    "quantity": "Quantity",
-    "decrease": "Decrease quantity of {size}",
-    "increase": "Increase quantity of {size}",
-    "remove": "Remove {name} {color} {size}",
+    "quantity": "Number of packs",
+    "decrease": "Fewer packs: {name}",
+    "increase": "More packs: {name}",
+    "remove": "Remove {name} {color}",
     "removeGroup": "Remove style",
     "clear": "Clear line sheet",
     "continue": "Next: create PDF",
@@ -142,8 +136,7 @@
       "downloading": "Downloading…",
       "mySheets": "My line sheets"
     },
-    "allSizesShort": "All",
-    "allSizesLabel": "all sizes"
+    "sizeRun": "{range} · {pieces} pcs"
   },
   "errors": {
     "generic": "Something went wrong. Please try again in a moment.",

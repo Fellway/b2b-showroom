@@ -4,21 +4,19 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { formatMarkup, formatMoney } from "@/lib/format";
 import type { ColorOption, ProductDetail, SalesRepresentative } from "@/lib/types";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
-import { useSelection, type SelectionLine } from "@/store/selection";
+import { MAX_LINES, useSelection } from "@/store/selection";
 import { RepresentativeContact } from "@/components/site/representative-contact";
 import { usePricing } from "@/lib/buyer/api";
 import { PriceGate } from "./pricing";
 import { CareList, CompositionList, MeasurementsTable, SizeChartTable } from "@/components/specs/product-specs";
 import { CARE_GROUP_ORDER } from "@/lib/specs";
-
-type Picked = Record<string, number | null>;
 
 export function ProductView({
   product,
@@ -30,6 +28,7 @@ export function ProductView({
   const t = useTranslations("product");
   const tSite = useTranslations("site");
   const tSpecs = useTranslations("specs");
+  const tSelection = useTranslations("selection");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -46,28 +45,23 @@ export function ProductView({
   const eanByVariant = new Map(pricing?.variants.map((v) => [v.variantId, v.ean]) ?? []);
 
   const lines = useSelection((s) => s.lines);
-  const replaceColor = useSelection((s) => s.replaceColor);
+  const upsert = useSelection((s) => s.upsert);
+  const removeLine = useSelection((s) => s.remove);
   const setDrawerOpen = useSelection((s) => s.setDrawerOpen);
 
-  const savedForColor = useMemo(() => {
-    const saved: Picked = {};
-    for (const line of lines) {
-      if (line.productId === product.id && line.colorId === color?.id) saved[line.variantId] = line.quantity;
-    }
-    return saved;
-  }, [lines, product.id, color?.id]);
+  const saved = lines.find((line) => line.productId === product.id && line.colorId === color?.id);
+  const limitReached = !saved && lines.length >= MAX_LINES;
 
-  const [picked, setPicked] = useState<Picked>({});
-  const [packCount, setPackCount] = useState(1);
+  const [packs, setPacks] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
-  // po hydratacji i przy zmianie koloru formularz pokazuje to, co już jest w zestawieniu
+  // po hydratacji i przy zmianie koloru formularz pokazuje liczbę paczek, która już jest w zestawieniu
   // (stan wyprowadzany podczas renderu zamiast efektu — bez dodatkowego cyklu renderowania)
   const syncKey = `${hydrated}:${color?.id}`;
   const [syncedKey, setSyncedKey] = useState(syncKey);
   if (syncedKey !== syncKey) {
     setSyncedKey(syncKey);
-    setPicked(savedForColor);
+    setPacks(saved?.packs ?? 1);
     setJustAdded(false);
   }
 
@@ -78,12 +72,8 @@ export function ProductView({
   if (!color) return null;
 
   const images = galleryFor(product, color);
-  const pickedIds = Object.keys(picked);
-  const savedIds = Object.keys(savedForColor);
-  const changed =
-    pickedIds.length !== savedIds.length ||
-    pickedIds.some((id) => !(id in savedForColor) || savedForColor[id] !== picked[id]);
-  const updating = savedIds.length > 0;
+  const sizes = color.variants.map((variant) => variant.size);
+  const changed = !saved || saved.packs !== packs;
 
   function chooseColor(next: ColorOption) {
     setColorId(next.id);
@@ -93,65 +83,31 @@ export function ProductView({
     router.replace(`${pathname}?${params}`, { scroll: false });
   }
 
-  function toggleSize(variantId: string) {
-    setJustAdded(false);
-    setPicked((current) => {
-      const next = { ...current };
-      if (variantId in next) delete next[variantId];
-      else next[variantId] = null;
-      return next;
+  /** Pełna rozmiarówka koloru × liczba paczek (D28) — pojedynczych rozmiarów nie wybieramy. */
+  function commit() {
+    // jedno zdarzenie na rozmiarówkę — statystyki liczą produkty dodawane do wyboru
+    if (!saved) track({ type: "SELECTION_ADDED", language: locale, productId: product.id });
+    upsert({
+      productId: product.id,
+      colorId: color.id,
+      slug: product.slug,
+      styleCode: product.styleCode,
+      name: product.name,
+      colorName: color.name,
+      colorHex: color.hex,
+      imageUrl: images[0]?.url ?? null,
+      sizes,
+      packs,
     });
-  }
-
-  function setQuantity(variantId: string, quantity: number | null) {
-    setJustAdded(false);
-    setPicked((current) => ({ ...current, [variantId]: quantity }));
-  }
-
-  function commit(source: Picked = picked) {
-    const cover = images[0]?.url ?? null;
-    const sourceIds = Object.keys(source);
-    const next: SelectionLine[] = color.variants
-      .map((variant, index) => ({ variant, index }))
-      .filter(({ variant }) => variant.id in source)
-      .map(({ variant, index }) => ({
-        variantId: variant.id,
-        productId: product.id,
-        slug: product.slug,
-        styleCode: product.styleCode,
-        name: product.name,
-        colorId: color.id,
-        colorName: color.name,
-        colorHex: color.hex,
-        size: variant.size,
-        sizeOrder: index,
-        imageUrl: cover,
-        quantity: source[variant.id] ?? null,
-      }));
-    for (const id of sourceIds.filter((id) => !(id in savedForColor))) {
-      track({ type: "SELECTION_ADDED", language: locale, productId: product.id, variantId: id });
-    }
-    for (const id of savedIds.filter((id) => !(id in source))) {
-      track({ type: "SELECTION_REMOVED", language: locale, productId: product.id, variantId: id });
-    }
-    replaceColor(product.id, color.id, next);
     setJustAdded(true);
   }
 
-  /** Paczka = pełna rozmiarówka koloru, każdy rozmiar w liczbie paczek — od razu w zestawieniu. */
-  function addPack() {
-    const pack: Picked = Object.fromEntries(color.variants.map((variant) => [variant.id, packCount]));
-    setPicked(pack);
-    commit(pack);
+  function removeFromSelection() {
+    track({ type: "SELECTION_REMOVED", language: locale, productId: product.id });
+    removeLine(product.id, color.id);
+    setPacks(1);
+    setJustAdded(false);
   }
-
-  const sizeRange =
-    color.variants.length > 1
-      ? `${color.variants[0].size}–${color.variants[color.variants.length - 1].size}`
-      : (color.variants[0]?.size ?? "");
-
-  const allPicked = color.variants.length > 0 && color.variants.every((v) => v.id in picked);
-  const savedSizes = color.variants.filter((v) => v.id in savedForColor).map((v) => v.size);
 
   return (
     <div className="mx-auto max-w-[1600px] md:px-8 md:pt-8 lg:grid lg:grid-cols-12 lg:gap-12">
@@ -223,81 +179,37 @@ export function ProductView({
         </fieldset>
 
         <fieldset className="mt-6">
-          <div className="flex items-baseline justify-between">
-            <legend className="text-small text-ink-3">{t("sizes")}</legend>
-            <button
-              type="button"
-              onClick={() => {
-                setJustAdded(false);
-                setPicked(allPicked ? {} : Object.fromEntries(color.variants.map((v) => [v.id, picked[v.id] ?? null])));
-              }}
-              className="text-meta underline underline-offset-4 hover:no-underline"
-            >
-              {allPicked ? t("noneSizes") : t("allSizes")}
-            </button>
-          </div>
-          <div className="mt-3 grid grid-cols-6 gap-1.5">
-            {color.variants.map((variant) => {
-              const active = variant.id in picked;
-              return (
-                <button
-                  key={variant.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleSize(variant.id)}
-                  className={cn(
-                    "tabular flex h-11 items-center justify-center border text-small transition-colors",
-                    active ? "border-foreground bg-foreground text-background" : "border-edge hover:border-foreground",
-                  )}
-                >
-                  {variant.size}
-                </button>
-              );
-            })}
-          </div>
-
-          {color.variants.length > 1 && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-well px-4 py-3">
-              <div className="mr-auto min-w-0">
-                <p className="text-small font-medium">{t("pack.title")}</p>
-                <p className="tabular text-meta text-ink-3">
-                  {t("pack.sizes", { range: sizeRange, count: color.variants.length })}
-                </p>
-              </div>
-              <QuantityStepper
-                value={packCount}
-                label={t("pack.count")}
-                onChange={(q) => setPackCount(Math.max(1, q ?? 1))}
-              />
-              <button
-                type="button"
-                onClick={addPack}
-                className="flex h-9 items-center border border-edge bg-background px-4 text-small transition-colors hover:border-foreground"
+          <legend className="text-small text-ink-3">{t("sizes")}</legend>
+          {/* rozmiary tylko do wglądu: kupiec zamawia całą rozmiarówkę koloru (D28) */}
+          <ul className="mt-3 grid grid-cols-6 gap-1.5" aria-label={t("sizes")}>
+            {sizes.map((size) => (
+              <li
+                key={size}
+                className="tabular flex h-9 items-center justify-center bg-well text-small text-ink-2"
               >
-                {t("pack.add", { count: packCount })}
-              </button>
-            </div>
-          )}
+                {size}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-meta text-ink-3">{t("sizeRunNote")}</p>
 
-          {pickedIds.length > 0 && (
-            <div className="mt-4 border-t border-line pt-3">
-              <p className="text-meta text-ink-3">{t("quantityHint")}</p>
-              <ul className="mt-2 flex flex-col">
-                {color.variants
-                  .filter((v) => v.id in picked)
-                  .map((variant) => (
-                    <li key={variant.id} className="flex items-center justify-between py-1.5">
-                      <span className="tabular w-12 text-small">{variant.size}</span>
-                      <QuantityStepper
-                        value={picked[variant.id]}
-                        label={t("quantity", { size: variant.size })}
-                        onChange={(q) => setQuantity(variant.id, q)}
-                      />
-                    </li>
-                  ))}
-              </ul>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
+            <div className="min-w-0">
+              <p className="text-small">{t("packs")}</p>
+              <p className="tabular text-meta text-ink-3">
+                {t("packInfo", { count: sizes.length, packs, pieces: sizes.length * packs })}
+              </p>
             </div>
-          )}
+            <QuantityStepper
+              value={packs}
+              label={t("packs")}
+              min={1}
+              onChange={(q) => {
+                setJustAdded(false);
+                setPacks(Math.max(1, q ?? 1));
+              }}
+            />
+          </div>
         </fieldset>
 
         {/* na telefonie, gdy kupiec wybrał rozmiary, przycisk przykleja się do dołu ekranu — nie trzeba go szukać pod listą */}
@@ -305,17 +217,19 @@ export function ProductView({
           className={cn(
             "mt-6 flex flex-col gap-3",
             changed &&
+              (saved || packs > 1) &&
               "sticky bottom-0 z-10 -mx-5 border-t border-line bg-background px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:static md:mx-0 md:border-0 md:p-0",
           )}
         >
           <button
             type="button"
-            onClick={() => commit()}
-            disabled={!changed}
+            onClick={commit}
+            disabled={!hydrated || !changed || limitReached || sizes.length === 0}
             className={cn(
               "flex h-12 items-center justify-center gap-2 px-6 text-small font-medium transition-colors",
               "bg-foreground text-background hover:bg-ink-2 disabled:cursor-not-allowed",
               !changed && !justAdded && "disabled:bg-well disabled:text-ink-3",
+              limitReached && "disabled:bg-well disabled:text-ink-3",
               justAdded && "disabled:bg-foreground disabled:text-background",
             )}
           >
@@ -324,23 +238,35 @@ export function ProductView({
                 <Check aria-hidden className="size-4 animate-in zoom-in-50 duration-300" strokeWidth={2} />
                 {t("added")}
               </>
-            ) : updating && changed ? (
+            ) : saved ? (
               t("update")
             ) : (
-              t("add", { count: pickedIds.length })
+              t("add", { packs })
             )}
           </button>
-          {hydrated && savedSizes.length > 0 && (
-            <p className="flex items-center justify-between gap-4 text-meta text-ink-3" aria-live="polite">
-              <span className="tabular">{t("inSelection", { sizes: savedSizes.join(", ") })}</span>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                className="inline-flex shrink-0 items-center gap-1 text-foreground underline underline-offset-4 hover:no-underline"
-              >
-                {tSite("selection")}
-                <ArrowRight aria-hidden className="size-3.5" strokeWidth={1.5} />
-              </button>
+          {hydrated && limitReached && (
+            <p className="text-meta text-ink-3">{tSelection("limit", { max: MAX_LINES })}</p>
+          )}
+          {hydrated && saved && (
+            <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-meta text-ink-3" aria-live="polite">
+              <span className="tabular whitespace-nowrap">{t("inSelection", { packs: saved.packs })}</span>
+              <span className="flex shrink-0 items-center gap-4">
+                <button
+                  type="button"
+                  onClick={removeFromSelection}
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  {t("removeFromSelection")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  className="inline-flex items-center gap-1 text-foreground underline underline-offset-4 hover:no-underline"
+                >
+                  {tSite("selection")}
+                  <ArrowRight aria-hidden className="size-3.5" strokeWidth={1.5} />
+                </button>
+              </span>
             </p>
           )}
         </div>
@@ -473,10 +399,12 @@ function Detail({ title, open, children }: { title: string; open?: boolean; chil
 function QuantityStepper({
   value,
   label,
+  min = 0,
   onChange,
 }: {
   value: number | null | undefined;
   label: string;
+  min?: number;
   onChange: (value: number | null) => void;
 }) {
   const current = value ?? 0;
@@ -487,7 +415,7 @@ function QuantityStepper({
         type="button"
         aria-label={`${label} −`}
         onClick={() => set(current - 1)}
-        disabled={current === 0}
+        disabled={current <= min}
         className="flex size-9 items-center justify-center text-ink-2 hover:text-foreground disabled:text-line"
       >
         <Minus aria-hidden className="size-3.5" strokeWidth={1.5} />
@@ -495,7 +423,7 @@ function QuantityStepper({
       <input
         type="number"
         inputMode="numeric"
-        min={0}
+        min={min}
         max={9999}
         aria-label={label}
         value={value ?? ""}

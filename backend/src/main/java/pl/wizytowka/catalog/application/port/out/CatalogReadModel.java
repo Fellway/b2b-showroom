@@ -7,9 +7,8 @@ import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
 import pl.wizytowka.catalog.application.view.ProductLabel;
 import pl.wizytowka.catalog.application.view.ProductPricingView;
-import pl.wizytowka.catalog.application.view.VariantSnapshot;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.domain.ProductId;
-import pl.wizytowka.catalog.domain.VariantId;
 import pl.wizytowka.shared.application.PageQuery;
 import pl.wizytowka.shared.application.PageResult;
 import pl.wizytowka.shared.domain.CatalogLanguage;
@@ -35,8 +34,11 @@ public interface CatalogReadModel {
 
     CatalogFacetsView findFacets(CatalogLanguage language);
 
-    /** Zwraca tylko warianty możliwe do wyboru (aktywne, w opublikowanym produkcie); pozostałe id pomija. */
-    List<VariantSnapshot> findSelectableVariants(Collection<VariantId> variantIds, CatalogLanguage language);
+    /**
+     * Aktywne warianty wskazanych kolorów produktów widocznych w katalogu, w kolejności rozmiarówki.
+     * Kolory bez takich wariantów są pomijane.
+     */
+    Map<SizeRun.Key, SizeRun> findSizeRuns(Collection<SizeRun.Key> keys, CatalogLanguage language);
 
     /** Ceny i kody aktywnych wariantów produktów widocznych w katalogu; pozostałe id pomija, kolejność jak w żądaniu. */
     List<ProductPricingView> findPublishedPricing(Collection<ProductId> productIds);

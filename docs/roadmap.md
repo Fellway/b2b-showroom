@@ -17,6 +17,7 @@
 | — | Regulamin i polityka prywatności z wersjami, rejestr zgód, prawa z RODO w „Moim koncie” (D25) | ✅ 2026-11-26 — treść do weryfikacji prawnej |
 | — | Wersja mobilna: katalog na telefonie, kluczowe akcje panelu (kupcy, zestawienia, szybkie zmiany modeli), PWA (D26) | ✅ 2026-11-26 |
 | — | Tabele rozmiarów marki, wymiary modeli, skład (włókna + %) i symbole pielęgnacji (D27) | ✅ 2026-11-29 |
+| — | Zestawienia tylko z pełnych rozmiarówek (model × kolor × paczki), PDF z wierszem na kolor (D28) | ✅ 2026-11-29 |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
 CI na GitHubie: testy backendu (z bazą w Testcontainers), typy/lint/build frontendu, obrazy w GHCR z `main`. Repozytorium: [github.com/Fellway/b2b-showroom](https://github.com/Fellway/b2b-showroom).
@@ -60,7 +61,7 @@ i zapisz decyzje w `decisions.md`.
 
 ### Dla kupców
 - **Eksport zestawienia do Excela/CSV** obok PDF — do wklejenia w systemy zamówień sklepów.
-- ~~Paczki rozmiarowe~~ — zrobione jako pełna rozmiarówka × liczba paczek (D21). Rozszerzenie: szablony proporcji (np. 1-2-2-1) w panelu.
+- ~~Paczki rozmiarowe~~ — zrobione jako pełna rozmiarówka × liczba paczek (D21), od D28 jedyny sposób wyboru. Rozszerzenie: szablony proporcji (np. 1-2-2-1) w panelu.
 - **Kolekcje i sezony** — strony kolekcji z sesją zdjęciową, oznaczenie nowości.
 - **Termin dostępności przy modelu** (np. „wysyłka od 15.11”) — bez stanów magazynowych.
 - **Udostępnianie zestawienia linkiem** (wspólnik, drugi sklep).

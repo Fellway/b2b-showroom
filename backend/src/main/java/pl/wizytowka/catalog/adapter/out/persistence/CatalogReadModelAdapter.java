@@ -14,8 +14,10 @@ import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
 import pl.wizytowka.catalog.application.view.ProductLabel;
 import pl.wizytowka.catalog.application.view.ProductPricingView;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.application.view.VariantSnapshot;
 import pl.wizytowka.catalog.domain.BodyMeasurement;
+import pl.wizytowka.catalog.domain.ColorId;
 import pl.wizytowka.catalog.domain.GarmentMeasurement;
 import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductId;
@@ -360,46 +362,57 @@ class CatalogReadModelAdapter implements CatalogReadModel {
     // ------------------------------------------------------------------ porty dla innych modułów
 
     @Override
-    public List<VariantSnapshot> findSelectableVariants(Collection<VariantId> variantIds, CatalogLanguage language) {
-        if (variantIds.isEmpty()) {
-            return List.of();
+    public Map<SizeRun.Key, SizeRun> findSizeRuns(Collection<SizeRun.Key> keys, CatalogLanguage language) {
+        if (keys.isEmpty()) {
+            return Map.of();
         }
-        Set<UUID> ids = variantIds.stream().map(VariantId::value).collect(Collectors.toCollection(LinkedHashSet::new));
-        Map<UUID, ProductVariantJpaEntity> found = entityManager.createQuery(
+        Set<SizeRun.Key> requested = Set.copyOf(keys);
+        Set<UUID> productIds = keys.stream().map(key -> key.productId().value()).collect(Collectors.toSet());
+        List<ProductVariantJpaEntity> variants = entityManager.createQuery(
                         "select v from ProductVariantJpaEntity v join fetch v.product p"
-                                + " where v.id in :ids and v.active = true and p.status = :published",
+                                + " where p.id in :ids and v.active = true and p.status = :published",
                         ProductVariantJpaEntity.class)
-                .setParameter("ids", ids)
+                .setParameter("ids", productIds)
                 .setParameter("published", ProductStatus.PUBLISHED)
-                .getResultStream()
-                .collect(Collectors.toMap(ProductVariantJpaEntity::getId, Function.identity()));
-        if (found.isEmpty()) {
-            return List.of();
+                .getResultList();
+        if (variants.isEmpty()) {
+            return Map.of();
         }
         CatalogDictionary dictionary = dictionaryLoader.load();
         Set<UUID> visibleCategories = dictionary.visibleCategoryIds();
-        return ids.stream()
-                .map(found::get)
-                .filter(java.util.Objects::nonNull)
+        Map<SizeRun.Key, List<ProductVariantJpaEntity>> byRun = variants.stream()
                 // produkt w ukrytej kategorii jest niewidoczny dla klienta, więc nie może trafić do zestawienia
                 .filter(variant -> visibleCategories.contains(variant.getProduct().getCategoryId()))
-                .map(variant -> {
-                    ProductJpaEntity product = variant.getProduct();
-                    return new VariantSnapshot(
-                            VariantId.of(variant.getId()),
-                            ProductId.of(product.getId()),
-                            product.getStyleCode(),
-                            ProductEntityMapper.translation(product, language).name(),
-                            dictionary.colorName(variant.getColorId(), language),
-                            dictionary.sizeCode(variant.getSizeId()),
-                            Sku.of(variant.getSku()),
-                            Gtin.of(variant.getEan()),
-                            ProductEntityMapper.pricing(product),
-                            CatalogDictionary.coverImage(product, variant.getColorId())
-                                    .map(ProductImageJpaEntity::getStorageKey)
-                                    .orElse(null));
-                })
-                .toList();
+                .collect(Collectors.groupingBy(variant -> new SizeRun.Key(ProductId.of(variant.getProduct().getId()),
+                        ColorId.of(variant.getColorId()))));
+        Map<SizeRun.Key, SizeRun> runs = new LinkedHashMap<>();
+        byRun.forEach((key, runVariants) -> {
+            if (requested.contains(key)) {
+                runs.put(key, new SizeRun(key, runVariants.stream()
+                        .sorted((a, b) -> dictionary.sizeOrder().compare(a.getSizeId(), b.getSizeId()))
+                        .map(variant -> snapshot(variant, dictionary, language))
+                        .toList()));
+            }
+        });
+        return runs;
+    }
+
+    private static VariantSnapshot snapshot(ProductVariantJpaEntity variant, CatalogDictionary dictionary,
+                                            CatalogLanguage language) {
+        ProductJpaEntity product = variant.getProduct();
+        return new VariantSnapshot(
+                VariantId.of(variant.getId()),
+                ProductId.of(product.getId()),
+                product.getStyleCode(),
+                ProductEntityMapper.translation(product, language).name(),
+                dictionary.colorName(variant.getColorId(), language),
+                dictionary.sizeCode(variant.getSizeId()),
+                Sku.of(variant.getSku()),
+                Gtin.of(variant.getEan()),
+                ProductEntityMapper.pricing(product),
+                CatalogDictionary.coverImage(product, variant.getColorId())
+                        .map(ProductImageJpaEntity::getStorageKey)
+                        .orElse(null));
     }
 
     @Override

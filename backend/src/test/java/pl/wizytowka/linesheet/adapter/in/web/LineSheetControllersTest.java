@@ -85,13 +85,14 @@ class LineSheetControllersTest {
     @Test
     void createsLineSheetForAuthenticatedBuyerInRequestedLanguage() throws Exception {
         UUID publicId = UUID.randomUUID();
-        UUID variantId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        UUID colorId = UUID.randomUUID();
         given(createLineSheet.create(any())).willReturn(new CreatedLineSheet(publicId, "LS-2026-000042"));
 
         mvc.perform(post("/api/v1/buyer/line-sheets?lang=cs").with(buyer()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"items":[{"variantId":"%s","quantity":6}],"message":"Dostawa w marcu",
-                                 "email":"ignored@example.com"}""".formatted(variantId)))
+                                {"items":[{"productId":"%s","colorId":"%s","packs":6}],"message":"Dostawa w marcu",
+                                 "email":"ignored@example.com"}""".formatted(productId, colorId)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/v1/buyer/line-sheets/" + publicId + "/pdf"))
                 .andExpect(jsonPath("$.referenceNumber").value("LS-2026-000042"))
@@ -101,7 +102,8 @@ class LineSheetControllersTest {
         verify(createLineSheet).create(command.capture());
         assertThat(command.getValue().buyerAccountId()).as("kupiec z tokenu, nie z treści żądania").isEqualTo(BUYER);
         assertThat(command.getValue().language()).isEqualTo(CatalogLanguage.CS);
-        assertThat(command.getValue().selections()).containsExactly(new CreateLineSheetCommand.Selection(variantId, 6));
+        assertThat(command.getValue().selections())
+                .containsExactly(new CreateLineSheetCommand.Selection(productId, colorId, 6));
         assertThat(command.getValue().message()).isEqualTo("Dostawa w marcu");
     }
 
@@ -112,12 +114,24 @@ class LineSheetControllersTest {
                                 {"items":[]}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("request.invalid"));
+        // pojedyncze rozmiary (stary format) i brak liczby paczek są odrzucane (D28)
+        mvc.perform(post("/api/v1/buyer/line-sheets").with(buyer()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"items":[{"variantId":"%s","quantity":2}]}""".formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("request.invalid"));
+        mvc.perform(post("/api/v1/buyer/line-sheets").with(buyer()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"items":[{"productId":"%s","colorId":"%s","packs":0}]}"""
+                                .formatted(UUID.randomUUID(), UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
 
         given(createLineSheet.create(any())).willThrow(
                 new BusinessRuleViolationException("catalog.variant.not-selectable", "Variant not selectable"));
         mvc.perform(post("/api/v1/buyer/line-sheets").with(buyer()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"items":[{"variantId":"%s"}]}""".formatted(UUID.randomUUID())))
+                                {"items":[{"productId":"%s","colorId":"%s","packs":1}]}"""
+                                .formatted(UUID.randomUUID(), UUID.randomUUID())))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("catalog.variant.not-selectable"));
     }

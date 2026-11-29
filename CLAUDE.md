@@ -30,6 +30,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Regulamin i polityka prywatności z wersjami (moduł `legal`, migracja V4), rejestr zgód, brama regulaminu, eksport danych i usunięcie konta (D25) | ✅ — treść do weryfikacji prawnej |
 | — | Wersja mobilna: katalog na telefonie, panel (kupcy, zestawienia, szybkie zmiany modeli) z dolnym paskiem, PWA (D26) | ✅ |
 | — | Tabele rozmiarów marki (na kategorię), wymiary modeli, skład strukturalny i symbole pielęgnacji (D27, migracja V5) | ✅ |
+| — | Zestawienia tylko z pełnych rozmiarówek: model × kolor × paczki, PDF z wierszem na kolor (D28) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.
@@ -45,7 +46,7 @@ jeśli decyzja zmienia kształt rozwiązania.
 - **Specyfikacja modelu (D27):** skład = włókna (nazwy wg rozporządzenia UE 1007/2011) z % per część wyrobu, suma 100%; po jednym symbolu pielęgnacji z 5 rodzajów + tekstowa uwaga; wymiary gotowego wyrobu (cm) tylko dla rozmiarów z wariantem; tabela rozmiarów marki (wymiary ciała) na kategorię, dziedziczona przez podkategorie. W API kody, nazwy w 4 językach z komunikatów `specs.*`. Publiczne na karcie produktu.
 - **Brak śledzenia stanów magazynowych.**
 - **Języki:** `pl` (bazowy i fallback), `en`, `cs`, `uk` — interfejs i treści produktów. Język żądania: `?lang=` → `Accept-Language` → `pl`.
-- **Zestawienie PDF:** 1–200 różnych wariantów, opcjonalna ilość orientacyjna, kody EAN, zdjęcia, ceny hurtowe i sugerowane. Pozycje to **migawki** z chwili generowania. Klient tylko pobiera PDF (bez wysyłki e-mail). Podanie jakichkolwiek danych kontaktowych wymaga zgody RODO.
+- **Zestawienie PDF (D28, zmienia D21):** wyłącznie pełne rozmiarówki — pozycja = model × kolor × liczba paczek (obowiązkowa, 1–9999), backend rozwija ją na wszystkie aktywne rozmiary koloru (wymuszone w API); 1–50 pozycji, do 600 wariantów. PDF: wiersz na kolor z rozmiarówką, paczkami, sztukami, wartością i parami „rozmiar EAN”; zdjęcia, ceny hurtowe i sugerowane. Pozycje to **migawki** z chwili generowania. Klient tylko pobiera PDF (bez wysyłki e-mail). Podanie jakichkolwiek danych kontaktowych wymaga zgody RODO.
   Układ PDF: kompaktowa tabela (wiersz na wariant z miniaturą); dane marki to placeholdery w `showroom.brand.*` do dopracowania w Etapie 4. Domyślnie przypisywany pierwszy aktywny opiekun handlowy.
 - **Dokumenty prawne (D25):** regulamin i polityka prywatności wersjonowane w panelu (4 języki, opublikowana wersja niezmienna, publikuje ADMIN). Rejestr `buyer_consent` — kto, który dokument, wersja, kiedy, język (bez IP). Nowa istotna wersja regulaminu blokuje ceny i zestawienia do akceptacji (w API); nowa polityka = tylko informacja. Kupiec sam pobiera dane (JSON) i usuwa konto — z jego zestawień znikają dane osoby kontaktowej i PDF. Wzory treści wymagają weryfikacji prawnej.
 - **Analityka:** odwiedziny (unikalni odwiedzający — tylko po zgodzie z banera prywatności; bez zgody zdarzenia w pełni anonimowe, nic nie zapisujemy w przeglądarce), najczęściej oglądane produkty, najczęściej dodawane do wyboru, najczęściej występujące w zestawieniach, liczba zestawień. Bez IP i User-Agenta. Zdarzenia z przeglądarki: paczki ≤50, czas nadaje serwer; typy `LINE_SHEET_*` tylko z serwera. Dashboard: domyślnie 30 dni, max 366.

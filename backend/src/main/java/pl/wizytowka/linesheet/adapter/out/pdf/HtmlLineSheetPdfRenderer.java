@@ -91,19 +91,8 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
                 .withZone(brand.timeZone());
 
         Map<String, Optional<String>> thumbnailCache = new HashMap<>();
-        List<LineSheetPdfModel.Row> rows = document.items().stream()
-                .map(item -> new LineSheetPdfModel.Row(
-                        thumbnailCache.computeIfAbsent(Objects.requireNonNullElse(item.imageStorageKey(), ""),
-                                key -> key.isEmpty() ? Optional.empty() : thumbnails.dataUri(key)).orElse(null),
-                        item.productName(),
-                        item.styleCode(),
-                        item.colorName(),
-                        item.sizeCode(),
-                        item.ean(),
-                        item.sku(),
-                        item.quantity() == null ? "–" : integer.format(item.quantity()),
-                        money.format(item.wholesalePrice()),
-                        money.format(item.retailPrice())))
+        List<LineSheetPdfModel.Row> rows = sizeRuns(document.items()).stream()
+                .map(run -> row(run, thumbnailCache, money, integer))
                 .toList();
 
         return new LineSheetPdfModel(
@@ -115,7 +104,54 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
                 contact(document.salesRepresentative()),
                 document.message(),
                 rows,
-                totals(document.items(), money, integer));
+                totals(document.items(), rows.size(), money, integer));
+    }
+
+    /**
+     * Grupuje kolejne pozycje tego samego modelu i koloru w rozmiarówki (D28) — pozycje są zapisywane kolorami,
+     * w kolejności rozmiarówki.
+     */
+    static List<List<LineSheetItem>> sizeRuns(List<LineSheetItem> items) {
+        List<List<LineSheetItem>> runs = new ArrayList<>();
+        List<LineSheetItem> current = null;
+        for (LineSheetItem item : items) {
+            if (current == null || !sameRun(current.getFirst(), item)) {
+                current = new ArrayList<>();
+                runs.add(current);
+            }
+            current.add(item);
+        }
+        return runs;
+    }
+
+    private static boolean sameRun(LineSheetItem first, LineSheetItem next) {
+        return Objects.equals(first.productId(), next.productId())
+                && first.styleCode().equals(next.styleCode())
+                && first.colorName().equals(next.colorName());
+    }
+
+    private LineSheetPdfModel.Row row(List<LineSheetItem> run, Map<String, Optional<String>> thumbnailCache,
+                                      NumberFormat money, NumberFormat integer) {
+        LineSheetItem first = run.getFirst();
+        String sizeRange = run.size() == 1 ? first.sizeCode() : first.sizeCode() + "–" + run.getLast().sizeCode();
+        Integer packs = first.quantity();
+        boolean uniform = packs != null && run.stream().allMatch(item -> packs.equals(item.quantity()));
+        List<LineSheetItem> withQuantity = run.stream().filter(item -> item.quantity() != null).toList();
+        long pieces = withQuantity.stream().mapToLong(LineSheetItem::quantity).sum();
+        BigDecimal value = withQuantity.stream().map(LineSheetItem::wholesaleTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new LineSheetPdfModel.Row(
+                thumbnailCache.computeIfAbsent(Objects.requireNonNullElse(first.imageStorageKey(), ""),
+                        key -> key.isEmpty() ? Optional.empty() : thumbnails.dataUri(key)).orElse(null),
+                first.productName(),
+                first.styleCode(),
+                first.colorName(),
+                sizeRange,
+                uniform ? integer.format(packs) : "–",
+                withQuantity.isEmpty() ? "–" : integer.format(pieces),
+                money.format(first.wholesalePrice()),
+                money.format(first.retailPrice()),
+                withQuantity.isEmpty() ? null : money.format(value),
+                run.stream().map(item -> new LineSheetPdfModel.SizeCode(item.sizeCode(), item.ean())).toList());
     }
 
     private static List<LineSheetPdfModel.Field> clientFields(Recipient recipient) {
@@ -142,14 +178,18 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
                 : new LineSheetPdfModel.Contact(representative.fullName(), representative.email(), representative.phone());
     }
 
-    private static LineSheetPdfModel.Totals totals(List<LineSheetItem> items, NumberFormat money, NumberFormat integer) {
+    private static LineSheetPdfModel.Totals totals(List<LineSheetItem> items, int sizeRuns, NumberFormat money,
+                                                   NumberFormat integer) {
         List<LineSheetItem> withQuantity = items.stream().filter(item -> item.quantity() != null).toList();
         if (withQuantity.isEmpty()) {
-            return new LineSheetPdfModel.Totals(items.size(), null, null, false);
+            return new LineSheetPdfModel.Totals(sizeRuns, null, null, null, false);
         }
+        long packs = sizeRuns(items).stream()
+                .mapToLong(run -> run.getFirst().quantity() == null ? 0 : run.getFirst().quantity())
+                .sum();
         long quantity = withQuantity.stream().mapToLong(LineSheetItem::quantity).sum();
         BigDecimal value = withQuantity.stream().map(LineSheetItem::wholesaleTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new LineSheetPdfModel.Totals(items.size(), integer.format(quantity), money.format(value),
+        return new LineSheetPdfModel.Totals(sizeRuns, integer.format(packs), integer.format(quantity), money.format(value),
                 withQuantity.size() < items.size());
     }
 

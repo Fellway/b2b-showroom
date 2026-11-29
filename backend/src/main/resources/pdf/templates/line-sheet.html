@@ -85,6 +85,9 @@
   .product-name { font-weight: 600; }
   .style-code { color: #707070; font-size: 7.4pt; margin-top: 0.4mm; }
   .price { font-weight: 600; }
+  .codes { margin-top: 1mm; font-size: 6.6pt; color: #555555; line-height: 1.5; }
+  .code { display: inline-block; white-space: nowrap; padding-right: 3mm; }
+  .code-size { color: #1c1c1c; font-weight: 600; }
   .muted { color: #707070; }
 
   /* ------------------------------------------------------------ podsumowanie */
@@ -152,24 +155,24 @@
     <col style="width: 13mm"/>
     <col/>
     <col style="width: 30mm"/>
-    <col style="width: 21mm"/>
-    <col style="width: 30mm"/>
-    <col style="width: 33mm"/>
+    <col style="width: 26mm"/>
+    <col style="width: 16mm"/>
     <col style="width: 16mm"/>
     <col style="width: 27mm"/>
     <col style="width: 27mm"/>
+    <col style="width: 29mm"/>
   </colgroup>
   <thead>
     <tr>
       <th><span class="muted" th:text="#{col.image}">Foto</span></th>
       <th th:text="#{col.model}">Model</th>
       <th th:text="#{col.color}">Kolor</th>
-      <th th:text="#{col.size}">Rozmiar</th>
-      <th th:text="#{col.ean}">EAN</th>
-      <th th:text="#{col.sku}">SKU</th>
-      <th class="num" th:text="#{col.quantity}">Ilość</th>
+      <th th:text="#{col.sizes}">Rozmiarówka</th>
+      <th class="num" th:text="#{col.packs}">Paczki</th>
+      <th class="num" th:text="#{col.pieces}">Sztuki</th>
       <th class="num" th:text="#{col.wholesale}">Hurt</th>
-      <th class="num last" th:text="#{col.retail}">SCD</th>
+      <th class="num" th:text="#{col.retail}">SCD</th>
+      <th class="num last" th:text="#{col.value}">Wartość</th>
     </tr>
   </thead>
   <tbody>
@@ -181,14 +184,17 @@
       <td>
         <div class="product-name" th:text="${row.productName}">Product</div>
         <div class="style-code" th:text="${row.styleCode}">LS-001</div>
+        <div class="codes mono">
+          <span class="code" th:each="code : ${row.codes}"><span class="code-size" th:text="${code.size}">36</span> <span th:text="${code.ean}">5901234123457</span></span>
+        </div>
       </td>
       <td th:text="${row.color}">Color</td>
-      <td th:text="${row.size}">M</td>
-      <td class="mono" th:text="${row.ean}">5901234123457</td>
-      <td class="mono" th:text="${row.sku}">SKU</td>
-      <td class="num mono" th:text="${row.quantity}">1</td>
-      <td class="num price" th:text="${row.wholesalePrice}">0,00</td>
-      <td class="num last" th:text="${row.retailPrice}">0,00</td>
+      <td class="mono" th:text="${row.sizeRange}">36–46</td>
+      <td class="num mono" th:text="${row.packs}">1</td>
+      <td class="num mono" th:text="${row.pieces}">6</td>
+      <td class="num" th:text="${row.wholesalePrice}">0,00</td>
+      <td class="num" th:text="${row.retailPrice}">0,00</td>
+      <td class="num price last" th:text="${row.value != null ? row.value : '–'}">0,00</td>
     </tr>
   </tbody>
 </table>
@@ -204,6 +210,10 @@
         <tr>
           <td th:text="#{totals.positions}">Pozycje</td>
           <td class="value" th:text="${doc.totals.positions}">0</td>
+        </tr>
+        <tr th:if="${doc.totals.totalPacks != null}">
+          <td th:text="#{totals.packs}">Paczki</td>
+          <td class="value" th:text="${doc.totals.totalPacks}">0</td>
         </tr>
         <tr th:if="${doc.totals.totalQuantity != null}">
           <td th:text="#{totals.quantity}">Łączna ilość</td>

@@ -20,6 +20,7 @@ import pl.wizytowka.catalog.application.view.CategoryView;
 import pl.wizytowka.catalog.application.view.ColorSwatchView;
 import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.application.view.VariantSnapshot;
 import pl.wizytowka.catalog.domain.CategoryId;
 import pl.wizytowka.catalog.domain.ColorId;
@@ -231,26 +232,31 @@ class CatalogReadModelAdapterTest {
     // ------------------------------------------------------------------ porty dla innych modułów
 
     @Test
-    void returnsSelectableVariantsInInputOrderSkippingUnavailable() {
+    void returnsFullSizeRunsOfActiveVariantsSkippingUnavailableColors() {
         VariantId trousersBlackM = variant(trousers, black, sizeM);
         VariantId shirtNavyS = variant(shirt, navy, sizeS);
-        VariantId shirtInactive = variant(shirt, black, sizeL);
-        VariantId draftVariant = variant(draft, navy, sizeM);
-        VariantId hiddenCategoryVariant = variant(inHiddenCategory, red, sizeM);
+        VariantId shirtNavyM = variant(shirt, navy, sizeM);
+        SizeRun.Key shirtNavy = new SizeRun.Key(shirt.id(), navy);
+        SizeRun.Key trousersBlack = new SizeRun.Key(trousers.id(), black);
 
-        List<VariantSnapshot> snapshots = readModel.findSelectableVariants(
-                List.of(trousersBlackM, shirtInactive, draftVariant, hiddenCategoryVariant, VariantId.newId(), shirtNavyS),
-                CatalogLanguage.EN);
+        var runs = readModel.findSizeRuns(List.of(trousersBlack, shirtNavy,
+                new SizeRun.Key(shirt.id(), black),            // tylko nieaktywny wariant
+                new SizeRun.Key(draft.id(), navy),             // szkic
+                new SizeRun.Key(inHiddenCategory.id(), red),   // ukryta kategoria
+                new SizeRun.Key(ProductId.newId(), navy)), CatalogLanguage.EN);
 
-        assertThat(snapshots).extracting(VariantSnapshot::variantId).containsExactly(trousersBlackM, shirtNavyS);
-        VariantSnapshot navySnapshot = snapshots.get(1);
+        assertThat(runs).containsOnlyKeys(trousersBlack, shirtNavy);
+        assertThat(runs.get(shirtNavy).variants()).as("kolejność rozmiarówki")
+                .extracting(VariantSnapshot::variantId).containsExactly(shirtNavyS, shirtNavyM);
+        assertThat(runs.get(trousersBlack).variants()).extracting(VariantSnapshot::variantId).containsExactly(trousersBlackM);
+        VariantSnapshot navySnapshot = runs.get(shirtNavy).variants().getFirst();
         assertThat(navySnapshot.productId()).isEqualTo(shirt.id());
         assertThat(navySnapshot.productName()).isEqualTo("Linen shirt");
         assertThat(navySnapshot.colorName()).isEqualTo("Navy");
         assertThat(navySnapshot.sizeCode()).isEqualTo("S");
         assertThat(navySnapshot.pricing().wholesalePrice()).isEqualByComparingTo("149.00");
         assertThat(navySnapshot.imageStorageKey()).as("zdjęcie koloru").isEqualTo("products/ls-001/navy.webp");
-        VariantSnapshot blackSnapshot = snapshots.getFirst();
+        VariantSnapshot blackSnapshot = runs.get(trousersBlack).variants().getFirst();
         assertThat(blackSnapshot.colorName()).as("brak EN -> PL").isEqualTo("Czarny");
         assertThat(blackSnapshot.imageStorageKey()).isNull();
     }
