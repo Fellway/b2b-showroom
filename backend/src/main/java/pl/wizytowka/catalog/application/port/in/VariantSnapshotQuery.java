@@ -1,19 +1,19 @@
 package pl.wizytowka.catalog.application.port.in;
 
-import pl.wizytowka.catalog.application.view.VariantSnapshot;
-import pl.wizytowka.catalog.domain.VariantId;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
-import java.util.Collection;
 import java.util.List;
 
 /** Port udostępniany innym modułom (np. zestawieniom PDF): migawki wariantów możliwych do wyboru. */
 public interface VariantSnapshotQuery {
 
     /**
-     * Zwraca migawki w kolejności {@code variantIds}.
+     * Pełne rozmiarówki wskazanych kolorów (D28) w kolejności {@code keys}; warianty w kolejności rozmiarówki.
+     * @throws pl.wizytowka.shared.domain.InvalidValueException (code {@code catalog.size-run.duplicate})
+     *         gdy ten sam model × kolor wskazano więcej niż raz
      * @throws pl.wizytowka.shared.domain.BusinessRuleViolationException (code {@code catalog.variant.not-selectable})
-     *         gdy którykolwiek wariant nie istnieje, jest nieaktywny lub jego produkt nie jest opublikowany
+     *         gdy któryś kolor nie ma aktywnych wariantów lub jego produkt nie jest widoczny w katalogu
      */
-    List<VariantSnapshot> selectableVariants(Collection<VariantId> variantIds, CatalogLanguage language);
+    List<SizeRun> sizeRuns(List<SizeRun.Key> keys, CatalogLanguage language);
 }

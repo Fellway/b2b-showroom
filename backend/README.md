@@ -127,7 +127,7 @@ Kluczowe decyzje:
 
 Adapter `HtmlLineSheetPdfRenderer`: szablon Thymeleaf (`resources/pdf/templates/line-sheet.html`, sam rdzeń Thymeleaf — bez widoków MVC) → HTML/CSS → PDF przez OpenHTMLtoPDF (PDFBox).
 
-- A4 poziomo, kompaktowa tabela: miniatura, model, kolor, rozmiar, EAN, SKU, ilość, cena hurtowa netto, sugerowana cena detaliczna brutto; nagłówek tabeli powtarzany na każdej stronie, podsumowanie, stopka „strona X z Y”.
+- A4 poziomo, kompaktowa tabela z wierszem na kolor (D28): miniatura, model z parami „rozmiar EAN”, kolor, rozmiarówka, paczki, sztuki, cena hurtowa netto, sugerowana cena detaliczna brutto, wartość; nagłówek tabeli powtarzany na każdej stronie, podsumowanie (pozycje, paczki, sztuki, wartość), stopka „strona X z Y”.
 - Etykiety w 4 językach (`resources/pdf/messages`), kwoty i daty według języka zestawienia, strefa czasowa marki.
 - Font Noto Sans (SIL OFL 1.1, `resources/pdf/fonts/OFL.txt`) — pełne pokrycie polskich, czeskich i ukraińskich znaków.
 - Zdjęcia: dekodowanie z subsamplingiem (JPEG/PNG/WebP, także JPEG CMYK), miniatury osadzane jako JPEG; brak lub nieobsługiwany format (AVIF) → placeholder, nigdy błąd całego dokumentu.
@@ -168,7 +168,7 @@ Zalogowany kupiec (rola `BUYER`):
 | GET | `/buyer/me/export` | pobranie danych (JSON, `attachment`): konto, zgody, zestawienia |
 | POST | `/buyer/me/delete` | `{currentPassword}` → `204`, konto usunięte, ciasteczko wyczyszczone, e-mail z potwierdzeniem |
 | GET | `/buyer/catalog/pricing?product=…` | ceny i EAN aktywnych wariantów (maks. 100 produktów, `no-store`) |
-| POST | `/buyer/line-sheets` | zestawienie PDF z danymi konta: `{items:[{variantId, quantity?}], message?, salesRepresentativeId?, visitorId?}` |
+| POST | `/buyer/line-sheets` | zestawienie PDF z danymi konta: `{items:[{productId, colorId, packs}], message?, salesRepresentativeId?, visitorId?}` — pełne rozmiarówki (D28), maks. 50 pozycji, backend rozwija je na aktywne rozmiary koloru |
 | GET | `/buyer/line-sheets` · `/buyer/line-sheets/{publicId}/pdf` | „Moje zestawienia” · PDF (tylko właściciel; żądanie z tokenem) |
 
 Panel (`/admin`, JWT):

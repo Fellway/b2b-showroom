@@ -80,7 +80,7 @@ class ShowroomEndToEndTest {
                  "wholesalePrice":149.00,"retailPrice":349.99,"featured":true,"sortOrder":0,
                  "translations":{"pl":{"name":"Koszula lniana","materialComposition":"100%% len"},
                                  "en":{"name":"Linen shirt"}}}""".formatted(categoryId)));
-        String variantId = id(admin(post("/api/v1/admin/products/" + productId + "/variants"), token, """
+        id(admin(post("/api/v1/admin/products/" + productId + "/variants"), token, """
                 {"colorId":"%s","sizeId":"%s","sku":"ls1-nav-m","ean":"5901234123457"}""".formatted(colorId, sizeId)));
         mvc.perform(multipart("/api/v1/admin/products/" + productId + "/images")
                         .file(new MockMultipartFile("file", "photo.png", "image/png", png()))
@@ -232,7 +232,7 @@ class ShowroomEndToEndTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + buyerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"items":[{"variantId":"%s","quantity":12}]}""".formatted(variantId)))
+                                {"items":[{"productId":"%s","colorId":"%s","packs":12}]}""".formatted(productId, colorId)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.referenceNumber").value(startsWith("LS-")))
                 .andReturn();

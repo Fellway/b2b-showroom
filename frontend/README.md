@@ -92,8 +92,10 @@ Na Windowsie: `scripts\dev-up.ps1 -Seed -Frontend` stawia bazę, backend, dane d
   liczby mnogie). Błędy API tłumaczone po stabilnym `code` (`src/lib/problem.ts`), nigdy po treści komunikatu.
 - **Dane katalogu** pobierają Server Components (`src/lib/api.ts`, odświeżanie co 60 s); filtry żyją w URL,
   więc link z filtrami można przesłać kupcowi.
-- **Zestawienie** (`src/store/selection.ts`) to stan po stronie przeglądarki (localStorage, maks. 200 pozycji,
-  bez cen i EAN — od wersji 2 magazynu); PDF składa backend z aktualnego katalogu i danych konta w języku żądania.
+- **Zestawienie** (`src/store/selection.ts`) to stan po stronie przeglądarki (localStorage, bez cen i EAN — od wersji 2
+  magazynu). Od wersji 3 (D28) pozycja to pełna rozmiarówka model × kolor × liczba paczek (maks. 50) — pojedynczych
+  rozmiarów nie ma; migracja łączy stare pozycje w rozmiarówki. PDF składa backend z aktualnego katalogu (rozwija
+  rozmiarówki na aktywne rozmiary) i danych konta w języku żądania.
 - **Nagłówek na stronach statycznych:** komponenty z `useSearchParams` muszą być w granicy `Suspense`
   (`CategoryNav`) albo czytać adres w obsłudze zdarzenia (`LocaleSwitcher`) — inaczej prerender kończy się błędem.
 - **Analityka** (`src/lib/analytics.ts`) bez ciasteczek: zdarzenia paczkami, tylko identyfikator sesji karty.

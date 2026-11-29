@@ -4,7 +4,8 @@ import type { Problem } from "./types";
 export function problemMessageKey(problem: Problem): { key: string; values?: Record<string, number> } {
   switch (problem.code) {
     case "catalog.variant.not-selectable":
-    case "catalog.variant.duplicate":
+    case "catalog.size-run.duplicate":
+    case "linesheet.items.duplicate":
       return { key: "notSelectable" };
     case "linesheet.privacy.consent-required":
       return { key: "privacyRequired" };

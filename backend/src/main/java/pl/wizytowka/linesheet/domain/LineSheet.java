@@ -24,7 +24,10 @@ import java.util.regex.Pattern;
  */
 public final class LineSheet {
 
-    public static final int MAX_ITEMS = 200;
+    /** Maksymalna liczba pełnych rozmiarówek (model × kolor) w jednym zestawieniu (D28). */
+    public static final int MAX_SIZE_RUNS = 50;
+    /** Maksymalna liczba wariantów po rozwinięciu rozmiarówek — z zapasem na długie rozmiarówki. */
+    public static final int MAX_ITEMS = 600;
     private static final Pattern REFERENCE = Pattern.compile("^LS-\\d{4}-\\d{6,16}$");
 
     private final LineSheetId id;

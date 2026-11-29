@@ -92,7 +92,7 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - Identyfikator nazywamy „losowym”, nie „anonimowym” (jest pseudonimowy — ważne dla świadomej zgody).
 - Statystyki liczą unikalnych odwiedzających tylko wśród osób ze zgodą.
 
-## D21. Paczki rozmiarowe: automatyczna pełna rozmiarówka, tylko jako skrót *(użytkownik, 2026-10-09)*
+## D21. Paczki rozmiarowe: automatyczna pełna rozmiarówka, tylko jako skrót *(użytkownik, 2026-10-09; zastąpione przez D28)*
 - Na karcie produktu wiersz „Pełna rozmiarówka (np. 36–46)” z liczbą paczek: jedno kliknięcie dodaje każdy dostępny
   rozmiar koloru w ilości = liczba paczek. Bez konfiguracji w panelu (bez szablonów proporcji typu 1-2-2-1).
 - Pojedyncze rozmiary i ilości nadal dostępne — paczka nie jest minimum zamówienia.
@@ -228,3 +228,21 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   panel — `PUT /admin/products/{id}/specification` (z `version`), `GET/PUT/DELETE /admin/size-charts/{categoryId}`.
 - **Dane demonstracyjne:** skład i wymiary modeli celowo niewypełnione w `seed-demo.mjs` (to deklaracje o produkcie,
   które musi podać marka).
+
+## D28. Tylko pełne rozmiarówki w zestawieniu *(użytkownik, 2026-11-29, zmienia D21)*
+- **Decyzja:** kupiec nie wybiera pojedynczych rozmiarów. Pozycja zestawienia = model × kolor × liczba paczek; paczka to
+  po jednej sztuce każdego aktywnego rozmiaru koloru. Liczba paczek obowiązkowa (1–9999) — ilość nie jest już opcjonalna.
+- **Wymuszone w API, nie tylko w UI (użytkownik):** `POST /buyer/line-sheets` przyjmuje
+  `{items:[{productId, colorId, packs}]}`; backend sam rozwija pozycję na wszystkie aktywne warianty koloru (port
+  katalogu `VariantSnapshotQuery.sizeRuns`) — rozmiar dodany później trafia do rozmiarówki automatycznie, a stary format
+  z `variantId` jest odrzucany (`400`). Kolor bez aktywnych wariantów → `catalog.variant.not-selectable`.
+- **Limity:** do 50 pozycji (model × kolor) na zestawienie, po rozwinięciu do 600 wariantów (wcześniej 200 wariantów).
+- **Zapis bez zmian schematu:** zestawienie nadal przechowuje migawkę każdego wariantu z ilością = liczba paczek, więc
+  panel, statystyki i historyczne zestawienia działają jak dotąd.
+- **PDF (użytkownik):** wiersz na kolor — rozmiarówka (np. 36–46), paczki, sztuki, cena hurtowa i sugerowana, wartość;
+  pod nazwą modelu pary „rozmiar EAN”. SKU zniknęło z PDF (jest na karcie produktu i w panelu). Podsumowanie: pozycje,
+  paczki, sztuki, wartość.
+- **Frontend:** karta produktu pokazuje rozmiarówkę do wglądu i licznik paczek; szuflada — jedna pozycja na kolor.
+  Wybór w przeglądarce w wersji 3 magazynu: stare pozycje (pojedyncze rozmiary) łączone w rozmiarówki koloru,
+  liczba paczek = największa podana ilość.
+- **Analityka:** `SELECTION_ADDED/REMOVED` jedno zdarzenie na rozmiarówkę (bez `variantId`).

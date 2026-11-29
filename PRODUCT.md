@@ -55,7 +55,8 @@ Potwierdzone wyróżniki marki — tylko te, bez dopowiadania szczegółów:
 ## Capabilities and Constraints
 
 - Publiczny katalog bez logowania: lista z filtrami (kategoria, kolor, rozmiar, wyszukiwanie, wyróżnione), karta
-  produktu, wybór wariantów z opcjonalną ilością orientacyjną, generowanie i pobieranie PDF (1–200 wariantów).
+  produktu, wybór pełnych rozmiarówek koloru z liczbą paczek (D28 — bez pojedynczych rozmiarów), generowanie
+  i pobieranie PDF (1–50 pozycji model × kolor).
 - Dane kontaktowe kupca w zestawieniu są opcjonalne i wymagają zgody RODO.
 - Panel administracyjny (role ADMIN i EDITOR): CRUD produktów, kolorów, rozmiarów, kategorii, zdjęć, tłumaczeń,
   opiekunów handlowych; statusy produktu (szkic, opublikowany, ukryty, zarchiwizowany); lista zestawień; analityka.

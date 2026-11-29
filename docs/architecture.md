@@ -63,9 +63,9 @@ Publiczne endpointy katalogu nie zwracają cen ani EAN, więc strony katalogu Ne
 (maks. 100 produktów, `Cache-Control: private, no-store`) i scala z widokiem po `productId` / `variantId`.
 
 ### Zestawienie PDF (kupiec)
-1. Frontend trzyma wybór w localStorage (`src/store/selection.ts`, maks. 200 pozycji).
-2. `POST /api/v1/buyer/line-sheets?lang=…` (token kupca) z listą `variantId` + opcjonalną ilością, wiadomością i `visitorId` (tylko po zgodzie na analitykę). Danych kontaktowych nie przesyłamy — PDF zawiera migawkę danych konta (zgody złożone przy rejestracji).
-3. Backend sprawdza, czy konto jest aktywne (access token żyje do 15 min po zawieszeniu), pobiera migawki wariantów z katalogu (tylko aktywne, opublikowane, w widocznej kategorii), nadaje numer, renderuje PDF (Thymeleaf → OpenHTMLtoPDF), zapisuje plik (`line-sheets/RRRR/{publicId}.pdf`, usuwany przy rollbacku), zapisuje zestawienie z właścicielem, po commicie rejestruje zdarzenie `LINE_SHEET_GENERATED`.
+1. Frontend trzyma wybór w localStorage (`src/store/selection.ts`): pełne rozmiarówki model × kolor × liczba paczek, maks. 50 pozycji (D28).
+2. `POST /api/v1/buyer/line-sheets?lang=…` (token kupca) z listą `{productId, colorId, packs}`, wiadomością i `visitorId` (tylko po zgodzie na analitykę). Danych kontaktowych nie przesyłamy — PDF zawiera migawkę danych konta (zgody złożone przy rejestracji).
+3. Backend sprawdza, czy konto jest aktywne (access token żyje do 15 min po zawieszeniu), rozwija każdą pozycję na wszystkie warianty koloru możliwe do wyboru (aktywne, w opublikowanym produkcie i widocznej kategorii; ilość = liczba paczek), pobiera ich migawki z katalogu, nadaje numer, renderuje PDF (Thymeleaf → OpenHTMLtoPDF), zapisuje plik (`line-sheets/RRRR/{publicId}.pdf`, usuwany przy rollbacku), zapisuje zestawienie z właścicielem, po commicie rejestruje zdarzenie `LINE_SHEET_GENERATED`.
 4. Odpowiedź `201 {id: publicId, referenceNumber, pdfUrl}`; PDF pod `GET /api/v1/buyer/line-sheets/{publicId}/pdf` — tylko właściciel, żądanie z tokenem (frontend: fetch → blob); cudze zestawienie = `404`. Panel: `GET /api/v1/admin/line-sheets/{id}/pdf`.
 5. Rate limit: 5/min i 30/h na adres.
 

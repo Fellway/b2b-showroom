@@ -66,51 +66,45 @@
     "retail": "Doporučená maloobchodní cena s DPH",
     "markup": "Maloobchodní násobek",
     "color": "Barva",
-    "sizes": "Velikosti",
-    "allSizes": "Vybrat vše",
-    "noneSizes": "Zrušit výběr",
-    "quantityHint": "Orientační množství je nepovinné — objeví se ve výběru v PDF.",
-    "quantity": "Množství pro velikost {size}",
-    "add": "{count, plural, =0 {Vyberte velikosti} one {Přidat # velikost do výběru} few {Přidat # velikosti do výběru} many {Přidat # velikosti do výběru} other {Přidat # velikostí do výběru}}",
+    "sizes": "Velikostní řada",
+    "add": "{packs, plural, one {Přidat balíček do přehledu} few {Přidat # balíčky do přehledu} many {Přidat # balíčku do přehledu} other {Přidat # balíčků do přehledu}}",
     "update": "Aktualizovat výběr",
     "added": "Přidáno do výběru",
-    "inSelection": "Ve výběru: {sizes}",
+    "inSelection": "V přehledu: {packs, plural, one {# balíček} few {# balíčky} many {# balíčku} other {# balíčků}}",
     "description": "Popis",
     "composition": "Složení",
     "care": "Údržba",
     "codes": "Kódy EAN a SKU",
     "codesSize": "Velikost",
     "image": "{name}, barva {color}, fotografie {index}",
-    "pack": {
-      "title": "Celá velikostní řada",
-      "sizes": "{range} · {count, plural, one {# velikost} few {# velikosti} many {# velikosti} other {# velikostí}}",
-      "count": "Počet balíčků",
-      "add": "{count, plural, one {Přidat balíček} few {Přidat # balíčky} many {Přidat # balíčku} other {Přidat # balíčků}}"
-    },
     "gate": {
       "title": "Ceny a kódy EAN pro velkoobchodní odběratele",
       "lead": "Přihlaste se k firemnímu účtu a uvidíte velkoobchodní cenu, doporučenou maloobchodní cenu a kódy EAN.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     },
-    "eanLocked": "po přihlášení"
+    "eanLocked": "po přihlášení",
+    "sizeRunNote": "Objednáváte celé velikostní řady: balíček obsahuje jeden kus od každé velikosti.",
+    "packs": "Počet balíčků",
+    "packInfo": "{count, plural, one {# velikost} few {# velikosti} many {# velikosti} other {# velikostí}} × {packs} = {pieces} ks",
+    "removeFromSelection": "Odebrat z přehledu"
   },
   "selection": {
     "title": "Výběr",
     "open": "Otevřít výběr",
     "close": "Zavřít",
-    "empty": "Přehled je prázdný. Vyberte velikosti na kartě produktu a připravte si přehled s cenami a kódy EAN.",
+    "empty": "Přehled je prázdný. Na kartě produktu přidejte celou velikostní řadu barvy a připravte přehled s cenami a kódy EAN.",
     "browse": "Prohlížet kolekci",
     "summary": {
       "lines": "Položky",
       "units": "Kusy",
       "value": "Velkoobchodní hodnota bez DPH",
-      "partial": "Hodnota zahrnuje pouze položky s uvedeným množstvím."
+      "packs": "Balíčky"
     },
-    "quantity": "Množství",
-    "decrease": "Snížit množství {size}",
-    "increase": "Zvýšit množství {size}",
-    "remove": "Odebrat {name} {color} {size}",
+    "quantity": "Počet balíčků",
+    "decrease": "Méně balíčků: {name}",
+    "increase": "Více balíčků: {name}",
+    "remove": "Odebrat {name} {color}",
     "removeGroup": "Odebrat model",
     "clear": "Vyprázdnit výběr",
     "continue": "Dále: vytvořit PDF",
@@ -142,8 +136,7 @@
       "downloading": "Stahuji…",
       "mySheets": "Moje přehledy"
     },
-    "allSizesShort": "Vše",
-    "allSizesLabel": "všechny velikosti"
+    "sizeRun": "{range} · {pieces} ks"
   },
   "errors": {
     "generic": "Něco se pokazilo. Zkuste to prosím za chvíli znovu.",

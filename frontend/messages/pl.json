@@ -66,51 +66,45 @@
     "retail": "Sugerowana cena detaliczna brutto",
     "markup": "Mnożnik detaliczny",
     "color": "Kolor",
-    "sizes": "Rozmiary",
-    "allSizes": "Zaznacz wszystkie",
-    "noneSizes": "Odznacz",
-    "quantityHint": "Ilość orientacyjna jest opcjonalna — trafi do zestawienia PDF.",
-    "quantity": "Ilość dla rozmiaru {size}",
-    "add": "{count, plural, =0 {Wybierz rozmiary} one {Dodaj # rozmiar do zestawienia} few {Dodaj # rozmiary do zestawienia} many {Dodaj # rozmiarów do zestawienia} other {Dodaj # rozmiaru do zestawienia}}",
+    "sizes": "Rozmiarówka",
+    "add": "{packs, plural, one {Dodaj paczkę do zestawienia} few {Dodaj # paczki do zestawienia} many {Dodaj # paczek do zestawienia} other {Dodaj # paczki do zestawienia}}",
     "update": "Zaktualizuj zestawienie",
     "added": "Dodano do zestawienia",
-    "inSelection": "W zestawieniu: {sizes}",
+    "inSelection": "W zestawieniu: {packs, plural, one {# paczka} few {# paczki} many {# paczek} other {# paczki}}",
     "description": "Opis",
     "composition": "Skład",
     "care": "Pielęgnacja",
     "codes": "Kody EAN i SKU",
     "codesSize": "Rozmiar",
     "image": "{name}, kolor {color}, zdjęcie {index}",
-    "pack": {
-      "title": "Pełna rozmiarówka",
-      "sizes": "{range} · {count, plural, one {# rozmiar} few {# rozmiary} many {# rozmiarów} other {# rozmiaru}}",
-      "count": "Liczba paczek",
-      "add": "{count, plural, one {Dodaj paczkę} few {Dodaj # paczki} many {Dodaj # paczek} other {Dodaj # paczki}}"
-    },
     "gate": {
       "title": "Ceny i kody EAN dla kupców hurtowych",
       "lead": "Zaloguj się na konto firmowe, aby zobaczyć cenę hurtową, sugerowaną cenę detaliczną i kody EAN.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     },
-    "eanLocked": "po zalogowaniu"
+    "eanLocked": "po zalogowaniu",
+    "sizeRunNote": "Zamawiasz pełne rozmiarówki: paczka to po jednej sztuce każdego rozmiaru.",
+    "packs": "Liczba paczek",
+    "packInfo": "{count, plural, one {# rozmiar} few {# rozmiary} many {# rozmiarów} other {# rozmiaru}} × {packs} = {pieces} szt.",
+    "removeFromSelection": "Usuń z zestawienia"
   },
   "selection": {
     "title": "Zestawienie",
     "open": "Otwórz zestawienie",
     "close": "Zamknij",
-    "empty": "Zestawienie jest puste. Wybierz rozmiary na karcie produktu, aby przygotować arkusz z cenami i kodami EAN.",
+    "empty": "Zestawienie jest puste. Na karcie produktu dodaj pełną rozmiarówkę koloru, aby przygotować arkusz z cenami i kodami EAN.",
     "browse": "Przeglądaj kolekcję",
     "summary": {
       "lines": "Pozycje",
       "units": "Sztuki",
       "value": "Wartość hurtowa netto",
-      "partial": "Wartość liczona tylko dla pozycji z podaną ilością."
+      "packs": "Paczki"
     },
-    "quantity": "Ilość",
-    "decrease": "Zmniejsz ilość {size}",
-    "increase": "Zwiększ ilość {size}",
-    "remove": "Usuń {name} {color} {size}",
+    "quantity": "Liczba paczek",
+    "decrease": "Mniej paczek: {name}",
+    "increase": "Więcej paczek: {name}",
+    "remove": "Usuń {name} {color}",
     "removeGroup": "Usuń model",
     "clear": "Wyczyść zestawienie",
     "continue": "Dalej: utwórz PDF",
@@ -142,8 +136,7 @@
       "downloading": "Pobieram…",
       "mySheets": "Moje zestawienia"
     },
-    "allSizesShort": "Wszystkie",
-    "allSizesLabel": "wszystkie rozmiary"
+    "sizeRun": "{range} · {pieces} szt."
   },
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",

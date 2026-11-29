@@ -27,17 +27,27 @@ record LineSheetPdfModel(String languageTag,
     record Contact(String name, String email, String phone) {
     }
 
-    /** @param thumbnail miniatura jako {@code data:} URI albo {@code null} (placeholder) */
+    /**
+     * Wiersz = pełna rozmiarówka modelu w kolorze (D28).
+     * @param thumbnail miniatura jako {@code data:} URI albo {@code null} (placeholder)
+     * @param sizeRange rozmiarówka, np. „36–46”
+     * @param packs     liczba paczek albo „–”, gdy rozmiary mają różne ilości (dane sprzed D28)
+     * @param value     wartość hurtowa wiersza albo {@code null}, gdy brak ilości
+     */
     record Row(String thumbnail,
                String productName,
                String styleCode,
                String color,
-               String size,
-               String ean,
-               String sku,
-               String quantity,
+               String sizeRange,
+               String packs,
+               String pieces,
                String wholesalePrice,
-               String retailPrice) {
+               String retailPrice,
+               String value,
+               List<SizeCode> codes) {
+    }
+
+    record SizeCode(String size, String ean) {
     }
 
     /**
@@ -45,6 +55,6 @@ record LineSheetPdfModel(String languageTag,
      * @param wholesaleValue wartość hurtowa pozycji z ilością lub {@code null}
      * @param partial        część pozycji nie ma ilości — wartość dotyczy tylko pozycji z ilością
      */
-    record Totals(int positions, String totalQuantity, String wholesaleValue, boolean partial) {
+    record Totals(int positions, String totalPacks, String totalQuantity, String wholesaleValue, boolean partial) {
     }
 }

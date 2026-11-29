@@ -6,8 +6,10 @@ import pl.wizytowka.analytics.application.port.in.RecordAnalyticsEventsUseCase;
 import pl.wizytowka.analytics.application.port.in.ServerEvent;
 import pl.wizytowka.analytics.domain.AnalyticsEventType;
 import pl.wizytowka.catalog.application.port.in.VariantSnapshotQuery;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.application.view.VariantSnapshot;
-import pl.wizytowka.catalog.domain.VariantId;
+import pl.wizytowka.catalog.domain.ColorId;
+import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.contact.application.port.in.SalesRepresentativeQuery;
 import pl.wizytowka.contact.application.view.SalesRepresentativeContact;
 import pl.wizytowka.identity.application.port.in.BuyerContactQuery;
@@ -35,7 +37,7 @@ import java.io.ByteArrayInputStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -125,24 +127,25 @@ class LineSheetService implements CreateLineSheetUseCase, GetLineSheetPdfUseCase
         return new LineSheetPdf(file.content(), file.sizeBytes(), sheet.referenceNumber() + ".pdf");
     }
 
+    /** Rozwija pełne rozmiarówki (D28) na warianty: każdy aktywny rozmiar koloru w ilości = liczba paczek. */
     private List<SelectedVariant> resolveSelections(CreateLineSheetCommand command) {
         List<CreateLineSheetCommand.Selection> requested = command.selections();
         if (requested.isEmpty()) {
             throw new InvalidValueException("linesheet.items.empty", "Line sheet requires at least one item");
         }
-        if (requested.size() > LineSheet.MAX_ITEMS) {
-            throw new InvalidValueException("linesheet.items.too-many", "Line sheet can contain at most " + LineSheet.MAX_ITEMS + " items");
+        if (requested.size() > LineSheet.MAX_SIZE_RUNS) {
+            throw new InvalidValueException("linesheet.items.too-many",
+                    "Line sheet can contain at most " + LineSheet.MAX_SIZE_RUNS + " product colors");
         }
-        Map<UUID, Integer> quantities = new HashMap<>();
+        Map<SizeRun.Key, Integer> packs = new LinkedHashMap<>();
         for (CreateLineSheetCommand.Selection selection : requested) {
-            if (quantities.containsKey(selection.variantId())) {
-                throw new InvalidValueException("linesheet.items.duplicate", "Each variant can be selected only once");
+            SizeRun.Key key = new SizeRun.Key(ProductId.of(selection.productId()), ColorId.of(selection.colorId()));
+            if (packs.putIfAbsent(key, selection.packs()) != null) {
+                throw new InvalidValueException("linesheet.items.duplicate", "Each product color can be selected only once");
             }
-            quantities.put(selection.variantId(), selection.quantity());
         }
-        List<VariantId> variantIds = requested.stream().map(s -> VariantId.of(s.variantId())).toList();
-        return variantSnapshots.selectableVariants(variantIds, command.language()).stream()
-                .map(snapshot -> toSelection(snapshot, quantities.get(snapshot.variantId().value())))
+        return variantSnapshots.sizeRuns(List.copyOf(packs.keySet()), command.language()).stream()
+                .flatMap(run -> run.variants().stream().map(snapshot -> toSelection(snapshot, packs.get(run.key()))))
                 .toList();
     }
 

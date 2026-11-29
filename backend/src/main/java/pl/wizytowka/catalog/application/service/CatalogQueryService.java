@@ -22,9 +22,8 @@ import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
 import pl.wizytowka.catalog.application.view.ProductLabel;
 import pl.wizytowka.catalog.application.view.ProductPricingView;
-import pl.wizytowka.catalog.application.view.VariantSnapshot;
+import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.domain.ProductId;
-import pl.wizytowka.catalog.domain.VariantId;
 import pl.wizytowka.shared.application.PageQuery;
 import pl.wizytowka.shared.application.PageResult;
 import pl.wizytowka.shared.domain.BusinessRuleViolationException;
@@ -73,17 +72,17 @@ class CatalogQueryService implements BrowseCatalogUseCase, AdminCatalogQueryUseC
     }
 
     @Override
-    public List<VariantSnapshot> selectableVariants(Collection<VariantId> variantIds, CatalogLanguage language) {
-        Set<VariantId> requested = new LinkedHashSet<>(variantIds);
-        if (requested.size() != variantIds.size()) {
-            throw new InvalidValueException("catalog.variant.duplicate", "Each variant may be selected only once");
+    public List<SizeRun> sizeRuns(List<SizeRun.Key> keys, CatalogLanguage language) {
+        Set<SizeRun.Key> requested = new LinkedHashSet<>(keys);
+        if (requested.size() != keys.size()) {
+            throw new InvalidValueException("catalog.size-run.duplicate", "Each product color may be selected only once");
         }
-        List<VariantSnapshot> snapshots = catalog.findSelectableVariants(requested, language);
-        if (snapshots.size() != requested.size()) {
+        Map<SizeRun.Key, SizeRun> found = requested.isEmpty() ? Map.of() : catalog.findSizeRuns(requested, language);
+        if (found.size() != requested.size()) {
             throw new BusinessRuleViolationException("catalog.variant.not-selectable",
-                    "Some selected variants are no longer available");
+                    "Some selected colors are no longer available");
         }
-        return snapshots;
+        return requested.stream().map(found::get).toList();
     }
 
     @Override
