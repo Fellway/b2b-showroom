@@ -4,6 +4,7 @@ import pl.wizytowka.catalog.domain.ColorId;
 import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
+import pl.wizytowka.catalog.domain.ProductSpecification;
 import pl.wizytowka.catalog.domain.SizeId;
 import pl.wizytowka.catalog.domain.Sku;
 import pl.wizytowka.catalog.domain.VariantId;
@@ -21,6 +22,9 @@ public interface ManageProductsUseCase {
     void update(ProductId id, long expectedVersion, ProductDetails details);
 
     void changeStatus(ProductId id, long expectedVersion, StatusTransition transition);
+
+    /** Skład, symbole konserwacji i wymiary modelu (D27) — zastępuje dotychczasową specyfikację w całości. */
+    void updateSpecification(ProductId id, long expectedVersion, ProductSpecification specification);
 
     /** Trwałe usunięcie wraz z plikami zdjęć. Historyczne zestawienia zachowują swoje migawki. */
     void delete(ProductId id);

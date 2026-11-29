@@ -203,3 +203,28 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   współczesne przeglądarki nie wymagają service workera do instalacji. Powiadomienia push — ewentualnie później
   (np. o nowym wniosku kupca).
 - **Do poprawy, gdy marka dostarczy logo w SVG:** ikony PWA (dziś wygenerowane z rastrowego logotypu).
+
+## D27. Wymiary, skład i pielęgnacja modeli *(użytkownik, 2026-11-27)*
+- **Dlaczego:** kupcy hurtowi zamawiają bez przymierzania — potrzebują wymiarów, składu i zasad pielęgnacji,
+  a dotychczasowy skład i pielęgnacja były wolnym tekstem wpisywanym osobno w 4 językach.
+- **Wymiary — oba rodzaje (użytkownik):**
+  - *tabela rozmiarów marki* (wymiary ciała: wzrost, biust, pod biustem, talia, biodra, długość nogi) — jedna na
+    kategorię, zakres („84–88”) albo pojedyncza wartość; produkt pokazuje tabelę swojej kategorii albo najbliższego
+    przodka; panel → Słowniki → Tabele rozmiarów;
+  - *wymiary modelu* (długość, szerokości na płasko, rękaw, nogawka) dla każdego rozmiaru — tylko dla rozmiarów,
+    w których model ma wariant (reguła agregatu); wspólne dla kolorów; publicznie tylko rozmiary z aktywnym wariantem.
+  - Wartości w cm z dokładnością do 0,1 (zaokrąglane), 0 < x ≤ 500.
+- **Skład strukturalnie (użytkownik):** części wyrobu (materiał zasadniczy, podszewka, wstawki), w każdej włókna
+  z listy zgodnej z nazwami z rozporządzenia (UE) nr 1007/2011 i udział w % (liczby całkowite, suma 100%, kolejność
+  malejąca). Nazwy w 4 językach z komunikatów `specs.*` — panel używa tych samych (`messages/pl.json`).
+  Tekstowe pole składu usunięte (migracja V5) — dane były wyłącznie deweloperskie.
+- **Pielęgnacja (użytkownik):** po jednym symbolu z pięciu rodzajów (pranie, wybielanie, suszenie w bębnie,
+  prasowanie, czyszczenie profesjonalne) z opisem w 4 językach; dotychczasowy tekst pielęgnacji zostaje jako
+  „dodatkowa uwaga”. Ikony to własne proste SVG (kształty ogólne) — przed produkcją warto, by marka potwierdziła
+  wygląd z wszywką (symbole GINETEX są znakami towarowymi; zawsze pokazujemy obok opis słowny).
+- **Widoczność (użytkownik):** publicznie na karcie produktu (to nie są dane handlowe jak ceny); PDF zestawień
+  i eksport bez zmian (ewentualnie później).
+- **API:** publiczna karta — `composition`, `care`, `careNote`, `measurements`, `sizeChart` (kody, bez tłumaczeń);
+  panel — `PUT /admin/products/{id}/specification` (z `version`), `GET/PUT/DELETE /admin/size-charts/{categoryId}`.
+- **Dane demonstracyjne:** skład i wymiary modeli celowo niewypełnione w `seed-demo.mjs` (to deklaracje o produkcie,
+  które musi podać marka).

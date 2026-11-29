@@ -15,6 +15,8 @@ import { useSelection, type SelectionLine } from "@/store/selection";
 import { RepresentativeContact } from "@/components/site/representative-contact";
 import { usePricing } from "@/lib/buyer/api";
 import { PriceGate } from "./pricing";
+import { CareList, CompositionList, MeasurementsTable, SizeChartTable } from "@/components/specs/product-specs";
+import { CARE_GROUP_ORDER } from "@/lib/specs";
 
 type Picked = Record<string, number | null>;
 
@@ -27,6 +29,7 @@ export function ProductView({
 }) {
   const t = useTranslations("product");
   const tSite = useTranslations("site");
+  const tSpecs = useTranslations("specs");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -348,14 +351,24 @@ export function ProductView({
               <p className="max-w-[62ch] whitespace-pre-line text-ink-2">{product.description}</p>
             </Detail>
           )}
-          {product.materialComposition && (
-            <Detail title={t("composition")}>
-              <p className="text-ink-2">{product.materialComposition}</p>
+          {product.measurements && (
+            <Detail title={tSpecs("measurements")}>
+              <MeasurementsTable table={product.measurements} />
             </Detail>
           )}
-          {product.careInstructions && (
-            <Detail title={t("care")}>
-              <p className="whitespace-pre-line text-ink-2">{product.careInstructions}</p>
+          {product.sizeChart && (
+            <Detail title={tSpecs("sizeChart")}>
+              <SizeChartTable chart={product.sizeChart} />
+            </Detail>
+          )}
+          {product.composition.length > 0 && (
+            <Detail title={tSpecs("composition")}>
+              <CompositionList parts={product.composition} />
+            </Detail>
+          )}
+          {(CARE_GROUP_ORDER.some((group) => product.care?.[group]) || product.careNote) && (
+            <Detail title={tSpecs("care")}>
+              <CareList care={product.care ?? {}} note={product.careNote} />
             </Detail>
           )}
           <Detail title={t("codes")}>

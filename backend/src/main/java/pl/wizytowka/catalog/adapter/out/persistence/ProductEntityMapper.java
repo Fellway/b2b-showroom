@@ -57,7 +57,7 @@ final class ProductEntityMapper {
                                 image.getHeightPx(), image.getSizeBytes())))
                 .toList();
         return Product.restore(ProductId.of(entity.getId()), details(entity), entity.getStatus(), entity.getPublishedAt(),
-                colors, variants, images, entity.getVersion());
+                colors, variants, images, ProductSpecificationMapper.toDomain(entity), entity.getVersion());
     }
 
     static ProductDetails details(ProductJpaEntity entity) {
@@ -72,7 +72,7 @@ final class ProductEntityMapper {
     static Map<CatalogLanguage, ProductTranslation> translations(ProductJpaEntity entity) {
         Map<CatalogLanguage, ProductTranslation> result = new EnumMap<>(CatalogLanguage.class);
         entity.getTranslations().forEach((language, t) -> result.put(language,
-                new ProductTranslation(t.name(), t.description(), t.materialComposition(), t.careInstructions())));
+                new ProductTranslation(t.name(), t.description(), t.careInstructions())));
         return result;
     }
 
@@ -98,6 +98,7 @@ final class ProductEntityMapper {
         syncColors(product.colors(), entity);
         syncVariants(product.variants(), entity);
         syncImages(product.images(), entity);
+        ProductSpecificationMapper.apply(product.specification(), entity);
     }
 
     private static void syncTranslations(Map<CatalogLanguage, ProductTranslation> desired,
@@ -105,7 +106,7 @@ final class ProductEntityMapper {
         current.keySet().retainAll(desired.keySet());
         desired.forEach((language, t) -> {
             ProductTranslationEmbeddable value = new ProductTranslationEmbeddable(
-                    t.name(), t.description(), t.materialComposition(), t.careInstructions());
+                    t.name(), t.description(), t.careInstructions());
             if (!value.equals(current.get(language))) {
                 current.put(language, value);
             }

@@ -68,6 +68,18 @@ final class CatalogDictionary {
         return current == null;
     }
 
+    /** Kategoria i jej przodkowie, od niej samej w górę drzewa. */
+    List<UUID> selfAndAncestors(UUID id) {
+        List<UUID> result = new ArrayList<>();
+        UUID current = id;
+        for (int depth = 0; current != null && depth < MAX_DEPTH; depth++) {
+            result.add(current);
+            CategoryJpaEntity category = categories.get(current);
+            current = category == null ? null : category.getParentId();
+        }
+        return result;
+    }
+
     /** Kategoria wraz ze wszystkimi potomkami. */
     Set<UUID> withDescendants(UUID rootId) {
         Set<UUID> result = new HashSet<>();

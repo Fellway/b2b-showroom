@@ -13,6 +13,7 @@ import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
+import pl.wizytowka.catalog.domain.ProductSpecification;
 import pl.wizytowka.catalog.domain.ProductImage;
 import pl.wizytowka.catalog.domain.SizeId;
 import pl.wizytowka.catalog.domain.Sku;
@@ -65,6 +66,14 @@ class ProductManagementService implements ManageProductsUseCase {
         Versions.require(expectedVersion, product.version());
         validateDetails(details, id);
         product.updateDetails(details);
+        products.save(product);
+    }
+
+    @Override
+    public void updateSpecification(ProductId id, long expectedVersion, ProductSpecification specification) {
+        Product product = load(id);
+        Versions.require(expectedVersion, product.version());
+        product.updateSpecification(specification);
         products.save(product);
     }
 

@@ -15,6 +15,7 @@ import {
   Ruler,
   Shirt,
   Store,
+  Table2,
   Tags,
   Users,
   type LucideIcon,
@@ -42,6 +43,7 @@ const NAV: { title?: string; items: NavItem[] }[] = [
       { href: "/admin/categories", label: "Kategorie", icon: Tags },
       { href: "/admin/colors", label: "Kolory", icon: Palette },
       { href: "/admin/sizes", label: "Rozmiary", icon: Ruler },
+      { href: "/admin/size-charts", label: "Tabele rozmiarów", icon: Table2 },
     ],
   },
   {

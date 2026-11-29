@@ -25,8 +25,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -99,6 +101,31 @@ class ProductJpaEntity {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder ASC")
     private List<ProductImageJpaEntity> images = new ArrayList<>();
+
+    // ------------------------------------------------------------------ specyfikacja (D27)
+
+    @ElementCollection
+    @CollectionTable(name = "product_composition", joinColumns = @JoinColumn(name = "product_id"))
+    private Set<ProductSpecificationEmbeddables.CompositionRow> composition = new HashSet<>();
+
+    @ElementCollection
+    @CollectionTable(name = "product_measurement", joinColumns = @JoinColumn(name = "product_id"))
+    private Set<ProductSpecificationEmbeddables.MeasurementCell> measurements = new HashSet<>();
+
+    @Column(name = "care_washing", length = 32)
+    private String careWashing;
+
+    @Column(name = "care_bleaching", length = 32)
+    private String careBleaching;
+
+    @Column(name = "care_drying", length = 32)
+    private String careDrying;
+
+    @Column(name = "care_ironing", length = 32)
+    private String careIroning;
+
+    @Column(name = "care_professional", length = 32)
+    private String careProfessional;
 
     protected ProductJpaEntity() {
     }
@@ -222,5 +249,25 @@ class ProductJpaEntity {
 
     List<ProductImageJpaEntity> getImages() {
         return images;
+    }
+
+    Set<ProductSpecificationEmbeddables.CompositionRow> getComposition() {
+        return composition;
+    }
+
+    Set<ProductSpecificationEmbeddables.MeasurementCell> getMeasurements() {
+        return measurements;
+    }
+
+    String[] getCare() {
+        return new String[] {careWashing, careBleaching, careDrying, careIroning, careProfessional};
+    }
+
+    void setCare(String washing, String bleaching, String drying, String ironing, String professional) {
+        this.careWashing = washing;
+        this.careBleaching = bleaching;
+        this.careDrying = drying;
+        this.careIroning = ironing;
+        this.careProfessional = professional;
     }
 }

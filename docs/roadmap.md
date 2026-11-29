@@ -16,6 +16,7 @@
 | — | Telefon z numerem kierunkowym i podpowiedź kraju (D24) | ✅ 2026-11-25 |
 | — | Regulamin i polityka prywatności z wersjami, rejestr zgód, prawa z RODO w „Moim koncie” (D25) | ✅ 2026-11-26 — treść do weryfikacji prawnej |
 | — | Wersja mobilna: katalog na telefonie, kluczowe akcje panelu (kupcy, zestawienia, szybkie zmiany modeli), PWA (D26) | ✅ 2026-11-26 |
+| — | Tabele rozmiarów marki, wymiary modeli, skład (włókna + %) i symbole pielęgnacji (D27) | ✅ 2026-11-29 |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
 CI na GitHubie: testy backendu (z bazą w Testcontainers), typy/lint/build frontendu, obrazy w GHCR z `main`. Repozytorium: [github.com/Fellway/b2b-showroom](https://github.com/Fellway/b2b-showroom).
@@ -104,6 +105,7 @@ zestawienia jako mini-CRM.
 ## Czeka na markę / właściciela
 
 - Dane administratora danych osobowych, okresy przechowywania i akceptacja treści regulaminu / polityki przez prawnika.
+- Tabela rozmiarów marki i dla każdego modelu: skład, symbole pielęgnacji i wymiary gotowego wyrobu (D27).
 - Prawdziwe dane produktów (nazwy, składy, rozmiarówki, EAN, ceny) i packshoty.
 - Adres grupy „Klienci hurtowi Fabian's Style” na Facebooku (do stopki).
 - Logo w wersji wektorowej (SVG).

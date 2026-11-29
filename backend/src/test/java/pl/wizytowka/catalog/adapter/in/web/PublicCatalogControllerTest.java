@@ -18,6 +18,13 @@ import pl.wizytowka.catalog.application.view.ImageView;
 import pl.wizytowka.catalog.application.view.PriceView;
 import pl.wizytowka.catalog.application.view.ProductCardView;
 import pl.wizytowka.catalog.application.view.ProductDetailView;
+import pl.wizytowka.catalog.domain.BodyMeasurement;
+import pl.wizytowka.catalog.domain.CareLabel;
+import pl.wizytowka.catalog.domain.Composition;
+import pl.wizytowka.catalog.domain.Fiber;
+import pl.wizytowka.catalog.domain.GarmentMeasurement;
+import pl.wizytowka.catalog.domain.GarmentPart;
+import pl.wizytowka.catalog.domain.SizeChart;
 import pl.wizytowka.shared.adapter.in.web.ApiExceptionHandler;
 import pl.wizytowka.shared.adapter.in.web.WebConfig;
 import pl.wizytowka.shared.application.PageQuery;
@@ -27,6 +34,7 @@ import pl.wizytowka.shared.domain.ResourceNotFoundException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -148,7 +156,16 @@ class PublicCatalogControllerTest {
         UUID variantId = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
         ProductDetailView view = new ProductDetailView(PRODUCT_ID, "koszula-lniana", "LS-001", "Linen shirt",
-                "Relaxed fit", "100% linen", null,
+                "Relaxed fit",
+                List.of(new ProductDetailView.CompositionPart(GarmentPart.SHELL, List.of(new Composition.Share(Fiber.LINEN, 100)))),
+                new CareLabel(CareLabel.Washing.WASH_40, null, CareLabel.Drying.DO_NOT_TUMBLE_DRY, null, null),
+                "Wash inside out",
+                new ProductDetailView.MeasurementTable(List.of(GarmentMeasurement.TOTAL_LENGTH),
+                        List.of(new ProductDetailView.MeasurementRow("M", Map.of(GarmentMeasurement.TOTAL_LENGTH,
+                                new BigDecimal("74.0"))))),
+                new ProductDetailView.SizeChartTable("Shirts", List.of(BodyMeasurement.BUST),
+                        List.of(new ProductDetailView.SizeChartRow("M", Map.of(BodyMeasurement.BUST,
+                                new SizeChart.Range(new BigDecimal("88"), new BigDecimal("92")))))),
                 new ProductDetailView.CategoryRef(categoryId, "shirts", "Shirts"), PRICE,
                 List.of(new ProductDetailView.ColorOption(COLOR_ID, "NAVY", "Navy", "#1C2340",
                         List.of(new ProductDetailView.VariantOption(variantId, "M", "LS001-NAV-M", "5901234123457")))),
@@ -167,7 +184,20 @@ class PublicCatalogControllerTest {
                 .andExpect(jsonPath("$.colors[0].variants[0].sku").value("LS001-NAV-M"))
                 .andExpect(jsonPath("$.colors[0].variants[0].ean").doesNotExist())
                 .andExpect(jsonPath("$.images[0].colorId").value(COLOR_ID.toString()))
-                .andExpect(jsonPath("$.images[0].url").value("/api/v1/media/products/p1/i1.webp"));
+                .andExpect(jsonPath("$.images[0].url").value("/api/v1/media/products/p1/i1.webp"))
+                // specyfikacja (D27): kody, nazwy w języku strony podaje frontend
+                .andExpect(jsonPath("$.composition[0].part").value("SHELL"))
+                .andExpect(jsonPath("$.composition[0].fibers[0].fiber").value("LINEN"))
+                .andExpect(jsonPath("$.composition[0].fibers[0].percent").value(100))
+                .andExpect(jsonPath("$.care.washing").value("WASH_40"))
+                .andExpect(jsonPath("$.care.drying").value("DO_NOT_TUMBLE_DRY"))
+                .andExpect(jsonPath("$.care.empty").doesNotExist())
+                .andExpect(jsonPath("$.careNote").value("Wash inside out"))
+                .andExpect(jsonPath("$.measurements.columns[0]").value("TOTAL_LENGTH"))
+                .andExpect(jsonPath("$.measurements.rows[0].sizeCode").value("M"))
+                .andExpect(jsonPath("$.measurements.rows[0].values.TOTAL_LENGTH").value(74.0))
+                .andExpect(jsonPath("$.sizeChart.rows[0].values.BUST.min").value(88.0))
+                .andExpect(jsonPath("$.sizeChart.rows[0].values.BUST.max").value(92.0));
     }
 
     @Test

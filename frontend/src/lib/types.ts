@@ -1,3 +1,5 @@
+import type { BodyMeasurement, CareLabel, CompositionPart, GarmentMeasurement, Range } from "./specs";
+
 /** Kształty odpowiedzi publicznego API `/api/v1` (zob. backend/README.md). Ceny i EAN — tylko w API kupca (D23). */
 
 export type Price = { wholesale: number; retail: number; currency: string; markup: number };
@@ -28,8 +30,19 @@ export type ProductDetail = {
   styleCode: string;
   name: string;
   description: string | null;
-  materialComposition: string | null;
-  careInstructions: string | null;
+  /** Skład, symbole konserwacji i wymiary (D27) — kody, nazwy z komunikatów `specs.*`. */
+  composition: CompositionPart[];
+  care: CareLabel;
+  careNote: string | null;
+  measurements: {
+    columns: GarmentMeasurement[];
+    rows: { sizeCode: string; values: Partial<Record<GarmentMeasurement, number>> }[];
+  } | null;
+  sizeChart: {
+    categoryName: string;
+    columns: BodyMeasurement[];
+    rows: { sizeCode: string; values: Partial<Record<BodyMeasurement, Range>> }[];
+  } | null;
   category: { id: string; slug: string; name: string };
   colors: ColorOption[];
   images: ImageRef[];

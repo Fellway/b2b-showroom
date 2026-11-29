@@ -15,6 +15,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Korzeń agregatu katalogu: Produkt -> Kolor -> Wariant (rozmiar + SKU/EAN), plus zdjęcia.
@@ -41,10 +43,12 @@ public final class Product {
     private final List<ColorId> colors;
     private final List<ProductVariant> variants;
     private final List<ProductImage> images;
+    private ProductSpecification specification;
     private final long version;
 
     private Product(ProductId id, ProductDetails details, ProductStatus status, Instant publishedAt,
-                    List<ColorId> colors, List<ProductVariant> variants, List<ProductImage> images, long version) {
+                    List<ColorId> colors, List<ProductVariant> variants, List<ProductImage> images,
+                    ProductSpecification specification, long version) {
         this.id = Objects.requireNonNull(id, "id");
         applyDetails(details);
         this.status = Objects.requireNonNull(status, "status");
@@ -52,18 +56,21 @@ public final class Product {
         this.colors = new ArrayList<>(colors);
         this.variants = new ArrayList<>(variants);
         this.images = new ArrayList<>(images);
+        this.specification = Objects.requireNonNull(specification, "specification");
         this.version = version;
     }
 
     public static Product create(ProductDetails details) {
-        return new Product(ProductId.newId(), details, ProductStatus.DRAFT, null, List.of(), List.of(), List.of(), 0);
+        return new Product(ProductId.newId(), details, ProductStatus.DRAFT, null, List.of(), List.of(), List.of(),
+                ProductSpecification.empty(), 0);
     }
 
     /** Odtworzenie stanu z magazynu danych — bez reguł tworzenia, ale z kontrolą spójności dzieci. */
     public static Product restore(ProductId id, ProductDetails details, ProductStatus status, Instant publishedAt,
                                   List<ColorId> colors, List<ProductVariant> variants, List<ProductImage> images,
-                                  long version) {
-        Product product = new Product(id, details, status, publishedAt, colors, variants, images, version);
+                                  ProductSpecification specification, long version) {
+        Product product = new Product(id, details, status, publishedAt, colors, variants, images, specification,
+                version);
         product.variants.forEach(v -> product.requireColor(v.colorId()));
         product.images.stream().map(ProductImage::colorId).filter(Objects::nonNull).forEach(product::requireColor);
         return product;
@@ -88,6 +95,22 @@ public final class Product {
 
     public ProductTranslation translation(CatalogLanguage language) {
         return translations.resolve(language);
+    }
+
+    // ------------------------------------------------------------------ specyfikacja (D27)
+
+    /**
+     * Skład, symbole konserwacji i wymiary modelu. Wymiary można podać tylko dla rozmiarów, w których model
+     * występuje (ma wariant) - tabela nie może obiecywać rozmiaru, którego nie ma w ofercie.
+     */
+    public void updateSpecification(ProductSpecification specification) {
+        Objects.requireNonNull(specification, "specification");
+        Set<SizeId> offered = variants.stream().map(ProductVariant::sizeId).collect(Collectors.toSet());
+        if (!offered.containsAll(specification.measurements().sizes())) {
+            throw new BusinessRuleViolationException("catalog.measurement.size-not-offered",
+                    "Measurements can be given only for sizes the product has variants in");
+        }
+        this.specification = specification;
     }
 
     // ------------------------------------------------------------------ cykl życia
@@ -340,6 +363,10 @@ public final class Product {
 
     public List<ProductImage> images() {
         return Collections.unmodifiableList(images);
+    }
+
+    public ProductSpecification specification() {
+        return specification;
     }
 
     public long version() {

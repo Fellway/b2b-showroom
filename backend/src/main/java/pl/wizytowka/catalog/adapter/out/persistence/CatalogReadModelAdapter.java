@@ -15,24 +15,32 @@ import pl.wizytowka.catalog.application.view.ProductDetailView;
 import pl.wizytowka.catalog.application.view.ProductLabel;
 import pl.wizytowka.catalog.application.view.ProductPricingView;
 import pl.wizytowka.catalog.application.view.VariantSnapshot;
+import pl.wizytowka.catalog.domain.BodyMeasurement;
+import pl.wizytowka.catalog.domain.GarmentMeasurement;
 import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.ProductStatus;
+import pl.wizytowka.catalog.domain.SizeChart;
+import pl.wizytowka.catalog.domain.SizeId;
 import pl.wizytowka.catalog.domain.Sku;
 import pl.wizytowka.catalog.domain.VariantId;
 import pl.wizytowka.shared.application.PageQuery;
 import pl.wizytowka.shared.application.PageResult;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -198,13 +206,67 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                 product.getStyleCode(),
                 translation.name(),
                 translation.description(),
-                translation.materialComposition(),
+                ProductSpecificationMapper.composition(product).parts().entrySet().stream()
+                        .map(e -> new ProductDetailView.CompositionPart(e.getKey(), e.getValue()))
+                        .toList(),
+                ProductSpecificationMapper.care(product),
                 translation.careInstructions(),
+                measurements(product, dictionary),
+                sizeChart(product.getCategoryId(), dictionary, language),
                 new ProductDetailView.CategoryRef(category.getId(), category.getSlug(),
                         dictionary.categoryName(category.getId(), language)),
                 PriceView.of(ProductEntityMapper.pricing(product)),
                 colors,
                 CatalogDictionary.images(product));
+    }
+
+    /** Wymiary modelu tylko w rozmiarach dostępnych w ofercie (aktywny wariant), w kolejności rozmiarówki. */
+    private static ProductDetailView.MeasurementTable measurements(ProductJpaEntity product, CatalogDictionary dictionary) {
+        Set<UUID> offered = product.getVariants().stream()
+                .filter(ProductVariantJpaEntity::isActive)
+                .map(ProductVariantJpaEntity::getSizeId)
+                .collect(Collectors.toSet());
+        Map<SizeId, Map<GarmentMeasurement, BigDecimal>> values = ProductSpecificationMapper.measurements(product).values();
+        List<ProductDetailView.MeasurementRow> rows = values.entrySet().stream()
+                .filter(e -> offered.contains(e.getKey().value()))
+                .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey().value(), b.getKey().value()))
+                .map(e -> new ProductDetailView.MeasurementRow(dictionary.sizeCode(e.getKey().value()), e.getValue()))
+                .toList();
+        if (rows.isEmpty()) {
+            return null;
+        }
+        List<GarmentMeasurement> columns = Arrays.stream(GarmentMeasurement.values())
+                .filter(m -> rows.stream().anyMatch(row -> row.values().containsKey(m)))
+                .toList();
+        return new ProductDetailView.MeasurementTable(columns, rows);
+    }
+
+    /** Tabela marki dla kategorii produktu, a gdy jej brak — dla najbliższego przodka. */
+    private ProductDetailView.SizeChartTable sizeChart(UUID categoryId, CatalogDictionary dictionary,
+                                                       CatalogLanguage language) {
+        List<UUID> lineage = dictionary.selfAndAncestors(categoryId);
+        Map<UUID, SizeChartJpaEntity> charts = entityManager.createQuery(
+                        "select c from SizeChartJpaEntity c where c.categoryId in :ids", SizeChartJpaEntity.class)
+                .setParameter("ids", lineage)
+                .getResultList().stream()
+                .collect(Collectors.toMap(c -> c.categoryId, c -> c));
+        return lineage.stream().map(charts::get).filter(Objects::nonNull).findFirst()
+                .map(chart -> {
+                    List<BodyMeasurement> columns = chart.columns.stream()
+                            .sorted(Comparator.comparingInt(SizeChartJpaEntity.ColumnRow::position))
+                            .map(c -> BodyMeasurement.valueOf(c.measurement()))
+                            .toList();
+                    Map<UUID, Map<BodyMeasurement, SizeChart.Range>> bySize = new HashMap<>();
+                    chart.values.forEach(cell -> bySize.computeIfAbsent(cell.sizeId(), k -> new EnumMap<>(BodyMeasurement.class))
+                            .put(BodyMeasurement.valueOf(cell.measurement()), new SizeChart.Range(cell.minCm(), cell.maxCm())));
+                    List<ProductDetailView.SizeChartRow> rows = bySize.entrySet().stream()
+                            .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey(), b.getKey()))
+                            .map(e -> new ProductDetailView.SizeChartRow(dictionary.sizeCode(e.getKey()), e.getValue()))
+                            .toList();
+                    return new ProductDetailView.SizeChartTable(dictionary.categoryName(chart.categoryId, language),
+                            columns, rows);
+                })
+                .orElse(null);
     }
 
     // ------------------------------------------------------------------ kategorie i filtry

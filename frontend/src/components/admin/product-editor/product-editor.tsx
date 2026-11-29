@@ -33,6 +33,7 @@ import {
 import { DetailsSection, TranslationsSection } from "./details-sections";
 import { ImagesSection } from "./images-section";
 import { StepNav, type Step } from "./step-nav";
+import { SpecificationSection } from "./specification-section";
 import { VariantsSection } from "./variants-section";
 
 const TRANSITIONS: Record<ProductStatus, { transition: StatusTransition; label: string; primary?: boolean }[]> = {
@@ -224,6 +225,17 @@ function ExistingProductEditor({ product }: { product: AdminProduct }) {
       attention: product.variants.length === 0,
     },
     {
+      id: "specyfikacja",
+      label: "Specyfikacja",
+      note:
+        product.specification.composition.length > 0 && product.specification.measurements.length > 0
+          ? "skład i wymiary"
+          : product.specification.composition.length > 0
+            ? "brak wymiarów"
+            : "brak składu",
+      attention: product.specification.composition.length === 0,
+    },
+    {
       id: "zdjecia",
       label: "Zdjęcia",
       note: product.images.length === 0 ? "brak zdjęć" : plural(product.images.length, "zdjęcie", "zdjęcia", "zdjęć"),
@@ -288,6 +300,7 @@ function ExistingProductEditor({ product }: { product: AdminProduct }) {
             <TranslationsSection draft={draft} errors={errors} onChange={update} />
           </form>
           <VariantsSection product={product} />
+          <SpecificationSection key={`${product.id}-${product.version}`} product={product} />
           <ImagesSection product={product} />
         </div>
       </div>

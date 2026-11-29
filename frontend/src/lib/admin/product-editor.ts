@@ -7,12 +7,20 @@ export { productListKey };
 import { adminApi } from "./api";
 import { LANGUAGES, type Language } from "./dictionaries";
 import type { ProductStatus } from "@/components/admin/ui/status-label";
+import type { CareLabel, CompositionPart, GarmentMeasurement } from "@/lib/specs";
+
+/** Skład, symbole konserwacji i wymiary modelu (D27). */
+export type ProductSpecification = {
+  composition: CompositionPart[];
+  care: CareLabel;
+  measurements: { sizeId: string; sizeCode: string; values: Partial<Record<GarmentMeasurement, number>> }[];
+};
 
 /** Kształty `/api/v1/admin/products/{id}` (AdminProductResponses.ProductResponse). */
 export type ProductTranslation = {
   name: string;
   description: string | null;
-  materialComposition: string | null;
+  /** dodatkowa uwaga o pielęgnacji — symbole są w specyfikacji (D27) */
   careInstructions: string | null;
 };
 
@@ -30,6 +38,7 @@ export type AdminProduct = {
   colors: { id: string; code: string; name: string; hex: string | null }[];
   variants: { id: string; colorId: string; sizeId: string; size: string; sku: string; ean: string; active: boolean }[];
   images: { id: string; colorId: string | null; url: string; width: number | null; height: number | null }[];
+  specification: ProductSpecification;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -54,7 +63,7 @@ export function useProductRefresh(id: string) {
 
 // ------------------------------------------------------------------ formularz danych i tłumaczeń
 
-export type TranslationDraft = { name: string; description: string; materialComposition: string; careInstructions: string };
+export type TranslationDraft = { name: string; description: string; careInstructions: string };
 
 export type ProductDraft = {
   categoryId: string;
@@ -69,7 +78,7 @@ export type ProductDraft = {
   translations: Record<Language, TranslationDraft>;
 };
 
-const EMPTY_TRANSLATION: TranslationDraft = { name: "", description: "", materialComposition: "", careInstructions: "" };
+const EMPTY_TRANSLATION: TranslationDraft = { name: "", description: "", careInstructions: "" };
 
 export function emptyDraft(): ProductDraft {
   return {
@@ -106,7 +115,6 @@ export function draftFrom(product: AdminProduct): ProductDraft {
             ? {
                 name: t.name ?? "",
                 description: t.description ?? "",
-                materialComposition: t.materialComposition ?? "",
                 careInstructions: t.careInstructions ?? "",
               }
             : { ...EMPTY_TRANSLATION },
@@ -149,7 +157,7 @@ export function validateDraft(draft: ProductDraft): DraftErrors {
   if (!/^\d{1,6}$/.test(draft.sortOrder.trim())) errors.sortOrder = "Liczba całkowita, 0 lub więcej.";
   for (const language of LANGUAGES.filter((l) => l !== "pl")) {
     const t = draft.translations[language];
-    const hasOther = t.description.trim() || t.materialComposition.trim() || t.careInstructions.trim();
+    const hasOther = t.description.trim() || t.careInstructions.trim();
     if (hasOther && !t.name.trim()) {
       errors.translations = { ...errors.translations, [language]: "Uzupełnij nazwę — bez niej tłumaczenie nie zostanie zapisane." };
     }
@@ -172,7 +180,6 @@ export function toPayload(draft: ProductDraft, version?: number) {
         {
           name: t.name.trim(),
           description: optional(t.description),
-          materialComposition: optional(t.materialComposition),
           careInstructions: optional(t.careInstructions),
         },
       ];
