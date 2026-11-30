@@ -18,6 +18,7 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 | `deploy/showroom.caddy` | wspólny routing jednej domeny i nagłówki bezpieczeństwa |
 | `deploy/.env.example` | wzór konfiguracji i sekretów (`deploy/.env` na serwerze, poza gitem) |
 | `deploy/backup.sh` | kopia bazy i plików z rotacją |
+| `deploy/update.sh` | automatyczne wdrożenie wywoływane z GitHub Actions przez SSH (D31) |
 | `deploy/monitoring/` | Grafana Alloy (metryki, logi z maskowaniem IP), reguły alertów, dashboard — opcjonalnie, [monitoring.md](monitoring.md) (D29) |
 
 ## Serwer — wymagania
@@ -43,6 +44,8 @@ przeglądarka ──HTTPS──▶ Cloudflare ──HTTPS + certyfikat klienta (
    wyłącza serwery ze słabym hasłem).
 2. **Domena w Cloudflare** (plan darmowy): dodaj domenę, zmień serwery DNS u rejestratora. W DNS: rekord **AAAA**
    `@` (i ewentualnie `www`) → adres IPv6 serwera, **proxy włączone** (pomarańczowa chmurka); usuń rekordy A domeny.
+   **Adres IPv6 zmienia się przy przeniesieniu serwera** (np. zmiana planu Mikrusa) — wtedy popraw rekord AAAA
+   (objaw: błąd 521/522 w Cloudflare).
 3. **SSL/TLS w Cloudflare:**
    - *Overview* → tryb **Full (strict)** (nie „Flexible” z instrukcji Mikrusa — wtedy dane szłyby otwartym tekstem).
    - *Origin Server* → **Create Certificate** (RSA lub ECDSA, nazwy `domena.pl` i `*.domena.pl`, 15 lat).
@@ -109,7 +112,46 @@ Bez Authenticated Origin Pulls Caddy odrzuci każde połączenie — nie wyłąc
    (np. `rclone sync` do Hetzner Storage Box lub S3) albo włącz snapshoty u dostawcy.
 7. Przejdź [listę kontrolną przed produkcją](roadmap.md#lista-kontrolna-przed-produkcją).
 
+## Automatyczne wdrożenie z GitHub Actions (D31)
+
+Po każdym pushu na `main`: testy → obrazy w GHCR → job **Wdrożenie → serwer**. Łączy się przez SSH kluczem
+wdrożeniowym i przekazuje archiwum katalogu `deploy/` z tego commita oraz polecenie `deploy sha-<7 znaków>`.
+Na serwerze [`deploy/update.sh`](../deploy/update.sh):
+
+1. aktualizuje pliki wdrożeniowe (`.env` i `certs/` są tylko na serwerze i nie są ruszane),
+2. jeśli `.env` lub certyfikaty są niekompletne — kończy bez błędu („wdrożenie pominięte”),
+3. robi kopię bazy i plików (`backup.sh`), ustawia `IMAGE_TAG=sha-…` w `.env`, pobiera obrazy i uruchamia
+   `docker compose up -d --wait` — job jest czerwony, jeśli usługi nie są zdrowe po 5 minutach.
+
+Dziennik: `/var/log/showroom-deploy.log`. Jedno wdrożenie naraz (blokada na serwerze i `concurrency` w CI).
+
+**Konfiguracja** (raz; GitHub → Settings → Secrets and variables → Actions):
+
+| Nazwa | Rodzaj | Wartość |
+|---|---|---|
+| `DEPLOY_SSH_KEY` | secret | klucz prywatny ed25519 bez hasła, tylko do wdrożeń |
+| `DEPLOY_HOST` | zmienna | adres serwera (np. `olga441.mikrus.xyz`) — **bez niej job jest pomijany** |
+| `DEPLOY_PORT` | zmienna | port SSH (Mikrus: 10000 + numer serwera) |
+| `DEPLOY_KNOWN_HOSTS` | zmienna | klucze serwera (`ssh-keygen -F "[host]:port"` z zaufanego komputera) |
+
+Na serwerze klucz publiczny w `/root/.ssh/authorized_keys` z ograniczeniem do jednego polecenia:
+
+```
+restrict,command="/opt/showroom/deploy/update.sh" ssh-ed25519 AAAA… showroom-deploy-github-actions
+```
+
+`restrict` wyłącza terminal i przekierowania, a `command` sprawia, że niezależnie od wysłanego polecenia uruchamia
+się tylko skrypt (który przyjmuje wyłącznie `deploy sha-<hex>`). Wyciek klucza pozwala więc „tylko” wdrożyć obrazy
+z GHCR i pliki `deploy/` — nadal poważne (compose decyduje o kontenerach), dlatego klucz jest wyłącznie w sekretach
+GitHuba. Wymiana klucza: nowa para, podmiana linii w `authorized_keys` i sekretu `DEPLOY_SSH_KEY`.
+Wyłączenie automatu: usuń zmienną `DEPLOY_HOST`.
+
+Pierwsze uruchomienie (gdy `.env` i certyfikaty są gotowe) najlepiej zrobić ręcznie (`docker compose up -d`) i obejrzeć
+logi; potem każde scalenie do `main` wdraża się samo.
+
 ## Aktualizacja i wycofanie
+
+Ręcznie (np. przy wyłączonym automacie):
 
 ```bash
 cd /opt/showroom/deploy
@@ -117,6 +159,7 @@ docker compose pull && docker compose up -d     # najnowsze obrazy z main (migra
 docker image prune -f
 ```
 
+Automat sam ustawia `IMAGE_TAG` na wdrażany commit (poprzednia wartość jest w dzienniku wdrożeń).
 Wycofanie do konkretnej wersji: `IMAGE_TAG=sha-1a2b3c4` w `.env` (tag z zakładki *Packages* lub skrót commita),
 potem `docker compose up -d`. Uwaga: migracje bazy są tylko „w przód” — wycofanie obrazu po migracji, która zmieniła
 schemat, wymaga odtworzenia kopii sprzed wdrożenia.
