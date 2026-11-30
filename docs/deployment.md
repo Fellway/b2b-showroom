@@ -223,5 +223,11 @@ Odtwarzanie warto przećwiczyć raz po pierwszym wdrożeniu.
 - Rate limiting liczy klientów po adresie z `X-Forwarded-For`, który ustawia Caddy (za Cloudflare — z
   `CF-Connecting-IP`) — nie wystawiaj backendu bezpośrednio na zewnątrz.
 - Metryki, logi i alerty: Grafana Cloud przez Alloy (`COMPOSE_PROFILES=monitoring`) — [monitoring.md](monitoring.md).
-- Miejsce na dysku (na Mikrusie 10 GB): `docker system df`; stare obrazy po wdrożeniach usuwa `docker image prune -a`
+- Wolne pierwsze wczytanie zdjęć: next/image przelicza każde zdjęcie przy pierwszym żądaniu danej szerokości
+  (na jednym rdzeniu kolejka kilkunastu zdjęć = kilka sekund), potem serwuje z cache w wolumenie
+  `showroom_next_cache` (przetrwa wdrożenia). Format tylko WebP — AVIF koduje się wyraźnie dłużej. Za własną domeną
+  w Cloudflare dodaj regułę cache (Caching → Cache Rules) dla ścieżek `/_next/image*` i `/api/v1/media/products/*`
+  (Eligible for cache, Edge TTL np. 30 dni) — wtedy zdjęcia serwuje Cloudflare. Wyczyszczenie cache zdjęć:
+  `docker compose stop frontend && docker volume rm showroom_next_cache && docker compose up -d`.
+- Miejsce na dysku (Mikrus 3.5: 40 GB): `docker system df`; stare obrazy po wdrożeniach usuwa `docker image prune -a`
   (usuwa też obrazy niepotrzebne do wycofania — rób po upewnieniu się, że nowa wersja działa).

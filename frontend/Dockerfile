@@ -31,6 +31,9 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# Cache optymalizatora zdjęć (next/image) — w produkcji wolumen, żeby przetrwał wdrożenia; katalog należy do
+# użytkownika node, więc nowy wolumen Dockera dziedziczy te uprawnienia.
+RUN mkdir -p .next/cache && chown node:node .next/cache
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \

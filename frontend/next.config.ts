@@ -23,7 +23,9 @@ const nextConfig: NextConfig = {
       { pathname: "/api/v1/media/products/**", search: "" },
       { pathname: "/brand/**", search: "" },
     ],
-    formats: ["image/avif", "image/webp"],
+    // Tylko WebP: AVIF koduje się ~50% dłużej, a serwer ma jeden rdzeń — przy pierwszym wyświetleniu siatki
+    // kilkanaście zdjęć czekało w kolejce 2–4 s. Wyniki trzyma trwały cache (.next/cache, wolumen w deploy/).
+    formats: ["image/webp"],
   },
 };
 

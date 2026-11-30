@@ -40,6 +40,9 @@ services:
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://backend:8080
+    volumes:
+      # zoptymalizowane zdjęcia (next/image) — bez wolumenu każde wdrożenie liczyłoby je od nowa
+      - next_cache:/app/.next/cache
     depends_on:
       backend:
         condition: service_healthy
@@ -139,3 +142,5 @@ volumes:
     name: showroom_caddy_config
   alloy_data:
     name: showroom_alloy_data
+  next_cache:
+    name: showroom_next_cache
