@@ -24,7 +24,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | 3 | Adapter PDF (Thymeleaf → HTML → OpenHTMLtoPDF), usunięcie wysyłki e-mail (migracja V2), rate limiting | ✅ 258 testów |
 | 4a | Frontend: publiczny katalog, karta produktu, zestawienie PDF, kontakt (Impeccable: kanon na poziomie COS / Arket) | ✅ |
 | 4b | Frontend: panel administracyjny (`/admin`: modele, słowniki, zestawienia, statystyki, opiekunowie, konta) | ✅ |
-| 5 | Wdrożenie: Dockerfile'e, `deploy/` (VPS + Compose + Caddy, kopie), GitHub Actions + obrazy w GHCR (`docs/deployment.md`), wariant Mikrus za Cloudflare (D30) | 🟡 przygotowane, czeka na serwer i domenę (wstrzymane) |
+| 5 | Wdrożenie: Dockerfile'e, `deploy/` (VPS + Compose + Caddy, kopie), GitHub Actions + obrazy w GHCR (`docs/deployment.md`), wariant Mikrus za Cloudflare (D30), automatyczne wdrożenie przez SSH (D31) | 🟡 serwer gotowy, czeka na domenę, Cloudflare i `.env` |
 | 6a | Konta kupców — backend (D23): rejestracja + akceptacja, ceny/EAN/PDF tylko po zalogowaniu, e-maile transakcyjne (migracja V3) | ✅ |
 | 6b | Konta kupców — frontend: logowanie/rejestracja, ceny z `/api/v1/buyer/catalog/pricing`, „Moje zestawienia”, panel „Kupcy” | ✅ |
 | — | Regulamin i polityka prywatności z wersjami (moduł `legal`, migracja V4), rejestr zgód, brama regulaminu, eksport danych i usunięcie konta (D25) | ✅ — treść do weryfikacji prawnej |
@@ -62,7 +62,9 @@ jeśli decyzja zmienia kształt rozwiązania.
   Jeden VPS: `deploy/compose.yml` (Caddy → Next.js standalone + Spring Boot → PostgreSQL), obrazy z GHCR budowane
   przez `.github/workflows/ci.yml` na `main`; pliki na wolumenie serwera (S3 odłożone) — D22, `docs/deployment.md`.
   Docelowy serwer: Mikrus 3.5 (4 GB RAM, LXC, tylko IPv6) za Cloudflare — `CADDYFILE=Caddyfile.cloudflare`, certyfikat
-  Origin + Authenticated Origin Pulls, adres klienta z `CF-Connecting-IP` (D30). Monitoring: opcjonalny Grafana Alloy → Grafana Cloud (D29);
+  Origin + Authenticated Origin Pulls, adres klienta z `CF-Connecting-IP` (D30). Serwer `olga441` (SSH: alias `mikrus`
+  w `~/.ssh/config`, tylko klucz), aplikacja w `/opt/showroom/deploy` (`.env` tylko na serwerze — nie wyświetlać).
+  CD: job `deploy` w `ci.yml` → SSH kluczem ograniczonym do `deploy/update.sh` (D31); wyłączenie: usunąć zmienną `DEPLOY_HOST`. Monitoring: opcjonalny Grafana Alloy → Grafana Cloud (D29);
   `/actuator/prometheus` otwarty tylko dlatego, że Caddy nie przekazuje `/actuator` — nie dodawać tej ścieżki do Caddyfile.
 
 ## Architektura backendu — heksagonalna z czystą domeną

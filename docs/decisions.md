@@ -282,3 +282,18 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   i Rocket Loader (zmieniają HTML renderowany przez Next.js), bez „Cache Everything” (strony z cenami są dynamiczne).
 - **Prywatność:** Cloudflare (USA, Data Privacy Framework) i Mikrus (serwery Hetzner w Finlandii) to podmioty
   przetwarzające dane kupców — do polityki prywatności i umów powierzenia.
+
+## D31. Automatyczne wdrożenie z GitHub Actions przez SSH *(użytkownik, 2026-11-30)*
+- **Decyzja:** po zielonych testach i zbudowaniu obrazów job `deploy` w `ci.yml` łączy się z serwerem przez SSH
+  i uruchamia `deploy/update.sh` z tagiem `sha-<commit>` oraz archiwum `deploy/` z tego commita. Wdrażane jest
+  tylko to, co przeszło testy, i zawsze dokładnie ten commit (nie `latest`).
+- **Odrzucone:** „GitHub Deploy” z panelu Mikrusa — uruchamia się od razu po pushu, zanim CI zbuduje obrazy
+  (serwer pobrałby poprzednią wersję) i niezależnie od wyniku testów.
+- **Bezpieczeństwo:** osobny klucz ed25519 tylko do wdrożeń (sekret GitHuba), w `authorized_keys` z `restrict`
+  i `command=` — klucz nie daje powłoki; skrypt przyjmuje wyłącznie `deploy sha-<hex>`. Klucze serwera przypięte
+  w `DEPLOY_KNOWN_HOSTS` (`StrictHostKeyChecking=yes`). Logowanie hasłem do SSH na serwerze wyłączone.
+- **Bezpieczne wdrożenie:** przed każdym wdrożeniem kopia bazy i plików (migracje Flyway są tylko „w przód”);
+  `docker compose up --wait` — job czerwony, gdy usługi nie są zdrowe; niekompletne `.env`/certyfikaty = wdrożenie
+  pominięte bez błędu (automat może być włączony przed pierwszym startem). Wyłączenie: usunąć zmienną `DEPLOY_HOST`.
+- **Pliki `deploy/` zawsze z LF** (`.gitattributes`) — serwer czyta je w Linuksie, a `git archive` na Windows
+  zamieniałby końce linii na CRLF.

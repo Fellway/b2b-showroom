@@ -40,14 +40,16 @@ Priorytet biznesowy od 2026-11-24 — przed importem/eksportem Excela.
 
 ## Następne kroki (propozycja kolejności)
 
-1. **Wdrożenie produkcyjne** — przygotowane ([deployment.md](deployment.md)). Zostało: wybór i założenie VPS, domena,
-   pierwsze wdrożenie, kopie poza serwer (rclone/snapshoty), przećwiczenie odtwarzania. Adapter **S3** dla `FileStorage`
-   odłożony (D22) — pliki na dysku serwera. Automatyczne wdrożenie po pushu (CD przez SSH) — gdy serwer będzie gotowy.
-   **Wstrzymane (2026-11-24)** — wrócimy później. Docelowy serwer: **Mikrus 3.5** (4 GB RAM, LXC, 197 zł/rok).
-   Wariant „za Cloudflare” przygotowany 2026-11-30 (D30, [deployment.md](deployment.md#mikrus-za-cloudflare-d30)):
-   AAAA + proxy, Full (strict) z certyfikatem Origin, Authenticated Origin Pulls, adres klienta z `CF-Connecting-IP`.
-   Do sprawdzenia na serwerze: `docker compose` w LXC i nasłuch Dockera na IPv6 :443. Przed startem: umowy powierzenia
-   z Mikrusem i Cloudflare oraz wpisanie ich do polityki prywatności (z prawnikiem).
+1. **Wdrożenie produkcyjne** — w toku ([deployment.md](deployment.md)). Serwer **Mikrus 3.5** `olga441` (4 GB RAM,
+   40 GB, LXC, Ubuntu 24.04) przygotowany 2026-11-30: Docker i Compose działają w LXC, Docker wystawia porty na IPv6,
+   SSH tylko kluczem, `/opt/showroom/deploy` z `.env` (sekrety wygenerowane na serwerze, wariant Cloudflare), obrazy
+   pobrane. Automatyczne wdrożenie z GitHub Actions przez SSH (D31) skonfigurowane — pomija start, dopóki `.env`
+   i certyfikaty nie są kompletne. Wariant „za Cloudflare”: D30, [deployment.md](deployment.md#mikrus-za-cloudflare-d30).
+   **Zostało:** domena w Cloudflare (AAAA, Full strict, certyfikat Origin, Authenticated Origin Pulls), uzupełnienie
+   `.env` (domena, administrator, SMTP, dane marki), pierwszy start, cron kopii + kopia poza serwerem, przećwiczenie
+   odtwarzania. Przed otwarciem dla kupców: umowy powierzenia z Mikrusem, Cloudflare, Brevo i Grafana Cloud oraz
+   wpisanie ich do polityki prywatności (z prawnikiem). Aktualizacje systemu: `unattended-upgrades` wyłączone przez
+   Mikrusa — `apt upgrade` ręcznie co jakiś czas. Adapter **S3** dla `FileStorage` odłożony (D22).
 2. ~~Polityka prywatności~~ — zrobione z regulaminem i rejestrem zgód (D25, 2026-11-26). Zostało po stronie marki:
    uzupełnić pola w `[nawiasach]` we wzorach (panel → Dokumenty prawne), zatwierdzenie przez prawnika, okresy
    przechowywania danych (potem ewentualnie automatyczne usuwanie starych kont i zestawień).
