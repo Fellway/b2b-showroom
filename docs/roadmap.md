@@ -43,11 +43,11 @@ Priorytet biznesowy od 2026-11-24 — przed importem/eksportem Excela.
 1. **Wdrożenie produkcyjne** — przygotowane ([deployment.md](deployment.md)). Zostało: wybór i założenie VPS, domena,
    pierwsze wdrożenie, kopie poza serwer (rclone/snapshoty), przećwiczenie odtwarzania. Adapter **S3** dla `FileStorage`
    odłożony (D22) — pliki na dysku serwera. Automatyczne wdrożenie po pushu (CD przez SSH) — gdy serwer będzie gotowy.
-   **Wstrzymane (2026-11-24)** — wrócimy później. Rozważany serwer: **Mikrus 3.5** (4 GB RAM, LXC, 197 zł/rok). Wymaga
-   trybu „za pośrednikiem”: brak własnego IPv4 i portów 80/443, więc HTTPS robi Cloudflare (AAAA + proxy, najlepiej
-   Full strict z certyfikatem Origin) albo subdomena `*.mikrus.cloud`; Caddy po HTTP na IPv6, `trusted_proxies`
-   pośrednika i adres klienta z jego nagłówka (inaczej rate limiting liczy wszystkich jako jednego klienta).
-   Do sprawdzenia na serwerze: `docker compose` w LXC.
+   **Wstrzymane (2026-11-24)** — wrócimy później. Docelowy serwer: **Mikrus 3.5** (4 GB RAM, LXC, 197 zł/rok).
+   Wariant „za Cloudflare” przygotowany 2026-11-30 (D30, [deployment.md](deployment.md#mikrus-za-cloudflare-d30)):
+   AAAA + proxy, Full (strict) z certyfikatem Origin, Authenticated Origin Pulls, adres klienta z `CF-Connecting-IP`.
+   Do sprawdzenia na serwerze: `docker compose` w LXC i nasłuch Dockera na IPv6 :443. Przed startem: umowy powierzenia
+   z Mikrusem i Cloudflare oraz wpisanie ich do polityki prywatności (z prawnikiem).
 2. ~~Polityka prywatności~~ — zrobione z regulaminem i rejestrem zgód (D25, 2026-11-26). Zostało po stronie marki:
    uzupełnić pola w `[nawiasach]` we wzorach (panel → Dokumenty prawne), zatwierdzenie przez prawnika, okresy
    przechowywania danych (potem ewentualnie automatyczne usuwanie starych kont i zestawień).
@@ -91,6 +91,10 @@ zestawienia jako mini-CRM.
 - [ ] `SHOWROOM_JWT_SECRET` (≥ 32 bajty, base64) i hasło pierwszego admina tylko w sekretach środowiska
 - [x] `SHOWROOM_REFRESH_COOKIE_SECURE=true`, HTTPS na proxy — wymuszone w `deploy/compose.yml` / Caddy
 - [x] Proxy ustawia `X-Forwarded-For` (rate limiting rozpoznaje klienta tylko od zaufanych proxy) — Caddy
+  (za Cloudflare z `CF-Connecting-IP`, wiarygodny dzięki Authenticated Origin Pulls — D30)
+- [ ] Mikrus + Cloudflare: AAAA z proxy, Full (strict), certyfikat Origin i CA w `deploy/certs/`, Authenticated Origin
+  Pulls, `CADDYFILE=Caddyfile.cloudflare`; test, że bezpośrednie połączenie z IPv6 serwera jest odrzucane
+- [ ] Umowy powierzenia (art. 28 RODO) z hostingiem (Mikrus), Cloudflare, Brevo i Grafana Cloud; podmioty w polityce prywatności
 - [ ] Rate limiting działa w pamięci jednej instancji — przy kilku instancjach wspólny backend (Redis/JCache)
 - [x] `SHOWROOM_RATE_LIMIT_ENABLED` nie wyłączony — wymuszone w `deploy/compose.yml`
 - [ ] Kopie zapasowe bazy i magazynu plików — `deploy/backup.sh` w cronie + kopia poza serwerem

@@ -11,6 +11,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    # Wariant: Caddyfile (własny adres, Let's Encrypt) albo Caddyfile.cloudflare (Mikrus za Cloudflare, D30)
+    command: ["caddy", "run", "--config", "/etc/caddy/${CADDYFILE:-Caddyfile}", "--adapter", "caddyfile"]
     ports:
       - "80:80"
       - "443:443"
@@ -19,6 +21,10 @@ services:
       SHOWROOM_DOMAIN: ${SHOWROOM_DOMAIN:?Ustaw SHOWROOM_DOMAIN w deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.cloudflare:/etc/caddy/Caddyfile.cloudflare:ro
+      - ./showroom.caddy:/etc/caddy/showroom.caddy:ro
+      # certyfikaty Cloudflare (tylko wariant Caddyfile.cloudflare) — poza gitem, chmod 600 na kluczu
+      - ./certs:/etc/caddy/certs:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

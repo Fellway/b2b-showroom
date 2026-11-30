@@ -261,3 +261,24 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Alerty** w formacie Prometheus (`deploy/monitoring/alerts.yml`), dashboard JSON — oba w repozytorium i sprawdzane
   w CI (promtool, `alloy fmt`, `docker compose config`). Dostępność z zewnątrz: Synthetic Monitoring w Grafana Cloud.
 - **Ryzyko:** Alloy ma dostęp do gniazda Dockera (logi kontenerów) — tylko oficjalny obraz z przypiętą wersją.
+
+## D30. Mikrus za Cloudflare: Origin Certificate i Authenticated Origin Pulls *(użytkownik, 2026-11-30)*
+- **Dlaczego:** Mikrus (kontener LXC) nie ma własnego IPv4 ani portów 80/443 na IPv4 — ma adres IPv6 i kilka
+  przekierowanych portów na wspólnym IPv4. Let's Encrypt i ruch klientów z samym IPv4 nie zadziałają bez pośrednika.
+- **Decyzja:** domena w Cloudflare (rekord AAAA z proxy), Cloudflare łączy się z serwerem po IPv6 na :443. Drugi
+  wariant Caddy (`deploy/Caddyfile.cloudflare`, wybór `CADDYFILE` w `deploy/.env`); wspólny routing w `showroom.caddy`.
+  Zwykły wariant (Let's Encrypt) zostaje dla serwera z własnym adresem.
+- **TLS na całej trasie:** tryb „Full (strict)” z certyfikatem Cloudflare Origin (15 lat, tylko dla Cloudflare).
+  Odrzucony tryb „Flexible” z instrukcji Mikrusa — hasła i dane kupców szłyby otwartym tekstem od Cloudflare do serwera.
+- **Adres klienta:** rate limiting (D13) musi widzieć prawdziwego klienta, nie Cloudflare. Caddy bierze go z
+  `CF-Connecting-IP` i przekazuje dalej w `X-Forwarded-For`. Nagłówkowi można ufać, bo Caddy wymaga certyfikatu klienta
+  Cloudflare (**Authenticated Origin Pulls**, mTLS) — bezpośrednie połączenie z adresem IPv6 serwera jest odrzucane
+  w TLS. Lista adresów Cloudflare w `trusted_proxies` nie wystarczyłaby: przez docker-proxy Caddy widzi adres bramy
+  Dockera. W obu wariantach Caddy zawsze nadpisuje `X-Forwarded-For` (nagłówek od klienta jest pomijany).
+- **Odrzucone:** darmowe subdomeny Mikrusa (`*.wykr.es`, `*.mikrus.cloud`) jako adres produkcyjny — brak własnej marki
+  w adresie i brak udokumentowanego nagłówka z adresem klienta (rate limiting liczyłby wszystkich jako jednego).
+  Cloudflare Tunnel (`cloudflared`) — kolejny kontener i RAM, a IPv6 wystarcza.
+- **Ustawienia Cloudflare** (lista w `docs/deployment.md`): Always Use HTTPS, wyłączone Email Address Obfuscation
+  i Rocket Loader (zmieniają HTML renderowany przez Next.js), bez „Cache Everything” (strony z cenami są dynamiczne).
+- **Prywatność:** Cloudflare (USA, Data Privacy Framework) i Mikrus (serwery Hetzner w Finlandii) to podmioty
+  przetwarzające dane kupców — do polityki prywatności i umów powierzenia.

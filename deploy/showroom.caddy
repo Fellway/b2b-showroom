@@ -1,0 +1,36 @@
+# Wspólna część obu wariantów (Caddyfile i Caddyfile.cloudflare): routing jednej domeny i nagłówki.
+# Jedna domena: /api → Spring Boot, reszta → Next.js (decyzja D8 — brak CORS, ciasteczka first-party).
+# Tylko /api/* trafia do backendu — /actuator (metryki dla Alloy) zostaje w sieci Dockera.
+
+(showroom) {
+	encode zstd gzip
+
+	# Adres klienta dla backendu (rate limiting, D13) i frontendu: zawsze {client_ip} wyliczony przez Caddy
+	# — nagłówki X-Forwarded-For od klienta są pomijane, a za Cloudflare to adres z CF-Connecting-IP.
+	# Backend ufa Caddy'emu, bo jest w sieci wewnętrznej (server.forward-headers-strategy=native).
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
