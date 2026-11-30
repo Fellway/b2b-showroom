@@ -12,7 +12,7 @@
 ## 2. Služby
 
 1. Bez účtu lze procházet katalog (bez velkoobchodních cen a kódů EAN) a kontaktovat obchodního zástupce.
-2. Účet odběratele zpřístupňuje velkoobchodní ceny bez DPH a doporučené maloobchodní ceny, kódy EAN, PDF přehledy a jejich historii.
+2. Účet odběratele zpřístupňuje velkoobchodní ceny bez DPH, kódy EAN, PDF přehledy a jejich historii.
 3. Služby Showroomu jsou bezplatné.
 
 ## 3. Účet odběratele
@@ -27,7 +27,7 @@
 ## 4. Ceny a přehledy
 
 1. Ceny v Showroomu mají informativní povahu a nejsou nabídkou ve smyslu čl. 66 polského občanského zákoníku. Konečné obchodní podmínky se sjednávají s obchodním zástupcem.
-2. Velkoobchodní ceny jsou bez DPH, doporučené maloobchodní ceny včetně DPH, v měně uvedené u ceny.
+2. Velkoobchodní ceny jsou bez DPH, v měně uvedené u ceny.
 3. PDF přehled odráží údaje z okamžiku svého vytvoření a množství v něm jsou orientační.
 4. Velkoobchodní ceny a obchodní podmínky jsou důvěrné — odběratel je nezveřejňuje ani nepředává třetím osobám. [Právní kontrola: rozsah důvěrnosti.]
 5. Zobrazení produktu v Showroomu neznamená jeho dostupnost.

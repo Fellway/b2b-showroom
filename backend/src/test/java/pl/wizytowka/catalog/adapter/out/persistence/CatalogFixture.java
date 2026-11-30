@@ -92,7 +92,7 @@ final class CatalogFixture {
 
         private final Product product;
         private final Map<CatalogLanguage, ProductTranslation> translations = new EnumMap<>(CatalogLanguage.class);
-        private Pricing pricing = Pricing.pln("149.00", "349.99");
+        private Pricing pricing = Pricing.pln("149.00");
         private boolean featured;
         private int sortOrder;
         private final ProductDetails base;
@@ -108,8 +108,8 @@ final class CatalogFixture {
             return refreshDetails();
         }
 
-        ProductBuilder price(String wholesale, String retail) {
-            pricing = Pricing.pln(wholesale, retail);
+        ProductBuilder price(String wholesale) {
+            pricing = Pricing.pln(wholesale);
             return refreshDetails();
         }
 

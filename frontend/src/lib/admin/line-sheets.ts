@@ -29,7 +29,6 @@ export type LineSheetItem = {
   sku: string;
   ean: string;
   wholesalePrice: number;
-  retailPrice: number;
   imageStorageKey: string | null;
   quantity: number | null;
 };

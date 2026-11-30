@@ -13,6 +13,7 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 
 ## D2. Ceny tylko na poziomie modelu *(użytkownik, 2026-10-05)*
 - Cena hurtowa netto + sugerowana detaliczna brutto (MSRP), waluta PLN (model wspiera ISO 4217). Brak cen per wariant.
+  *Zmienione przez D33: tylko cena hurtowa.*
 
 ## D3. Tłumaczenia w tabelach `*_translation`, `pl` jako język bazowy *(użytkownik, 2026-10-05)*
 - **Dlaczego:** spójność wymuszana kluczami, łatwe dodanie języka, wyszukiwanie per język.
@@ -116,7 +117,7 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 ## D23. Konta kupców: ceny i EAN tylko po zalogowaniu, rejestracja z akceptacją marki *(użytkownik, 2026-11-24)*
 - **Dlaczego:** wymaganie biznesu — ceny hurtowe nie mogą być publiczne (konkurencja, klienci detaliczni).
 - **Bez logowania:** katalog dalej publiczny jako wizytówka (zdjęcia, opisy, kolory, rozmiary, kontakt, widoczny
-  w wyszukiwarkach), ale **bez cen (hurtowej i MSRP), bez EAN i bez zestawień PDF**. Ukrywa to **API** (anonimowa
+  w wyszukiwarkach), ale **bez cen, bez EAN i bez zestawień PDF**. Ukrywa to **API** (anonimowa
   odpowiedź w ogóle nie zawiera tych pól), nie tylko interfejs; strony z cenami nie trafiają do współdzielonego cache'u.
 - **Rejestracja → akceptacja:** kupiec zakłada konto (firma, NIP / numer VAT UE, osoba kontaktowa, e-mail, telefon,
   zgody); konto czeka na zatwierdzenie przez markę w panelu (ADMIN/EDITOR); dopiero zaakceptowane widzi ceny.
@@ -306,3 +307,13 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   prawdziwych kupców. Produkcja: własna domena i D30. E-maile można wyłączyć (`SHOWROOM_MAIL_ENABLED=false`),
   wtedy `SMTP_HOST` nie jest wymagany (sprawdza `update.sh`).
 - **Odrzucone:** `*.wykr.es` (tylko porty z puli IPv4; test zwrócił błąd 500).
+
+## D33. Tylko cena hurtowa — bez sugerowanej ceny detalicznej *(użytkownik, 2026-11-30, zmienia D1)*
+- **Decyzja:** marka nie pokazuje sugerowanej ceny detalicznej (MSRP/RRP) ani mnożnika — kupiec widzi wyłącznie
+  cenę hurtową netto. Usunięte całkowicie, nie tylko ukryte (użytkownik): migracja V6 usuwa `retail_price`
+  z `product` i z migawek `line_sheet_item`; `Pricing` ma tylko cenę hurtową i walutę.
+- **API:** `price` = `{wholesale, currency}` (bez `retail` i `markup`); panel nie przyjmuje `retailPrice`
+  (nieznane pole jest ignorowane). PDF: bez kolumny ceny detalicznej, nota „Ceny hurtowe są cenami netto”.
+- **Regulamin:** wzory w 4 językach bez wzmianki o cenach detalicznych. Opublikowana wersja w bazie jest niezmienna —
+  na serwerze trzeba opublikować nową wersję w panelu (Dokumenty prawne); zmiana nieistotna, nie blokuje kupców.
+- Wcześniej wygenerowane pliki PDF zostają bez zmian (z ceną detaliczną z chwili generowania).

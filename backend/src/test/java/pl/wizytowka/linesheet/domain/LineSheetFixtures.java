@@ -16,7 +16,7 @@ public final class LineSheetFixtures {
 
     public static SelectedVariant selection(String sku, Integer quantity) {
         return new SelectedVariant(UUID.randomUUID(), UUID.randomUUID(), "LS-001", "Koszula lniana", "Granatowy", "M",
-                sku, "5901234123457", Pricing.pln("149.00", "349.99"), "products/ls-001/hero.webp", quantity);
+                sku, "5901234123457", Pricing.pln("149.00"), "products/ls-001/hero.webp", quantity);
     }
 
     public static LineSheet anonymous(SelectedVariant... selections) {

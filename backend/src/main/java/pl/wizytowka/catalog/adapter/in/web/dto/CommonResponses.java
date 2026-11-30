@@ -29,10 +29,11 @@ public final class CommonResponses {
         }
     }
 
-    public record PriceResponse(BigDecimal wholesale, BigDecimal retail, String currency, BigDecimal markup) {
+    /** Cena hurtowa netto (D33: bez sugerowanej ceny detalicznej i mnożnika). */
+    public record PriceResponse(BigDecimal wholesale, String currency) {
 
         public static PriceResponse of(PriceView view) {
-            return new PriceResponse(view.wholesale(), view.retail(), view.currency(), view.markup());
+            return new PriceResponse(view.wholesale(), view.currency());
         }
     }
 

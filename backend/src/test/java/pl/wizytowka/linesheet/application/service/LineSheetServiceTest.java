@@ -224,7 +224,7 @@ class LineSheetServiceTest {
         List<VariantSnapshot> variants = new ArrayList<>();
         for (int i = 0; i < skus.length; i++) {
             variants.add(new VariantSnapshot(VariantId.newId(), key.productId(), "LS-100", "Linen shirt", "Navy",
-                    sizes.get(i), Sku.of(skus[i]), Gtin.of(eans.get(i)), Pricing.pln("149.00", "349.99"), null));
+                    sizes.get(i), Sku.of(skus[i]), Gtin.of(eans.get(i)), Pricing.pln("149.00"), null));
         }
         SizeRun run = new SizeRun(key, variants);
         catalog.put(key, run);

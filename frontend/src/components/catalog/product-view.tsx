@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
-import { formatMarkup, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import type { ColorOption, ProductDetail, SalesRepresentative } from "@/lib/types";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
@@ -133,16 +133,10 @@ export function ProductView({
             <dd className="text-right text-body font-medium">
               {formatMoney(pricing.price.wholesale, pricing.price.currency, locale)}
             </dd>
-            <dt className="text-ink-3">{t("retail")}</dt>
-            <dd className="text-right">{formatMoney(pricing.price.retail, pricing.price.currency, locale)}</dd>
-            <dt className="text-ink-3">{t("markup")}</dt>
-            <dd className="text-right">{formatMarkup(pricing.price.markup, locale)}</dd>
           </dl>
         ) : pricingState.status === "loading" ? (
-          <div aria-hidden className="mt-6 flex flex-col gap-2.5 border-y border-line py-4">
-            <div className="h-4 w-full bg-well" />
-            <div className="h-3.5 w-2/3 bg-well" />
-            <div className="h-3.5 w-1/3 bg-well" />
+          <div aria-hidden className="mt-6 border-y border-line py-4">
+            <div className="h-5 w-full bg-well" />
           </div>
         ) : null}
 

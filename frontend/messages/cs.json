@@ -5,7 +5,7 @@
   },
   "site": {
     "context": "Velkoobchodní kolekce · Šito v Polsku",
-    "priceNote": "Velkoobchodní ceny bez DPH, doporučené maloobchodní ceny s DPH",
+    "priceNote": "Velkoobchodní ceny bez DPH",
     "allProducts": "Vše",
     "skipToContent": "Přejít na obsah",
     "language": "Jazyk",
@@ -43,8 +43,6 @@
     "empty": "Vybraným filtrům neodpovídá žádný model.",
     "emptyCatalog": "Kolekci právě připravujeme. Kontaktujte nás a seznamte se s nabídkou.",
     "wholesale": "VO",
-    "retail": "MOC",
-    "markup": "Násobek",
     "colorsCount": "{count, plural, one {# barva} few {# barvy} many {# barvy} other {# barev}}",
     "pagination": "Stránky katalogu",
     "previous": "Předchozí",
@@ -54,7 +52,7 @@
     "pricesLocked": "Ceny po přihlášení",
     "gate": {
       "title": "Velkoobchodní ceny vidí registrovaní odběratelé",
-      "lead": "Založte si firemní účet — po ověření uvidíte velkoobchodní ceny, doporučené maloobchodní ceny a kódy EAN a připravíte si PDF přehled.",
+      "lead": "Založte si firemní účet — po ověření uvidíte velkoobchodní ceny a kódy EAN a připravíte si PDF přehled.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     }
@@ -63,8 +61,6 @@
     "back": "Zpět do katalogu",
     "styleCode": "Model {code}",
     "wholesale": "Velkoobchodní cena bez DPH",
-    "retail": "Doporučená maloobchodní cena s DPH",
-    "markup": "Maloobchodní násobek",
     "color": "Barva",
     "sizes": "Velikostní řada",
     "add": "{packs, plural, one {Přidat balíček do přehledu} few {Přidat # balíčky do přehledu} many {Přidat # balíčku do přehledu} other {Přidat # balíčků do přehledu}}",
@@ -79,7 +75,7 @@
     "image": "{name}, barva {color}, fotografie {index}",
     "gate": {
       "title": "Ceny a kódy EAN pro velkoobchodní odběratele",
-      "lead": "Přihlaste se k firemnímu účtu a uvidíte velkoobchodní cenu, doporučenou maloobchodní cenu a kódy EAN.",
+      "lead": "Přihlaste se k firemnímu účtu a uvidíte velkoobchodní cenu a kódy EAN.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     },

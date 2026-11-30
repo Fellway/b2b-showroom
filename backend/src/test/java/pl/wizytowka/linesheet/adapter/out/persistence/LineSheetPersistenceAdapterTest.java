@@ -72,8 +72,8 @@ class LineSheetPersistenceAdapterTest {
 
     private void insertProduct(UUID product, UUID variant, UUID category, UUID color, UUID size, String code, String ean) {
         jdbc.update("""
-                insert into product (id, category_id, slug, style_code, wholesale_price, retail_price, created_at, updated_at)
-                values (?, ?, ?, ?, 100, 200, now(), now())""", product, category, "p-" + code.toLowerCase(), code);
+                insert into product (id, category_id, slug, style_code, wholesale_price, created_at, updated_at)
+                values (?, ?, ?, ?, 100, now(), now())""", product, category, "p-" + code.toLowerCase(), code);
         jdbc.update("insert into product_color (product_id, color_id) values (?, ?)", product, color);
         jdbc.update("""
                 insert into product_variant (id, product_id, color_id, size_id, sku, ean, created_at, updated_at)
@@ -168,6 +168,6 @@ class LineSheetPersistenceAdapterTest {
 
     private static SelectedVariant item(UUID product, UUID variant, String sku, Integer quantity) {
         return new SelectedVariant(product, variant, "LS-100", "Linen shirt", "Navy", "M", sku, "5901234123457",
-                Pricing.pln("149.00", "349.99"), null, quantity);
+                Pricing.pln("149.00"), null, quantity);
     }
 }

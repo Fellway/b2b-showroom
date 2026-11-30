@@ -5,7 +5,6 @@ import { Checkbox, Field, NumberInput, Select, TextArea, TextInput } from "@/com
 import { LANGUAGE_LABEL, useCategories, type AdminCategory, type Language } from "@/lib/admin/dictionaries";
 import {
   isTranslationFilled,
-  parseMoney,
   slugify,
   type DraftErrors,
   type ProductDraft,
@@ -25,9 +24,6 @@ const TARGETS: Exclude<Language, "pl">[] = ["en", "cs", "uk"];
 export function DetailsSection({ draft, errors, onChange }: Props) {
   const categories = useCategories();
   const pl = draft.translations.pl;
-  const wholesale = parseMoney(draft.wholesale);
-  const retail = parseMoney(draft.retail);
-  const markup = wholesale && retail ? retail / wholesale : null;
 
   const setPl = (field: keyof TranslationDraft, value: string) =>
     onChange((d) => {
@@ -90,15 +86,6 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
         <Field label="Cena hurtowa netto (PLN)" error={errors.wholesale}>
           <NumberInput value={draft.wholesale} placeholder="0,00" onChange={(e) => onChange((d) => ({ ...d, wholesale: e.target.value }))} />
         </Field>
-        <Field label="Sugerowana cena detaliczna brutto (PLN)" error={errors.retail}>
-          <NumberInput value={draft.retail} placeholder="0,00" onChange={(e) => onChange((d) => ({ ...d, retail: e.target.value }))} />
-        </Field>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-meta text-ink-3">Mnożnik detaliczny</span>
-          <p className="tabular flex h-10 items-center text-body" aria-live="polite">
-            {markup ? `×${markup.toFixed(2).replace(".", ",")}` : "—"}
-          </p>
-        </div>
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-5 border-t border-line pt-6 md:grid-cols-2">

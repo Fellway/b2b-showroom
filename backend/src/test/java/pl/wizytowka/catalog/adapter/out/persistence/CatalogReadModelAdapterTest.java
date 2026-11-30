@@ -95,7 +95,7 @@ class CatalogReadModelAdapterTest {
 
         shirt = fixture.product(shirts, "koszula-lniana", "LS-001")
                 .name(CatalogLanguage.EN, "Linen shirt")
-                .price("149.00", "349.99")
+                .price("149.00")
                 .featured()
                 .variant(navy, sizeM).variant(navy, sizeS)
                 .inactiveVariant(black, sizeL)
@@ -105,7 +105,7 @@ class CatalogReadModelAdapterTest {
                 .save();
         trousers = fixture.product(clothing, "spodnie-100", "TR-100")
                 .name(CatalogLanguage.PL, "Spodnie 100% bawełna")
-                .price("99.00", "229.00")
+                .price("99.00")
                 .variant(black, sizeM)
                 .published(T0.plusSeconds(3600))
                 .save();

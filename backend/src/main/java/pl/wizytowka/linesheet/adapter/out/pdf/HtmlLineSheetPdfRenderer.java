@@ -158,7 +158,6 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
                 uniform ? integer.format(packs) : "–",
                 withQuantity.isEmpty() ? "–" : integer.format(pieces),
                 money.format(first.wholesalePrice()),
-                money.format(first.retailPrice()),
                 withQuantity.isEmpty() ? null : money.format(value),
                 run.stream().map(item -> new LineSheetPdfModel.SizeCode(item.sizeCode(), item.ean())).toList());
     }

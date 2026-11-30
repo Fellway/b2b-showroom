@@ -46,7 +46,6 @@ public final class AdminProductRequests {
                                  @NotBlank @Size(max = 160) String slug,
                                  @NotBlank @Size(max = 40) String styleCode,
                                  @NotNull BigDecimal wholesalePrice,
-                                 @NotNull BigDecimal retailPrice,
                                  @Pattern(regexp = "^[A-Z]{3}$", message = "must be an ISO 4217 currency code") String currency,
                                  boolean featured,
                                  @PositiveOrZero int sortOrder,
@@ -54,7 +53,7 @@ public final class AdminProductRequests {
                                  @PositiveOrZero Long version) {
 
         public ProductDetails toDetails() {
-            Pricing pricing = new Pricing(wholesalePrice, retailPrice, resolvedCurrency());
+            Pricing pricing = new Pricing(wholesalePrice, resolvedCurrency());
             return new ProductDetails(CategoryId.of(categoryId), slug, styleCode, pricing, featured, sortOrder,
                     LanguageMaps.toTranslations(translations, TranslationRequest::toDomain));
         }

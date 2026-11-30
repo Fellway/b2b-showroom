@@ -198,7 +198,7 @@ components:
 
 Interfejs jest białą ścianą galerii, na której wiszą printy kolekcji. Biel jest tłem, ciepłoszary podkład trzyma miejsce pod zdjęciem, a czerń logo jest jedynym kolorem interfejsu: tekst, stany aktywne i akcja główna. Każdy inny kolor na ekranie należy do produktu (zdjęcia, próbki kolorów). Poprzeczka wykonania to COS / Arket: duże zdjęcia 2:3, dużo powietrza między rzędami, precyzyjna drobna typografia jednej groteski.
 
-Gęstość jest dwubiegunowa i to jest cecha systemu, nie kompromis. Warstwa obrazu (siatka, galeria) oddycha szerokimi odstępami; warstwa danych (ceny, mnożnik, rozmiary, EAN, ilości) jest zwarta, wyrównana cyframi tabelarycznymi i oddzielona włoskowatymi liniami. Ta sama gramatyka danych — etykieta w `ink-3`, wartość w `ink`, linia `line` między wierszami — przenosi się bez zmian do gęstych widoków panelu administracyjnego.
+Gęstość jest dwubiegunowa i to jest cecha systemu, nie kompromis. Warstwa obrazu (siatka, galeria) oddycha szerokimi odstępami; warstwa danych (ceny, rozmiary, EAN, ilości) jest zwarta, wyrównana cyframi tabelarycznymi i oddzielona włoskowatymi liniami. Ta sama gramatyka danych — etykieta w `ink-3`, wartość w `ink`, linia `line` między wierszami — przenosi się bez zmian do gęstych widoków panelu administracyjnego.
 
 Panel administracyjny to ten sam świat odwrócony na zaplecze, nie drugi system: nawigacja boczna z aktywną pozycją w negatywie, ciche tabele, status jako tekst z kropką, formularze w panelu bocznym i edytor modelu na pełnej stronie. System odrzuca chrom sklepu detalicznego (banery promocji, plakietki „nowość/-30%”, koszyk), wygląd arkusza kalkulacyjnego (siatki z obramowaniem każdej komórki, kolorowe nagłówki tabel) i dashboardowy chrom panelu (kafelki metryk, kolorowe statusy, karty z cieniem). Kontrolki są płaskie, kwadratowe i tekstowe.
 
@@ -222,7 +222,7 @@ Achromatyczny, lekko ciepły zestaw: biel, pięć stopni ciepłej szarości i cz
 - **Papier** (`paper`): tło strony, paneli bocznych, nawigacji panelu, menu i pól.
 - **Podkład zdjęć** (`well`): tło pod zdjęciem i miniaturą przed załadowaniem, pas noty, blok kontaktu z opiekunem, hover pozycji menu i nawigacji panelu, hover interaktywnego wiersza tabeli (60% krycia), wypełnienie wyłączonej akcji głównej i wyłączonego pola, tło pola ilości w fokusie, bloki zastępcze ładowania.
 - **Grafit** (`ink-2`): tekst drugorzędny (lead, opisy, nieaktywna nawigacja, kategoria w tabeli), stan hover akcji głównej, ikony stepperów, akcja nieodwracalna (tekst z podkreśleniem), status szkicu i ukrytego.
-- **Szarość etykiet** (`ink-3`): etykiety danych i pól („Hurt”, „MSRP”, nagłówki kolumn), etykiety grup nawigacji, kod modelu, liczniki wyników, meta w nagłówku strony, lista braków, placeholdery, chevrony, status zarchiwizowanego. Kontrast na `paper` ok. 5.5:1, na `well` ok. 4.8:1 — dopuszczalny dla tekstu.
+- **Szarość etykiet** (`ink-3`): etykiety danych i pól („Hurt”, nagłówki kolumn), etykiety grup nawigacji, kod modelu, liczniki wyników, meta w nagłówku strony, lista braków, placeholdery, chevrony, status zarchiwizowanego. Kontrast na `paper` ok. 5.5:1, na `well` ok. 4.8:1 — dopuszczalny dla tekstu.
 - **Krawędź kontrolki** (`edge`): obrys 1 px każdej kontrolki w spoczynku — pola tekstowe, selecty, pola rozmiaru i przełączniki zakresu, przyciski wyboru koloru, steppery (obrys zewnętrzny), akcja z obrysem, chipy filtrów, strefa upuszczania zdjęć. Kontrast 3.6:1 na bieli spełnia WCAG 1.4.11; kontrolka nie może zniknąć na białym tle.
 - **Włoskowata linia** (`line`): każdy podział treści — dół paska nagłówka i nagłówka strony panelu, prawa krawędź nawigacji, obramowanie paska filtrów, separatory wierszy tabel i danych, linia nad grupą pól, wewnętrzne przegrody steppera, obrys menu, dialogu i panelu, tor paska rankingu, obrys wyłączonej kontrolki. Nigdy jako jedyny obrys aktywnej kontrolki.
 - **Suwak** (`scrollbar`): kciuk cienkiego paska przewijania (`scrollbar-width: thin`) na przezroczystym torze, globalnie.
@@ -252,12 +252,12 @@ Achromatyczny, lekko ciepły zestaw: biel, pięć stopni ciepłej szarości i cz
 - **Body** (400, 0.9375rem / 1.5rem): tekst bazowy dokumentu, lead pod tytułem, cena hurtowa na karcie produktu (500), tytuł panelu bocznego, nagłówka strony panelu, sekcji edytora i dialogu (500). Teksty ciągłe do 62ch.
 - **Small** (400/500, 0.8125rem / 1.25rem): domyślny rozmiar interfejsu — nawigacja, filtry, etykiety przycisków, nazwy produktów w siatce i w tabeli (500), wiersze danych, pola formularzy, tytuł grupy pól (500).
 - **Meta** (400, 0.75rem / 1.1rem): etykiety pól i podpowiedzi, komunikat błędu pola, nagłówki kolumn, etykiety grup nawigacji, meta w nagłówku strony, kod modelu, liczba kolorów, chipy filtrów, liczniki, nota, akcja nieodwracalna, linki pomocnicze („Wszystkie rozmiary”, „Usuń model”).
-- **Data** (jak Small + cyfry tabelaryczne): kwoty, mnożnik (×2,38), rozmiary, EAN, SKU, ilości, numer zestawienia, daty i liczniki w panelu.
+- **Data** (jak Small + cyfry tabelaryczne): kwoty, rozmiary, EAN, SKU, ilości, numer zestawienia, daty i liczniki w panelu.
 
 ### Named Rules
 **The Dwie-wagi Rule.** Ładujemy i używamy wyłącznie 400 i 500. Pogrubienie nie jest narzędziem hierarchii.
 
-**The Cyfry-w-kolumnie Rule.** Każda liczba handlowa (cena, mnożnik, rozmiar, EAN, SKU, ilość, licznik) dostaje `.tabular`. Kwoty w kolumnach wyrównujemy do prawej.
+**The Cyfry-w-kolumnie Rule.** Każda liczba handlowa (cena, rozmiar, EAN, SKU, ilość, licznik) dostaje `.tabular`. Kwoty w kolumnach wyrównujemy do prawej.
 
 ## Layout
 

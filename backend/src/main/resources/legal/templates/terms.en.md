@@ -12,7 +12,7 @@
 ## 2. Services
 
 1. Without an account you can browse the catalogue (without wholesale prices and EAN codes) and contact a sales representative.
-2. A buyer account gives access to net wholesale prices and suggested retail prices, EAN codes, PDF line sheets and their history.
+2. A buyer account gives access to net wholesale prices, EAN codes, PDF line sheets and their history.
 3. The Showroom services are free of charge.
 
 ## 3. Buyer account
@@ -27,7 +27,7 @@
 ## 4. Prices and line sheets
 
 1. Prices in the Showroom are for information only and do not constitute an offer within the meaning of Art. 66 of the Polish Civil Code. Final commercial terms are agreed with a sales representative.
-2. Wholesale prices are net prices and suggested retail prices are gross prices, in the currency shown with the price.
+2. Wholesale prices are net prices, in the currency shown with the price.
 3. A PDF line sheet reflects the data at the moment it was generated, and the quantities in it are indicative.
 4. Wholesale prices and commercial terms are confidential — the buyer does not publish them or share them with third parties. [Legal review: scope of confidentiality.]
 5. A product being shown in the Showroom does not mean it is available.

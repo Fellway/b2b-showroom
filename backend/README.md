@@ -1,6 +1,6 @@
 # B2B Showroom — backend
 
-Interaktywny katalog B2B / lookbook marki odzieżowej: publiczny katalog z cenami hurtowymi i MSRP,
+Interaktywny katalog B2B / lookbook marki odzieżowej: publiczny katalog z cenami hurtowymi,
 zestawienia ofertowe PDF (line sheets) do pobrania, analityka oraz panel administracyjny.
 Aplikacja nie wysyła e-maili — kontakt z opiekunem handlowym odbywa się przez dane widoczne w katalogu i w PDF.
 
@@ -127,7 +127,7 @@ Kluczowe decyzje:
 
 Adapter `HtmlLineSheetPdfRenderer`: szablon Thymeleaf (`resources/pdf/templates/line-sheet.html`, sam rdzeń Thymeleaf — bez widoków MVC) → HTML/CSS → PDF przez OpenHTMLtoPDF (PDFBox).
 
-- A4 poziomo, kompaktowa tabela z wierszem na kolor (D28): miniatura, model z parami „rozmiar EAN”, kolor, rozmiarówka, paczki, sztuki, cena hurtowa netto, sugerowana cena detaliczna brutto, wartość; nagłówek tabeli powtarzany na każdej stronie, podsumowanie (pozycje, paczki, sztuki, wartość), stopka „strona X z Y”.
+- A4 poziomo, kompaktowa tabela z wierszem na kolor (D28): miniatura, model z parami „rozmiar EAN”, kolor, rozmiarówka, paczki, sztuki, cena hurtowa netto, wartość; nagłówek tabeli powtarzany na każdej stronie, podsumowanie (pozycje, paczki, sztuki, wartość), stopka „strona X z Y”.
 - Etykiety w 4 językach (`resources/pdf/messages`), kwoty i daty według języka zestawienia, strefa czasowa marki.
 - Font Noto Sans (SIL OFL 1.1, `resources/pdf/fonts/OFL.txt`) — pełne pokrycie polskich, czeskich i ukraińskich znaków.
 - Zdjęcia: dekodowanie z subsamplingiem (JPEG/PNG/WebP, także JPEG CMYK), miniatury osadzane jako JPEG; brak lub nieobsługiwany format (AVIF) → placeholder, nigdy błąd całego dokumentu.
