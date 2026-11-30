@@ -1,0 +1,23 @@
+# Wariant tymczasowy „bez własnej domeny” (D32): darmowa subdomena Mikrusa <serwer>-80.mikrus.cloud.
+#
+#   przeglądarka ──HTTPS──▶ proxy Mikrusa (Cloudflare) ──HTTP (IPv6, :80)──▶ Caddy ──▶ frontend / backend
+#
+# HTTPS kończy się u Mikrusa; Caddy słucha zwykłym HTTP na :80. Adres klienta przychodzi w CF-Connecting-IP.
+# Ograniczenie: kto zna adres IPv6 serwera, może pominąć proxy i podać dowolny CF-Connecting-IP (ominięcie limitów
+# zapytań) — dlatego tylko na pokaz i testy. Produkcja: własna domena i Caddyfile.cloudflare (D30).
+# SHOWROOM_DOMAIN w .env = pełna nazwa subdomeny, np. olga441-80.mikrus.cloud.
+
+{
+	auto_https off
+
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+import showroom.caddy
+
+:80 {
+	import showroom
+}

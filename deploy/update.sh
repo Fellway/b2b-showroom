@@ -50,9 +50,12 @@ log "pliki wdrożeniowe zaktualizowane ($tag)"
 # 2. Gotowość konfiguracji — bez niej nie startujemy (pierwsze uruchomienie robi się ręcznie)
 missing=()
 [[ -f "$DEPLOY_DIR/.env" ]] || { log "brak deploy/.env — wdrożenie pominięte"; exit 0; }
-for key in SHOWROOM_DOMAIN POSTGRES_PASSWORD SHOWROOM_JWT_SECRET SHOWROOM_MAIL_FROM SMTP_HOST; do
+for key in SHOWROOM_DOMAIN POSTGRES_PASSWORD SHOWROOM_JWT_SECRET SHOWROOM_MAIL_FROM; do
   [[ -n "$(env_value "$key")" ]] || missing+=("$key")
 done
+if [[ "$(env_value SHOWROOM_MAIL_ENABLED)" != "false" && -z "$(env_value SMTP_HOST)" ]]; then
+  missing+=("SMTP_HOST (albo SHOWROOM_MAIL_ENABLED=false)")
+fi
 if [[ "$(env_value CADDYFILE)" == "Caddyfile.cloudflare" ]]; then
   for cert in origin.pem origin-key.pem cloudflare-origin-pull-ca.pem; do
     [[ -s "$DEPLOY_DIR/certs/$cert" ]] || missing+=("certs/$cert")

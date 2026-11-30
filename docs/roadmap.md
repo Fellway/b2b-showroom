@@ -45,6 +45,7 @@ Priorytet biznesowy od 2026-11-24 — przed importem/eksportem Excela.
    SSH tylko kluczem, `/opt/showroom/deploy` z `.env` (sekrety wygenerowane na serwerze, wariant Cloudflare), obrazy
    pobrane. Automatyczne wdrożenie z GitHub Actions przez SSH (D31) skonfigurowane — pomija start, dopóki `.env`
    i certyfikaty nie są kompletne. Wariant „za Cloudflare”: D30, [deployment.md](deployment.md#mikrus-za-cloudflare-d30).
+   Do czasu domeny — pokaz pod `olga441-80.mikrus.cloud` (D32, tylko na testy, bez prawdziwych kupców).
    **Zostało:** domena w Cloudflare (AAAA, Full strict, certyfikat Origin, Authenticated Origin Pulls), uzupełnienie
    `.env` (domena, administrator, SMTP, dane marki), pierwszy start, cron kopii + kopia poza serwerem, przećwiczenie
    odtwarzania. Przed otwarciem dla kupców: umowy powierzenia z Mikrusem, Cloudflare, Brevo i Grafana Cloud oraz

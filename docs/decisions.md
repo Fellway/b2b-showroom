@@ -297,3 +297,12 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   pominięte bez błędu (automat może być włączony przed pierwszym startem). Wyłączenie: usunąć zmienną `DEPLOY_HOST`.
 - **Pliki `deploy/` zawsze z LF** (`.gitattributes`) — serwer czyta je w Linuksie, a `git archive` na Windows
   zamieniałby końce linii na CRLF.
+
+## D32. Pokaz bez domeny na subdomenie Mikrusa *(użytkownik, 2026-11-30)*
+- **Decyzja:** zanim marka ma domenę, aplikacja działa pod `olga441-80.mikrus.cloud` — trzeci wariant Caddy
+  (`Caddyfile.mikrus-cloud`): HTTPS u Mikrusa, Caddy po HTTP na :80, adres klienta z `CF-Connecting-IP`
+  (sprawdzone: proxy Mikrusa stoi za Cloudflare i przekazuje ten nagłówek).
+- **Tylko pokaz:** bez mTLS nagłówek adresu da się podrobić, omijając proxy (limity zapytań) — dlatego nie dla
+  prawdziwych kupców. Produkcja: własna domena i D30. E-maile można wyłączyć (`SHOWROOM_MAIL_ENABLED=false`),
+  wtedy `SMTP_HOST` nie jest wymagany (sprawdza `update.sh`).
+- **Odrzucone:** `*.wykr.es` (tylko porty z puli IPv4; test zwrócił błąd 500).
