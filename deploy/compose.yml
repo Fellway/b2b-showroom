@@ -11,7 +11,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    # Wariant: Caddyfile (własny adres, Let's Encrypt) albo Caddyfile.cloudflare (Mikrus za Cloudflare, D30)
+    # Wariant: Caddyfile (własny adres, Let's Encrypt), Caddyfile.cloudflare (Mikrus za Cloudflare, D30)
+    # albo Caddyfile.mikrus-cloud (tymczasowo bez domeny, subdomena *.mikrus.cloud, D32)
     command: ["caddy", "run", "--config", "/etc/caddy/${CADDYFILE:-Caddyfile}", "--adapter", "caddyfile"]
     ports:
       - "80:80"
@@ -22,6 +23,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./Caddyfile.cloudflare:/etc/caddy/Caddyfile.cloudflare:ro
+      - ./Caddyfile.mikrus-cloud:/etc/caddy/Caddyfile.mikrus-cloud:ro
       - ./showroom.caddy:/etc/caddy/showroom.caddy:ro
       # certyfikaty Cloudflare (tylko wariant Caddyfile.cloudflare) — poza gitem, chmod 600 na kluczu
       - ./certs:/etc/caddy/certs:ro
@@ -58,10 +60,12 @@ services:
       SHOWROOM_BRAND_EMAIL: ${SHOWROOM_BRAND_EMAIL:-}
       SHOWROOM_BRAND_PHONE: ${SHOWROOM_BRAND_PHONE:-}
       # e-maile transakcyjne kont kupców (D23): potwierdzenie adresu, akceptacja, reset hasła
+      # false = e-maile tylko w logu backendu (pokaz bez SMTP — kupcy nie potwierdzą adresu)
       SHOWROOM_MAIL_ENABLED: ${SHOWROOM_MAIL_ENABLED:-true}
       SHOWROOM_MAIL_FROM: ${SHOWROOM_MAIL_FROM:?Ustaw SHOWROOM_MAIL_FROM w deploy/.env}
       SHOWROOM_PUBLIC_BASE_URL: https://${SHOWROOM_DOMAIN}
-      SPRING_MAIL_HOST: ${SMTP_HOST:?Ustaw SMTP_HOST w deploy/.env}
+      # wymagany przy SHOWROOM_MAIL_ENABLED=true — sprawdza deploy/update.sh
+      SPRING_MAIL_HOST: ${SMTP_HOST:-}
       SPRING_MAIL_PORT: ${SMTP_PORT:-587}
       SPRING_MAIL_USERNAME: ${SMTP_USERNAME:-}
       SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}

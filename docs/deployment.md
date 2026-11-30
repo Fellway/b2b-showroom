@@ -15,6 +15,7 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 | `deploy/compose.yml` | usługi produkcyjne i wolumeny (`showroom_pgdata`, `showroom_storage`, certyfikaty Caddy) |
 | `deploy/Caddyfile` | wariant „własny adres”: HTTPS z Let's Encrypt |
 | `deploy/Caddyfile.cloudflare` | wariant „za Cloudflare” (Mikrus): certyfikat Origin, mTLS, adres klienta z `CF-Connecting-IP` (D30) |
+| `deploy/Caddyfile.mikrus-cloud` | wariant tymczasowy bez domeny: subdomena `*.mikrus.cloud`, HTTP na :80 (D32) |
 | `deploy/showroom.caddy` | wspólny routing jednej domeny i nagłówki bezpieczeństwa |
 | `deploy/.env.example` | wzór konfiguracji i sekretów (`deploy/.env` na serwerze, poza gitem) |
 | `deploy/backup.sh` | kopia bazy i plików z rotacją |
@@ -28,6 +29,25 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 - Zapora: otwarte tylko 22 (SSH), 80 i 443 (TCP) oraz 443/UDP (HTTP/3).
 - Domena: rekord A (i AAAA, jeśli jest IPv6) na adres serwera. **Bez domeny** na próbę: `SHOWROOM_DOMAIN=203-0-113-10.sslip.io`
   (adres IP z myślnikami) — Caddy dostanie prawdziwy certyfikat.
+
+## Tymczasowo bez domeny: subdomena `*.mikrus.cloud` (D32)
+
+Na pokaz i testy, zanim będzie domena. Mikrus udostępnia `<serwer>-<port>.mikrus.cloud` z HTTPS po swojej stronie
+(proxy za Cloudflare, adres klienta w `CF-Connecting-IP`) i przekazuje ruch po HTTP na IPv6 serwera.
+
+```
+CADDYFILE=Caddyfile.mikrus-cloud
+SHOWROOM_DOMAIN=olga441-80.mikrus.cloud
+SHOWROOM_MAIL_ENABLED=false        # bez SMTP: e-maile tylko w logu backendu
+```
+
+Ograniczenia — **nie do pracy z prawdziwymi kupcami:**
+- ruch można skierować wprost na adres IPv6 serwera i podać dowolny `CF-Connecting-IP` (ominięcie limitów zapytań);
+- bez SMTP kupiec nie potwierdzi adresu e-mail (link jest tylko w logu: `docker compose logs backend`);
+- adres zawiera nazwę serwera, nie markę.
+
+Przejście na domenę: wpisy z [Mikrus za Cloudflare](#mikrus-za-cloudflare-d30) w `.env`, certyfikaty w `certs/`,
+`docker compose up -d` (dane zostają).
 
 ## Mikrus za Cloudflare (D30)
 
