@@ -1,0 +1,34 @@
+# Wariant „za Cloudflare” (Mikrus: brak własnego IPv4 i portów 80/443 na IPv4 — D30, docs/deployment.md).
+#
+#   przeglądarka ──HTTPS──▶ Cloudflare ──HTTPS (IPv6, :443)──▶ Caddy ──▶ frontend / backend
+#
+# - Certyfikat: Cloudflare Origin Certificate (SSL/TLS → Origin Server), tryb SSL „Full (strict)”.
+#   Nie pobieramy certyfikatu z Let's Encrypt — serwer i tak nie jest osiągalny po IPv4.
+# - Authenticated Origin Pulls (mTLS): Caddy przyjmuje połączenie TLS tylko z certyfikatem klienta Cloudflare.
+#   Dzięki temu nikt nie ominie Cloudflare, łącząc się wprost z adresem IPv6 serwera, i nie podrobi
+#   nagłówka CF-Connecting-IP. Dlatego można ufać temu nagłówkowi bez względu na adres połączenia
+#   (przez docker-proxy Caddy widzi adres bramy Dockera, nie adres Cloudflare).
+# Pliki w deploy/certs/ (poza gitem): origin.pem, origin-key.pem, cloudflare-origin-pull-ca.pem.
+
+{
+	# Nie słuchamy na :80 — przekierowanie na HTTPS robi Cloudflare („Always Use HTTPS”).
+	auto_https off
+
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+import showroom.caddy
+
+https://{$SHOWROOM_DOMAIN} {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /etc/caddy/certs/cloudflare-origin-pull-ca.pem
+		}
+	}
+
+	import showroom
+}

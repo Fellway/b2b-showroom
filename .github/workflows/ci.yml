@@ -84,6 +84,19 @@ jobs:
           docker compose config --quiet
           docker compose --profile monitoring config --quiet
           rm .env
+      - name: Konfiguracja Caddy (oba warianty)
+        run: |
+          # certyfikaty testowe zamiast Cloudflare Origin i CA Authenticated Origin Pulls
+          mkdir -p certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=example.test" \
+            -keyout certs/origin-key.pem -out certs/origin.pem 2>/dev/null
+          cp certs/origin.pem certs/cloudflare-origin-pull-ca.pem
+          image=$(grep -oP 'image: \Kcaddy:\S+' compose.yml)
+          for file in Caddyfile Caddyfile.cloudflare; do
+            docker run --rm -e SHOWROOM_DOMAIN=example.test -v "$PWD:/etc/caddy:ro" "$image" \
+              caddy validate --config "/etc/caddy/$file" --adapter caddyfile
+          done
+          rm -rf certs
       - name: Składnia konfiguracji Grafana Alloy
         run: |
           image=$(grep -oP 'image: \Kgrafana/alloy:\S+' compose.yml)

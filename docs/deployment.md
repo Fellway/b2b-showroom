@@ -13,7 +13,9 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 | `backend/Dockerfile`, `frontend/Dockerfile` | obrazy aplikacji (wielostopniowe, użytkownik bez uprawnień roota, healthcheck) |
 | `.github/workflows/ci.yml` | testy przy każdym pushu; na `main` obrazy `ghcr.io/fellway/b2b-showroom-{backend,frontend}` |
 | `deploy/compose.yml` | usługi produkcyjne i wolumeny (`showroom_pgdata`, `showroom_storage`, certyfikaty Caddy) |
-| `deploy/Caddyfile` | routing jednej domeny, HTTPS, nagłówki bezpieczeństwa |
+| `deploy/Caddyfile` | wariant „własny adres”: HTTPS z Let's Encrypt |
+| `deploy/Caddyfile.cloudflare` | wariant „za Cloudflare” (Mikrus): certyfikat Origin, mTLS, adres klienta z `CF-Connecting-IP` (D30) |
+| `deploy/showroom.caddy` | wspólny routing jednej domeny i nagłówki bezpieczeństwa |
 | `deploy/.env.example` | wzór konfiguracji i sekretów (`deploy/.env` na serwerze, poza gitem) |
 | `deploy/backup.sh` | kopia bazy i plików z rotacją |
 | `deploy/monitoring/` | Grafana Alloy (metryki, logi z maskowaniem IP), reguły alertów, dashboard — opcjonalnie, [monitoring.md](monitoring.md) (D29) |
@@ -25,6 +27,50 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 - Zapora: otwarte tylko 22 (SSH), 80 i 443 (TCP) oraz 443/UDP (HTTP/3).
 - Domena: rekord A (i AAAA, jeśli jest IPv6) na adres serwera. **Bez domeny** na próbę: `SHOWROOM_DOMAIN=203-0-113-10.sslip.io`
   (adres IP z myślnikami) — Caddy dostanie prawdziwy certyfikat.
+
+## Mikrus za Cloudflare (D30)
+
+Mikrus to kontener LXC bez własnego IPv4: ma adres IPv6 (porty bez ograniczeń) i kilka przekierowanych portów na
+wspólnym IPv4. Cloudflare przyjmuje ruch z IPv4 i IPv6 i łączy się z serwerem po IPv6 na porcie 443.
+
+```
+przeglądarka ──HTTPS──▶ Cloudflare ──HTTPS + certyfikat klienta (IPv6 :443)──▶ Caddy ──▶ frontend / backend
+```
+
+1. **Serwer.** Sprawdź Dockera w kontenerze LXC: `docker run --rm hello-world` i `docker compose version`
+   (jeśli nie działa — panel Mikrusa / [wiki.mikr.us](https://wiki.mikr.us), zgłoszenie do pomocy). Adres IPv6:
+   `ip -6 a s` (ten, który **nie** zaczyna się od `fe80`). Logowanie po SSH tylko kluczem (Mikrus automatycznie
+   wyłącza serwery ze słabym hasłem).
+2. **Domena w Cloudflare** (plan darmowy): dodaj domenę, zmień serwery DNS u rejestratora. W DNS: rekord **AAAA**
+   `@` (i ewentualnie `www`) → adres IPv6 serwera, **proxy włączone** (pomarańczowa chmurka); usuń rekordy A domeny.
+3. **SSL/TLS w Cloudflare:**
+   - *Overview* → tryb **Full (strict)** (nie „Flexible” z instrukcji Mikrusa — wtedy dane szłyby otwartym tekstem).
+   - *Origin Server* → **Create Certificate** (RSA lub ECDSA, nazwy `domena.pl` i `*.domena.pl`, 15 lat).
+     Zapisz na serwerze `deploy/certs/origin.pem` (certyfikat) i `deploy/certs/origin-key.pem` (klucz, `chmod 600`).
+     Klucz jest pokazywany tylko raz.
+   - *Origin Server* → **Authenticated Origin Pulls** → włącz (zakres strefy). Certyfikat CA Cloudflare:
+     ```bash
+     curl -fsSL -o /opt/showroom/deploy/certs/cloudflare-origin-pull-ca.pem \
+       https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem
+     ```
+   - *Edge Certificates* → **Always Use HTTPS** włączone, minimalna wersja TLS 1.2.
+4. **Pozostałe ustawienia Cloudflare:** wyłącz *Email Address Obfuscation* (Scrape Shield) i *Rocket Loader* — zmieniają
+   HTML z Next.js (błędy hydratacji, zepsuty adres e-mail opiekuna). Nie włączaj reguły „Cache Everything” (strony
+   z cenami są dynamiczne); domyślne buforowanie plików statycznych jest w porządku. *Bot Fight Mode* zostaw wyłączony
+   — wyzwania JavaScript psują wywołania API z przeglądarki.
+5. **`deploy/.env`:** `CADDYFILE=Caddyfile.cloudflare`, `SHOWROOM_DOMAIN=domena.pl`. Dalej jak w „Pierwszym wdrożeniu”.
+6. **Sprawdzenie:**
+   ```bash
+   ss -tlnp | grep ':443'                       # Docker słucha też na [::]:443
+   curl -6 -sk -o /dev/null -w '%{http_code}\n' https://[<adres-ipv6>]/   # 000 (odrzucone w TLS) = ominięcie Cloudflare zablokowane
+   curl -sI https://domena.pl/ | head -n 1      # 200 przez Cloudflare
+   docker compose logs caddy | tail             # w logach adresy klientów, nie Cloudflare
+   ```
+   Błąd **525/526** w przeglądarce: zły tryb SSL albo brak certyfikatu Origin; **błąd po włączeniu Authenticated Origin
+   Pulls**: brak `cloudflare-origin-pull-ca.pem`.
+
+Uwaga: dostęp do backendu z pominięciem Cloudflare blokuje mTLS, więc adres klienta z `CF-Connecting-IP` jest wiarygodny.
+Bez Authenticated Origin Pulls Caddy odrzuci każde połączenie — nie wyłączaj go w Cloudflare.
 
 ## Pierwsze wdrożenie
 
@@ -111,8 +157,8 @@ Odtwarzanie warto przećwiczyć raz po pierwszym wdrożeniu.
 - Backend „unhealthy”: najczęściej brak `SHOWROOM_JWT_SECRET` lub błędne `POSTGRES_PASSWORD` (hasło bazy ustala się
   przy **pierwszym** starcie wolumenu — późniejsza zmiana w `.env` wymaga `ALTER USER` w bazie).
 - Brak certyfikatu: domena nie wskazuje na serwer albo port 80 jest zamknięty (`docker compose logs caddy`).
-- Rate limiting liczy klientów po adresie z `X-Forwarded-For`, który ustawia Caddy — nie wystawiaj backendu
-  bezpośrednio na zewnątrz.
+- Rate limiting liczy klientów po adresie z `X-Forwarded-For`, który ustawia Caddy (za Cloudflare — z
+  `CF-Connecting-IP`) — nie wystawiaj backendu bezpośrednio na zewnątrz.
 - Metryki, logi i alerty: Grafana Cloud przez Alloy (`COMPOSE_PROFILES=monitoring`) — [monitoring.md](monitoring.md).
 - Miejsce na dysku (na Mikrusie 10 GB): `docker system df`; stare obrazy po wdrożeniach usuwa `docker image prune -a`
   (usuwa też obrazy niepotrzebne do wycofania — rób po upewnieniu się, że nowa wersja działa).
