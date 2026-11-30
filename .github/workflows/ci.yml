@@ -1,6 +1,7 @@
 # CI: testy backendu (Testcontainers), typy/lint/build frontendu przy każdym pushu i pull requeście.
 # Na gałęzi main po zielonych testach: obrazy Dockera do GitHub Container Registry
 #   ghcr.io/fellway/b2b-showroom-backend, ghcr.io/fellway/b2b-showroom-frontend  (tagi: latest, sha-<7 znaków>)
+# Potem automatyczne wdrożenie przez SSH (D31), jeśli ustawiono zmienną repozytorium DEPLOY_HOST.
 # Wdrożenie na serwerze: docs/deployment.md.
 name: CI
 
@@ -143,3 +144,35 @@ jobs:
           # NEXT_PUBLIC_* są wpisywane w kod przy buildzie — ustawiasz je w Settings → Variables → Actions repozytorium
           build-args: |
             NEXT_PUBLIC_DEMO_NOTICE=${{ vars.NEXT_PUBLIC_DEMO_NOTICE || 'true' }}
+
+  # Automatyczne wdrożenie (D31): obrazy tego commita (sha-<7 znaków>) na serwer przez SSH.
+  # Klucz wdrożeniowy na serwerze może uruchomić wyłącznie deploy/update.sh (restrict + command w authorized_keys).
+  # Konfiguracja: Settings → Secrets and variables → Actions:
+  #   secret DEPLOY_SSH_KEY, zmienne DEPLOY_HOST, DEPLOY_PORT, DEPLOY_KNOWN_HOSTS (docs/deployment.md).
+  deploy:
+    name: Wdrożenie → serwer
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    needs: [images]
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - name: Wdrożenie przez SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tag="sha-${GITHUB_SHA::7}"
+          git archive HEAD deploy | ssh -i ~/.ssh/deploy_key -p "$DEPLOY_PORT" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "root@$DEPLOY_HOST" "deploy $tag"
+          rm -f ~/.ssh/deploy_key
