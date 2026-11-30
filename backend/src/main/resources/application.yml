@@ -72,13 +72,13 @@ showroom:
       refresh-token-ttl: 30d
       email-verification-ttl: 48h
       password-reset-ttl: 1h
+    bootstrap-admin:                  # pierwsze konto ADMIN przy pustej bazie
+      email: ${SHOWROOM_ADMIN_EMAIL:}
+      password: ${SHOWROOM_ADMIN_PASSWORD:}
   mail:
     enabled: ${SHOWROOM_MAIL_ENABLED:false}           # false = e-maile tylko w logu (dev)
     from: ${SHOWROOM_MAIL_FROM:B2B Showroom <no-reply@localhost>}
     public-base-url: ${SHOWROOM_PUBLIC_BASE_URL:http://localhost:3000}   # z niego budowane są linki w e-mailach
-    bootstrap-admin:
-      email: ${SHOWROOM_ADMIN_EMAIL:}
-      password: ${SHOWROOM_ADMIN_PASSWORD:}
   rate-limit:
     enabled: ${SHOWROOM_RATE_LIMIT_ENABLED:true}
     max-tracked-clients: 100000
