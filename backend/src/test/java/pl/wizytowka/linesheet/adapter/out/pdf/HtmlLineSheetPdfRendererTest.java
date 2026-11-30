@@ -1,6 +1,7 @@
 package pl.wizytowka.linesheet.adapter.out.pdf;
 
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -56,7 +57,8 @@ class HtmlLineSheetPdfRendererTest {
     private final BrandProperties brand = new BrandProperties("Atelier Północ", "Atelier Północ sp. z o.o.",
             List.of("ul. Lniana 7", "00-001 Warszawa"), "atelier.example", "b2b@atelier.example", "+48 22 000 00 00",
             "#7A4E2D", null, ZoneId.of("Europe/Warsaw"));
-    private final HtmlLineSheetPdfRenderer renderer = new HtmlLineSheetPdfRenderer(storage, brand);
+    private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+    private final HtmlLineSheetPdfRenderer renderer = new HtmlLineSheetPdfRenderer(storage, brand, meters);
 
     @Test
     void rendersPolishDocumentWithAllSectionsAndTotals() throws IOException {
@@ -102,6 +104,7 @@ class HtmlLineSheetPdfRendererTest {
             assertThat(text.split("Koszula lniana z kołnierzykiem", -1)).as("jeden wiersz na kolor").hasSize(2);
             assertThat(loaded.getDocumentInformation().getTitle()).isEqualTo("Zestawienie ofertowe LS-2026-000042");
             assertThat(loaded.getDocumentInformation().getAuthor()).isEqualTo("Atelier Północ");
+            assertThat(meters.timer("showroom.linesheet.pdf.render").count()).as("czas renderowania w metrykach").isEqualTo(1);
             // JPEG, PNG i WebP mają miniatury (identyczne obrazy są współdzielone); AVIF i brakujący plik -> placeholder
             assertThat(distinctImages(loaded)).isEqualTo(3);
         }
@@ -207,7 +210,7 @@ class HtmlLineSheetPdfRendererTest {
         LineSheetDocument document = new LineSheetDocument(UUID.randomUUID(), "LS-2026-000043", CatalogLanguage.PL, "PLN",
                 null, null, CREATED, List.of(item(1, "LS-001", "Koszula", "Biały", "M", null, "10.00", "20.00", null)), null);
 
-        byte[] pdf = new HtmlLineSheetPdfRenderer(storage, BrandProperties.placeholder()).render(document);
+        byte[] pdf = new HtmlLineSheetPdfRenderer(storage, BrandProperties.placeholder(), meters).render(document);
 
         try (PDDocument loaded = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(loaded);

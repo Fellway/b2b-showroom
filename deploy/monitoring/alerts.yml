@@ -1,0 +1,96 @@
+# Reguły alertów (format Prometheus) dla Grafana Cloud (D29). Wgranie: Grafana → Alerting → Alert rules →
+# „Import to Grafana-managed rules” (źródło: ten plik) albo `mimirtool rules load deploy/monitoring/alerts.yml`.
+# Powiadomienia (e-mail) ustawiasz w Grafana → Alerting → Contact points. Opis: docs/monitoring.md.
+groups:
+  - name: showroom
+    rules:
+      # --------------------------------------------------------------- dostępność
+      - alert: BrakDanychZSerwera
+        # Alloy nie wysyła nic od 10 min: serwer, Docker albo Alloy nie działa (albo brak łączności z Grafana Cloud)
+        expr: absent_over_time(up{service="backend"}[10m])
+        labels: { severity: critical }
+        annotations:
+          summary: "Brak metryk z serwera showroomu od 10 minut"
+          description: "Sprawdź serwer (Mikrus), `docker compose ps` i logi usługi alloy."
+
+      - alert: BackendNieOdpowiada
+        expr: up{service="backend"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Backend nie odpowiada od 5 minut ({{ $labels.instance }})"
+          description: "Alloy nie może pobrać /actuator/prometheus. Sprawdź `docker compose logs backend`."
+
+      # --------------------------------------------------------------- jakość odpowiedzi
+      - alert: DuzoBledow5xx
+        expr: |
+          sum by (instance) (rate(http_server_requests_seconds_count{status=~"5.."}[10m]))
+            / sum by (instance) (rate(http_server_requests_seconds_count[10m])) > 0.05
+          and sum by (instance) (rate(http_server_requests_seconds_count[10m])) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Ponad 5% odpowiedzi API kończy się błędem 5xx"
+          description: "Logi backendu w Grafanie: {service=\"backend\"} |= \"ERROR\"."
+
+      - alert: WolneOdpowiedzi
+        # odsetek zapytań wolniejszych niż 1 s (progi SLO z application.yml); bez generowania PDF — ono bywa wolne
+        expr: |
+          1 - (
+            sum by (instance) (rate(http_server_requests_seconds_bucket{le="1.0", uri!~"/actuator.*|/api/v1/buyer/line-sheets"}[15m]))
+              / sum by (instance) (rate(http_server_requests_seconds_count{uri!~"/actuator.*|/api/v1/buyer/line-sheets"}[15m]))
+          ) > 0.1
+          and sum by (instance) (rate(http_server_requests_seconds_count[15m])) > 0.02
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Ponad 10% zapytań API trwa dłużej niż 1 s"
+
+      - alert: WolneGenerowaniePdf
+        expr: |
+          sum by (instance) (rate(showroom_linesheet_pdf_render_seconds_sum[30m]))
+            / sum by (instance) (rate(showroom_linesheet_pdf_render_seconds_count[30m])) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Średni czas generowania PDF zestawienia przekracza 10 s"
+
+      # --------------------------------------------------------------- zasoby
+      - alert: KonczySieMiejsceNaDysku
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.2
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Na dysku serwera zostało mniej niż 20% miejsca"
+          description: "Najczęściej pomaga `docker image prune` (stare obrazy po wdrożeniach). Sprawdź też kopie w BACKUP_DIR."
+
+      - alert: DyskPrawiePelny
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.08
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Na dysku serwera zostało mniej niż 8% miejsca — baza i wgrywanie zdjęć mogą przestać działać"
+
+      - alert: MaloPamieciNaSerwerze
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Na serwerze zostało mniej niż 10% wolnej pamięci RAM"
+
+      - alert: PelnaPamiecJvm
+        # pule bez limitu (max = -1) pomijamy w mianowniku
+        expr: |
+          sum by (instance) (jvm_memory_used_bytes{area="heap"})
+            / sum by (instance) (jvm_memory_max_bytes{area="heap"} > 0) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Backend używa ponad 90% pamięci sterty JVM od 15 minut"
+
+      - alert: BrakPolaczenZBaza
+        expr: max by (instance) (hikaricp_connections_pending) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Zapytania czekają na wolne połączenie z bazą od 5 minut"

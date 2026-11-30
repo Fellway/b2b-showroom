@@ -69,6 +69,38 @@ services:
       postgres:
         condition: service_healthy
 
+  # Monitoring (D29, docs/monitoring.md): metryki i logi → Grafana Cloud. Opcjonalny — włącza go
+  # COMPOSE_PROFILES=monitoring w deploy/.env; bez konta Grafana Cloud reszta działa bez zmian.
+  alloy:
+    image: grafana/alloy:v1.22.0
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=127.0.0.1:12345
+      - /etc/alloy/config.alloy
+    environment:
+      GRAFANA_CLOUD_PROMETHEUS_URL: ${GRAFANA_CLOUD_PROMETHEUS_URL:-}
+      GRAFANA_CLOUD_PROMETHEUS_USER: ${GRAFANA_CLOUD_PROMETHEUS_USER:-}
+      GRAFANA_CLOUD_LOKI_URL: ${GRAFANA_CLOUD_LOKI_URL:-}
+      GRAFANA_CLOUD_LOKI_USER: ${GRAFANA_CLOUD_LOKI_USER:-}
+      GRAFANA_CLOUD_API_KEY: ${GRAFANA_CLOUD_API_KEY:-}
+      MONITORING_INSTANCE: ${MONITORING_INSTANCE:-showroom}
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy/data
+      # logi kontenerów; gniazdo Dockera daje dostęp do API Dockera — dlatego tylko oficjalny, przypięty obraz
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # metryki serwera (CPU, pamięć, dysk) — tylko do odczytu
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+    mem_limit: 256m
+    depends_on:
+      backend:
+        condition: service_healthy
+
   postgres:
     image: postgres:18.4-alpine
     restart: unless-stopped
@@ -95,3 +127,5 @@ volumes:
     name: showroom_caddy_data
   caddy_config:
     name: showroom_caddy_config
+  alloy_data:
+    name: showroom_alloy_data

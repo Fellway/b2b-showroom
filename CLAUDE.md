@@ -31,6 +31,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Wersja mobilna: katalog na telefonie, panel (kupcy, zestawienia, szybkie zmiany modeli) z dolnym paskiem, PWA (D26) | ✅ |
 | — | Tabele rozmiarów marki (na kategorię), wymiary modeli, skład strukturalny i symbole pielęgnacji (D27, migracja V5) | ✅ |
 | — | Zestawienia tylko z pełnych rozmiarówek: model × kolor × paczki, PDF z wierszem na kolor (D28) | ✅ |
+| — | Monitoring: Grafana Cloud (Free) przez Alloy, metryki Micrometer, logi z maskowaniem IP/e-mail, alerty (D29, `docs/monitoring.md`) | 🟡 przygotowane, włączenie przy wdrożeniu |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.
@@ -60,6 +61,8 @@ jeśli decyzja zmienia kształt rozwiązania.
 - **Wdrożenie:** frontend i API na **tej samej domenie** za reverse proxy (`/api` → Spring Boot). Brak CORS.
   Jeden VPS: `deploy/compose.yml` (Caddy → Next.js standalone + Spring Boot → PostgreSQL), obrazy z GHCR budowane
   przez `.github/workflows/ci.yml` na `main`; pliki na wolumenie serwera (S3 odłożone) — D22, `docs/deployment.md`.
+  Docelowy serwer: Mikrus 3.5 (4 GB RAM, 10 GB dysku). Monitoring: opcjonalny Grafana Alloy → Grafana Cloud (D29);
+  `/actuator/prometheus` otwarty tylko dlatego, że Caddy nie przekazuje `/actuator` — nie dodawać tej ścieżki do Caddyfile.
 
 ## Architektura backendu — heksagonalna z czystą domeną
 

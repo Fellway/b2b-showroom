@@ -4,6 +4,8 @@ import com.openhtmltopdf.extend.FSStream;
 import com.openhtmltopdf.extend.FSStreamFactory;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -58,9 +60,14 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
     private final String logoDataUri;
     private final byte[] regularFont;
     private final byte[] semiBoldFont;
+    /** Czas renderowania PDF — najdroższa operacja aplikacji, obserwowana w Grafanie (D29). */
+    private final Timer renderTimer;
 
-    HtmlLineSheetPdfRenderer(FileStorage fileStorage, BrandProperties brand) {
+    HtmlLineSheetPdfRenderer(FileStorage fileStorage, BrandProperties brand, MeterRegistry meters) {
         this.brand = brand;
+        this.renderTimer = Timer.builder("showroom.linesheet.pdf.render")
+                .description("Line sheet PDF rendering time")
+                .register(meters);
         this.thumbnails = new ProductThumbnails(fileStorage);
         this.templates = templateEngine();
         this.regularFont = classpathBytes("pdf/fonts/NotoSans-Regular.ttf");
@@ -75,8 +82,10 @@ class HtmlLineSheetPdfRenderer implements LineSheetDocumentRenderer {
         Context context = new Context(locale, Map.of("doc", model(document, locale)));
         String html = templates.process(TEMPLATE, context);
         byte[] pdf = toPdf(html);
+        long elapsed = System.nanoTime() - started;
+        renderTimer.record(elapsed, java.util.concurrent.TimeUnit.NANOSECONDS);
         log.debug("Rendered line sheet {} ({} items, {} KB) in {} ms", document.referenceNumber(),
-                document.items().size(), pdf.length / 1024, (System.nanoTime() - started) / 1_000_000);
+                document.items().size(), pdf.length / 1024, elapsed / 1_000_000);
         return pdf;
     }
 

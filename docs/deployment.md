@@ -16,6 +16,7 @@ Internet ──443──▶ Caddy (HTTPS) ──/api/*──▶ backend :8080 (S
 | `deploy/Caddyfile` | routing jednej domeny, HTTPS, nagłówki bezpieczeństwa |
 | `deploy/.env.example` | wzór konfiguracji i sekretów (`deploy/.env` na serwerze, poza gitem) |
 | `deploy/backup.sh` | kopia bazy i plików z rotacją |
+| `deploy/monitoring/` | Grafana Alloy (metryki, logi z maskowaniem IP), reguły alertów, dashboard — opcjonalnie, [monitoring.md](monitoring.md) (D29) |
 
 ## Serwer — wymagania
 
@@ -112,3 +113,6 @@ Odtwarzanie warto przećwiczyć raz po pierwszym wdrożeniu.
 - Brak certyfikatu: domena nie wskazuje na serwer albo port 80 jest zamknięty (`docker compose logs caddy`).
 - Rate limiting liczy klientów po adresie z `X-Forwarded-For`, który ustawia Caddy — nie wystawiaj backendu
   bezpośrednio na zewnątrz.
+- Metryki, logi i alerty: Grafana Cloud przez Alloy (`COMPOSE_PROFILES=monitoring`) — [monitoring.md](monitoring.md).
+- Miejsce na dysku (na Mikrusie 10 GB): `docker system df`; stare obrazy po wdrożeniach usuwa `docker image prune -a`
+  (usuwa też obrazy niepotrzebne do wycofania — rób po upewnieniu się, że nowa wersja działa).
