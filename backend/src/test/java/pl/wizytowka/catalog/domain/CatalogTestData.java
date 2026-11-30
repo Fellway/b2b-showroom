@@ -13,7 +13,7 @@ public final class CatalogTestData {
     }
 
     public static ProductDetails details(CategoryId categoryId, String slug, String styleCode) {
-        return new ProductDetails(categoryId, slug, styleCode, Pricing.pln("149.00", "349.99"), false, 0,
+        return new ProductDetails(categoryId, slug, styleCode, Pricing.pln("149.00"), false, 0,
                 Translations.ofDefault(ProductTranslation.named("Koszula lniana")));
     }
 

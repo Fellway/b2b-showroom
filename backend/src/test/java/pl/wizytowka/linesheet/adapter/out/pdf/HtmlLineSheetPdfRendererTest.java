@@ -80,7 +80,7 @@ class HtmlLineSheetPdfRendererTest {
         for (int p = 0; p < products.length; p++) {
             String[] product = products[p];
             for (String size : sizes) {
-                items.add(item(position++, product[0], product[1], product[2], size, product[3], "149.00", "349.99", p + 1));
+                items.add(item(position++, product[0], product[1], product[2], size, product[3], "149.00", p + 1));
             }
         }
         LineSheetDocument document = document(CatalogLanguage.PL, items,
@@ -100,7 +100,8 @@ class HtmlLineSheetPdfRendererTest {
             assertThat(text).doesNotContain("dotyczy pozycji z podaną ilością");
             assertThat(text).contains("6 października 2026");
             // 5 kolorów × 5 rozmiarów, paczki 1…5: 15 paczek, 75 szt., 75 × 149 zł
-            assertThat(normalizeSpaces(text)).contains("149,00 zł", "349,99 zł", "11 175,00 zł", "75 szt.");
+            assertThat(normalizeSpaces(text)).contains("149,00 zł", "11 175,00 zł", "75 szt.");
+            assertThat(squash(text)).as("bez ceny detalicznej (D33)").doesNotContain("Sugerowana", "detal");
             assertThat(text.split("Koszula lniana z kołnierzykiem", -1)).as("jeden wiersz na kolor").hasSize(2);
             assertThat(loaded.getDocumentInformation().getTitle()).isEqualTo("Zestawienie ofertowe LS-2026-000042");
             assertThat(loaded.getDocumentInformation().getAuthor()).isEqualTo("Atelier Północ");
@@ -125,7 +126,7 @@ class HtmlLineSheetPdfRendererTest {
                 case PL -> "Koszula źdźbło";
             };
             LineSheetDocument document = document(entry.getKey(),
-                    List.of(item(1, "LS-001", name, "Navy", "M", null, "149.00", "349.99", 3)), null, null);
+                    List.of(item(1, "LS-001", name, "Navy", "M", null, "149.00", 3)), null, null);
 
             byte[] pdf = renderer.render(document);
             if (entry.getKey() == CatalogLanguage.UK) {
@@ -145,7 +146,7 @@ class HtmlLineSheetPdfRendererTest {
         storage.put("products/shared.jpg", jpeg(1200, 1500, new Color(120, 90, 60)));
         List<LineSheetItem> items = IntStream.rangeClosed(1, 200)
                 .mapToObj(i -> item(i, "ST-" + i, "Produkt numer " + i, "Kolor " + (i % 7), "M", "products/shared.jpg",
-                        "99.90", "229.00", 2))
+                        "99.90", 2))
                 .toList();
         LineSheetDocument document = document(CatalogLanguage.PL, items, null, null);
 
@@ -189,7 +190,7 @@ class HtmlLineSheetPdfRendererTest {
             String company = "<img src=\"" + evilUrl + "\">";
             String message = "<link rel=\"stylesheet\" href=\"" + evilUrl + "\"/><b>bold</b> & co";
             LineSheetDocument document = document(CatalogLanguage.EN,
-                    List.of(item(1, "LS-001", "<script>alert(1)</script>", "Navy", "M", null, "10.00", "20.00", null)),
+                    List.of(item(1, "LS-001", "<script>alert(1)</script>", "Navy", "M", null, "10.00", null)),
                     new Recipient(company, null, null, null, null), message);
 
             byte[] pdf = renderer.render(document);
@@ -208,7 +209,7 @@ class HtmlLineSheetPdfRendererTest {
     @Test
     void documentWithoutOptionalBlocksAndQuantitiesStillRenders() throws IOException {
         LineSheetDocument document = new LineSheetDocument(UUID.randomUUID(), "LS-2026-000043", CatalogLanguage.PL, "PLN",
-                null, null, CREATED, List.of(item(1, "LS-001", "Koszula", "Biały", "M", null, "10.00", "20.00", null)), null);
+                null, null, CREATED, List.of(item(1, "LS-001", "Koszula", "Biały", "M", null, "10.00", null)), null);
 
         byte[] pdf = new HtmlLineSheetPdfRenderer(storage, BrandProperties.placeholder(), meters).render(document);
 
@@ -227,11 +228,11 @@ class HtmlLineSheetPdfRendererTest {
     }
 
     private static LineSheetItem item(int position, String styleCode, String name, String color, String size,
-                                      String imageKey, String wholesale, String retail, Integer quantity) {
+                                      String imageKey, String wholesale, Integer quantity) {
         String ean = position == 1 ? "5901234123457" : String.format("%013d", 5_900_000_000_000L + position);
         UUID productId = UUID.nameUUIDFromBytes(styleCode.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return new LineSheetItem(position, productId, UUID.randomUUID(), styleCode, name, color, size,
-                styleCode.replace("-", "") + "-" + size, ean, new BigDecimal(wholesale), new BigDecimal(retail),
+                styleCode.replace("-", "") + "-" + size, ean, new BigDecimal(wholesale),
                 imageKey, quantity);
     }
 

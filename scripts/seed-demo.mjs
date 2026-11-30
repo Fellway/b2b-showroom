@@ -64,7 +64,7 @@ const AI = 'modelki-ai/';
 /** Pierwsze zdjęcie każdego koloru jest okładką. status: PUBLISHED | HIDDEN | DRAFT */
 const PRODUCTS = [
   {
-    styleCode: 'FS-2601', slug: 'sukienka-midi-klara', category: 'sukienki-midi', wholesale: '159.00', retail: '379.00',
+    styleCode: 'FS-2601', slug: 'sukienka-midi-klara', category: 'sukienki-midi', wholesale: '159.00',
     featured: true, sortOrder: 0, status: 'PUBLISHED',
     names: { pl: 'Sukienka midi Klara', en: 'Klara midi dress', cs: 'Midi šaty Klara', uk: 'Сукня міді Клара' },
     descriptions: {
@@ -76,7 +76,7 @@ const PRODUCTS = [
     colors: [{ code: 'MULTI-PIORA', images: [S + '825278528_4549590355367787_7024475099642768538_n.jpeg', S + '825292262_1865814264796255_8786258421017956336_n.jpeg', S + '825273959_1434355681978583_5146643861417901554_n.jpeg'] }],
   },
   {
-    styleCode: 'FS-2602', slug: 'sukienka-koszulowa-wiktoria', category: 'sukienki-koszulowe', wholesale: '169.00', retail: '399.00',
+    styleCode: 'FS-2602', slug: 'sukienka-koszulowa-wiktoria', category: 'sukienki-koszulowe', wholesale: '169.00',
     featured: true, sortOrder: 1, status: 'PUBLISHED',
     names: { pl: 'Sukienka koszulowa Wiktoria', en: 'Wiktoria shirt dress', cs: 'Košilové šaty Wiktoria', uk: 'Сукня-сорочка Вікторія' },
     descriptions: {
@@ -91,7 +91,7 @@ const PRODUCTS = [
     ],
   },
   {
-    styleCode: 'FS-2603', slug: 'sukienka-midi-lena', category: 'sukienki-midi', wholesale: '149.00', retail: '349.00',
+    styleCode: 'FS-2603', slug: 'sukienka-midi-lena', category: 'sukienki-midi', wholesale: '149.00',
     featured: false, sortOrder: 2, status: 'PUBLISHED', omitSizes: ['46'],
     names: { pl: 'Sukienka midi Lena', en: 'Lena midi dress', cs: 'Midi šaty Lena', uk: 'Сукня міді Лена' },
     descriptions: {
@@ -103,7 +103,7 @@ const PRODUCTS = [
     colors: [{ code: 'KOBALT-KWIATY', images: [S + '823154175_1482179507071220_7143974582879534125_n.jpeg', S + '820381548_1097754352744012_683884574669880362_n.jpeg', S + '822077757_2148306792772122_4406965447473376640_n.jpeg'] }],
   },
   {
-    styleCode: 'FS-2604', slug: 'sukienka-nina', category: 'sukienki-midi', wholesale: '139.00', retail: '329.00',
+    styleCode: 'FS-2604', slug: 'sukienka-nina', category: 'sukienki-midi', wholesale: '139.00',
     featured: false, sortOrder: 3, status: 'HIDDEN',
     names: { pl: 'Sukienka Nina', en: 'Nina dress', cs: 'Šaty Nina', uk: 'Сукня Ніна' },
     descriptions: {
@@ -115,7 +115,7 @@ const PRODUCTS = [
     colors: [{ code: 'GRAFIT-ABSTRAKCJA', images: [S + '825329197_2008624156497935_1299546619021708573_n.jpeg', S + '825279603_1140121891673639_8944365580202601028_n.jpeg'] }],
   },
   {
-    styleCode: 'FS-2605', slug: 'sukienka-dopasowana-iga', category: 'sukienki-dopasowane', wholesale: '129.00', retail: '299.00',
+    styleCode: 'FS-2605', slug: 'sukienka-dopasowana-iga', category: 'sukienki-dopasowane', wholesale: '129.00',
     featured: true, sortOrder: 4, status: 'PUBLISHED',
     names: { pl: 'Sukienka dopasowana Iga', en: 'Iga fitted dress', cs: 'Přiléhavé šaty Iga', uk: 'Приталена сукня Іга' },
     descriptions: {
@@ -131,7 +131,7 @@ const PRODUCTS = [
     ],
   },
   {
-    styleCode: 'FS-2606', slug: 'sukienka-olowkowa-mira', category: 'sukienki-dopasowane', wholesale: '119.00', retail: '279.00',
+    styleCode: 'FS-2606', slug: 'sukienka-olowkowa-mira', category: 'sukienki-dopasowane', wholesale: '119.00',
     featured: false, sortOrder: 5, status: 'DRAFT',
     names: { pl: 'Sukienka ołówkowa Mira', en: 'Mira pencil dress', cs: 'Pouzdrové šaty Mira', uk: 'Сукня-олівець Міра' },
     descriptions: {
@@ -143,7 +143,7 @@ const PRODUCTS = [
     colors: [{ code: 'CZARNY-PLASTER', images: [AI + '797188353_1068259106004779_7549502093814094890_n.jpeg'] }],
   },
   {
-    styleCode: 'FS-2607', slug: 'sukienka-z-falbana-ada', category: 'sukienki-dopasowane', wholesale: '139.00', retail: '319.00',
+    styleCode: 'FS-2607', slug: 'sukienka-z-falbana-ada', category: 'sukienki-dopasowane', wholesale: '139.00',
     featured: false, sortOrder: 6, status: 'PUBLISHED', omitSizes: ['36'],
     names: { pl: 'Sukienka z falbaną Ada', en: 'Ada flounce dress', cs: 'Šaty s volánem Ada', uk: 'Сукня з воланом Ада' },
     descriptions: {
@@ -158,7 +158,7 @@ const PRODUCTS = [
     ],
   },
   {
-    styleCode: 'FS-2608', slug: 'sukienka-kopertowa-ewa', category: 'sukienki-midi', wholesale: '159.00', retail: '369.00',
+    styleCode: 'FS-2608', slug: 'sukienka-kopertowa-ewa', category: 'sukienki-midi', wholesale: '159.00',
     featured: false, sortOrder: 7, status: 'PUBLISHED',
     names: { pl: 'Sukienka kopertowa Ewa', en: 'Ewa wrap dress', cs: 'Zavinovací šaty Ewa', uk: 'Сукня на запах Єва' },
     descriptions: {
@@ -170,7 +170,7 @@ const PRODUCTS = [
     colors: [{ code: 'ZIELEN-PIORA', images: [AI + '826878636_1070890229036678_3450560418896989688_n.jpeg'] }],
   },
   {
-    styleCode: 'FS-2609', slug: 'sukienka-midi-julia', category: 'sukienki-midi', wholesale: '149.00', retail: '349.00',
+    styleCode: 'FS-2609', slug: 'sukienka-midi-julia', category: 'sukienki-midi', wholesale: '149.00',
     featured: false, sortOrder: 8, status: 'PUBLISHED',
     names: { pl: 'Sukienka midi Julia', en: 'Julia midi dress', cs: 'Midi šaty Julia', uk: 'Сукня міді Юлія' },
     descriptions: {
@@ -271,7 +271,7 @@ async function main() {
       }]));
       ({ id } = await api('POST', '/api/v1/admin/products', {
         categoryId: categories.get(p.category), slug: p.slug, styleCode: p.styleCode,
-        wholesalePrice: p.wholesale, retailPrice: p.retail, currency: 'PLN',
+        wholesalePrice: p.wholesale, currency: 'PLN',
         featured: p.featured, sortOrder: p.sortOrder, translations,
       }));
       created.products++;

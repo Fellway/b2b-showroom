@@ -2,7 +2,8 @@ import type { BodyMeasurement, CareLabel, CompositionPart, GarmentMeasurement, R
 
 /** Kształty odpowiedzi publicznego API `/api/v1` (zob. backend/README.md). Ceny i EAN — tylko w API kupca (D23). */
 
-export type Price = { wholesale: number; retail: number; currency: string; markup: number };
+/** Cena hurtowa netto (D33: bez sugerowanej ceny detalicznej). */
+export type Price = { wholesale: number; currency: string };
 
 export type ImageRef = { id: string; colorId: string | null; url: string; width: number | null; height: number | null };
 

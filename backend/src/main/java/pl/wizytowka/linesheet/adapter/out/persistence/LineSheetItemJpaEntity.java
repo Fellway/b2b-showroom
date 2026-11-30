@@ -57,9 +57,6 @@ class LineSheetItemJpaEntity {
     @Column(name = "wholesale_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal wholesalePrice;
 
-    @Column(name = "retail_price", nullable = false, precision = 12, scale = 2)
-    private BigDecimal retailPrice;
-
     @Column(name = "image_storage_key", length = 512)
     private String imageStorageKey;
 
@@ -83,7 +80,6 @@ class LineSheetItemJpaEntity {
         entity.sku = item.sku();
         entity.ean = item.ean();
         entity.wholesalePrice = item.wholesalePrice();
-        entity.retailPrice = item.retailPrice();
         entity.imageStorageKey = item.imageStorageKey();
         entity.quantity = item.quantity();
         return entity;
@@ -91,6 +87,6 @@ class LineSheetItemJpaEntity {
 
     LineSheetItem toDomain() {
         return new LineSheetItem(position, productId, variantId, styleCode, productName, colorName, sizeCode, sku, ean,
-                wholesalePrice, retailPrice, imageStorageKey, quantity);
+                wholesalePrice, imageStorageKey, quantity);
     }
 }

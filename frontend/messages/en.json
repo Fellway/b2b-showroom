@@ -5,7 +5,7 @@
   },
   "site": {
     "context": "Wholesale collection · Made in Poland",
-    "priceNote": "Wholesale prices excl. VAT, recommended retail prices incl. VAT",
+    "priceNote": "Wholesale prices excl. VAT",
     "allProducts": "All",
     "skipToContent": "Skip to content",
     "language": "Language",
@@ -43,8 +43,6 @@
     "empty": "No styles match the selected filters.",
     "emptyCatalog": "The collection is being prepared. Contact us to learn about the offer.",
     "wholesale": "Wholesale",
-    "retail": "RRP",
-    "markup": "Markup",
     "colorsCount": "{count, plural, one {# colour} other {# colours}}",
     "pagination": "Catalogue pages",
     "previous": "Previous",
@@ -54,7 +52,7 @@
     "pricesLocked": "Prices after sign-in",
     "gate": {
       "title": "Wholesale prices are for registered buyers",
-      "lead": "Create a business account — once verified you will see wholesale prices, recommended retail prices and EAN codes, and you can prepare a PDF line sheet.",
+      "lead": "Create a business account — once verified you will see wholesale prices and EAN codes, and you can prepare a PDF line sheet.",
       "signIn": "Sign in",
       "register": "Create account"
     }
@@ -63,8 +61,6 @@
     "back": "Back to catalogue",
     "styleCode": "Style {code}",
     "wholesale": "Wholesale price excl. VAT",
-    "retail": "Recommended retail price incl. VAT",
-    "markup": "Retail markup",
     "color": "Colour",
     "sizes": "Size run",
     "add": "{packs, plural, one {Add 1 pack to line sheet} other {Add # packs to line sheet}}",
@@ -79,7 +75,7 @@
     "image": "{name}, colour {color}, photo {index}",
     "gate": {
       "title": "Prices and EAN codes for wholesale buyers",
-      "lead": "Sign in to your business account to see the wholesale price, recommended retail price and EAN codes.",
+      "lead": "Sign in to your business account to see the wholesale price and EAN codes.",
       "signIn": "Sign in",
       "register": "Create account"
     },

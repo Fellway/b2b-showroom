@@ -102,7 +102,7 @@ public final class LineSheet {
             SelectedVariant s = selections.get(i);
             items.add(new LineSheetItem(i + 1, s.productId(), s.variantId(), s.styleCode(), s.productName(),
                     s.colorName(), s.sizeCode(), s.sku(), s.ean(), s.pricing().wholesalePrice(),
-                    s.pricing().retailPrice(), s.imageStorageKey(), s.quantity()));
+                    s.imageStorageKey(), s.quantity()));
         }
         Builder b = new Builder();
         b.id = LineSheetId.newId();

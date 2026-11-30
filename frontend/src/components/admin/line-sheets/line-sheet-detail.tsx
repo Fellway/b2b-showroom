@@ -130,7 +130,6 @@ export function LineSheetDetailView({ id }: { id: string }) {
                   <Th>SKU</Th>
                   <Th numeric>Ilość</Th>
                   <Th numeric>Hurt netto</Th>
-                  <Th numeric>MSRP brutto</Th>
                   <Th numeric>Wartość hurt.</Th>
                 </tr>
               </thead>
@@ -163,9 +162,6 @@ export function LineSheetDetailView({ id }: { id: string }) {
                       <Td className="tabular whitespace-nowrap text-ink-2">{item.sku}</Td>
                       <Td numeric>{item.quantity ?? <span className="text-ink-3">—</span>}</Td>
                       <Td numeric>{money(item.wholesalePrice)}</Td>
-                      <Td numeric className="text-ink-2">
-                        {money(item.retailPrice)}
-                      </Td>
                       <Td numeric>
                         {item.quantity != null ? money(item.quantity * item.wholesalePrice) : <span className="text-ink-3">—</span>}
                       </Td>
@@ -183,7 +179,7 @@ export function LineSheetDetailView({ id }: { id: string }) {
                   <Td numeric className="font-medium">
                     {withQuantity > 0 ? units : "—"}
                   </Td>
-                  <Td colSpan={2} />
+                  <Td />
                   <Td numeric className="font-medium">
                     {sheet.wholesaleTotal != null ? money(sheet.wholesaleTotal) : "—"}
                   </Td>

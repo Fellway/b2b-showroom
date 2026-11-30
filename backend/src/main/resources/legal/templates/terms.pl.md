@@ -12,7 +12,7 @@
 ## 2. Usługi
 
 1. Bez konta można przeglądać katalog (bez cen hurtowych i kodów EAN) i kontaktować się z opiekunem handlowym.
-2. Konto kupca daje dostęp do cen hurtowych netto i sugerowanych cen detalicznych, kodów EAN, zestawień PDF i ich historii.
+2. Konto kupca daje dostęp do cen hurtowych netto, kodów EAN, zestawień PDF i ich historii.
 3. Usługi Showroomu są bezpłatne.
 
 ## 3. Konto kupca
@@ -27,7 +27,7 @@
 ## 4. Ceny i zestawienia
 
 1. Ceny w Showroomie mają charakter informacyjny i nie są ofertą w rozumieniu art. 66 Kodeksu cywilnego. Ostateczne warunki handlowe ustala się z opiekunem handlowym.
-2. Ceny hurtowe są cenami netto, a sugerowane ceny detaliczne — cenami brutto, w walucie wskazanej przy cenie.
+2. Ceny hurtowe są cenami netto, w walucie wskazanej przy cenie.
 3. Zestawienie PDF odzwierciedla dane z chwili jego wygenerowania, a ilości w zestawieniu są orientacyjne.
 4. Ceny hurtowe i warunki handlowe są poufne — kupiec nie publikuje ich i nie przekazuje osobom trzecim. [Weryfikacja prawna: zakres poufności.]
 5. Obecność produktu w Showroomie nie oznacza jego dostępności.

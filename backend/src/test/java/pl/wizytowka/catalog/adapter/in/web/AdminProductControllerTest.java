@@ -79,7 +79,7 @@ class AdminProductControllerTest {
     static final UUID CATEGORY = UUID.randomUUID();
     static final UUID COLOR = UUID.randomUUID();
     static final UUID SIZE = UUID.randomUUID();
-    static final PriceView PRICE = new PriceView(new BigDecimal("149.00"), new BigDecimal("349.99"), "PLN", new BigDecimal("2.35"));
+    static final PriceView PRICE = new PriceView(new BigDecimal("149.00"), "PLN");
 
     @Autowired
     MockMvc mvc;
@@ -96,7 +96,7 @@ class AdminProductControllerTest {
     static String productJson(String translations, String extra) {
         return """
                 {"categoryId":"%s","slug":"koszula-lniana","styleCode":"ls-001",
-                 "wholesalePrice":149.00,"retailPrice":349.99,"featured":true,"sortOrder":3,
+                 "wholesalePrice":149.00,"featured":true,"sortOrder":3,
                  "translations":%s%s}
                 """.formatted(CATEGORY, translations, extra);
     }
@@ -120,7 +120,7 @@ class AdminProductControllerTest {
         ProductDetails value = details.getValue();
         assertThat(value.categoryId()).isEqualTo(CategoryId.of(CATEGORY));
         assertThat(value.styleCode()).isEqualTo("LS-001");
-        assertThat(value.pricing()).isEqualTo(Pricing.pln("149.00", "349.99"));
+        assertThat(value.pricing()).isEqualTo(Pricing.pln("149.00"));
         assertThat(value.featured()).isTrue();
         assertThat(value.sortOrder()).isEqualTo(3);
         assertThat(value.translations().resolve(CatalogLanguage.PL).careInstructions()).isEqualTo("Prać na lewej stronie");
@@ -146,7 +146,7 @@ class AdminProductControllerTest {
     void rejectsInvalidRequestWithFieldErrors() throws Exception {
         mvc.perform(post("/api/v1/admin/products").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"slug":"","styleCode":"X","wholesalePrice":10,"retailPrice":20,
+                                {"slug":"","styleCode":"X","wholesalePrice":10,
                                  "currency":"pln","translations":{"pl":{"name":"A"}}}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("request.invalid"))

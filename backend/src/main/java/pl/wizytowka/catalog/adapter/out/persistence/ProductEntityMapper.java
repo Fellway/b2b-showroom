@@ -66,7 +66,7 @@ final class ProductEntityMapper {
     }
 
     static Pricing pricing(ProductJpaEntity entity) {
-        return new Pricing(entity.getWholesalePrice(), entity.getRetailPrice(), Currency.getInstance(entity.getCurrency()));
+        return new Pricing(entity.getWholesalePrice(), Currency.getInstance(entity.getCurrency()));
     }
 
     static Map<CatalogLanguage, ProductTranslation> translations(ProductJpaEntity entity) {
@@ -88,7 +88,6 @@ final class ProductEntityMapper {
         entity.setSlug(details.slug());
         entity.setStyleCode(details.styleCode());
         entity.setWholesalePrice(details.pricing().wholesalePrice());
-        entity.setRetailPrice(details.pricing().retailPrice());
         entity.setCurrency(details.pricing().currency().getCurrencyCode());
         entity.setFeatured(details.featured());
         entity.setSortOrder(details.sortOrder());

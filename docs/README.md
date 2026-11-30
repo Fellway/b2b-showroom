@@ -1,14 +1,14 @@
 # Dokumentacja projektu — Fabian's Style B2B Showroom
 
 Interaktywny katalog hurtowy (lookbook) marki odzieży damskiej Fabian's Style: kupcy przeglądają kolekcję,
-budują zestawienie wariantów i pobierają PDF z cenami hurtowymi, MSRP i kodami EAN; marka zarządza ofertą w panelu.
+budują zestawienie wariantów i pobierają PDF z cenami hurtowymi i kodami EAN; marka zarządza ofertą w panelu.
 
 ## Gdzie jest jaka wiedza
 
 | Pytanie | Dokument |
 |---|---|
 | Od czego zacząć, zasady pracy, konwencje kodu, bezpieczeństwo (czytane automatycznie przez Claude Code) | [`../CLAUDE.md`](../CLAUDE.md) |
-| **Dlaczego** coś jest zrobione tak, a nie inaczej | [decisions.md](decisions.md) — rejestr decyzji D1–D32 |
+| **Dlaczego** coś jest zrobione tak, a nie inaczej | [decisions.md](decisions.md) — rejestr decyzji D1–D33 |
 | Jak części systemu współpracują, przepływy (zestawienie PDF, sesja panelu, zdjęcia, zgoda) | [architecture.md](architecture.md) |
 | Jak uruchomić, przetestować, pułapki środowiska | [development.md](development.md) |
 | Wdrożenie na serwer, aktualizacja, kopie zapasowe, odtwarzanie | [deployment.md](deployment.md) |

@@ -159,7 +159,6 @@
     <col style="width: 16mm"/>
     <col style="width: 16mm"/>
     <col style="width: 27mm"/>
-    <col style="width: 27mm"/>
     <col style="width: 29mm"/>
   </colgroup>
   <thead>
@@ -171,7 +170,6 @@
       <th class="num" th:text="#{col.packs}">Paczki</th>
       <th class="num" th:text="#{col.pieces}">Sztuki</th>
       <th class="num" th:text="#{col.wholesale}">Hurt</th>
-      <th class="num" th:text="#{col.retail}">SCD</th>
       <th class="num last" th:text="#{col.value}">Wartość</th>
     </tr>
   </thead>
@@ -193,7 +191,6 @@
       <td class="num mono" th:text="${row.packs}">1</td>
       <td class="num mono" th:text="${row.pieces}">6</td>
       <td class="num" th:text="${row.wholesalePrice}">0,00</td>
-      <td class="num" th:text="${row.retailPrice}">0,00</td>
       <td class="num price last" th:text="${row.value != null ? row.value : '–'}">0,00</td>
     </tr>
   </tbody>
@@ -202,7 +199,7 @@
 <table class="summary">
   <tr>
     <td class="notes">
-      <p th:text="#{note.prices}">Ceny hurtowe netto, sugerowane ceny detaliczne brutto.</p>
+      <p th:text="#{note.prices}">Ceny hurtowe netto.</p>
       <p th:text="#{note.snapshot}">Stan na dzień wygenerowania.</p>
     </td>
     <td style="width: 92mm">

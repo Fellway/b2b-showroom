@@ -57,7 +57,7 @@ class PublicCatalogControllerTest {
     static final UUID PRODUCT_ID = UUID.randomUUID();
     static final UUID COLOR_ID = UUID.randomUUID();
     static final UUID IMAGE_ID = UUID.randomUUID();
-    static final PriceView PRICE = new PriceView(new BigDecimal("149.00"), new BigDecimal("349.99"), "PLN", new BigDecimal("2.35"));
+    static final PriceView PRICE = new PriceView(new BigDecimal("149.00"), "PLN");
 
     @Autowired
     MockMvc mvc;

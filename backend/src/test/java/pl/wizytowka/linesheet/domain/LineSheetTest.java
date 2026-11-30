@@ -60,7 +60,7 @@ class LineSheetTest {
         assertThatThrownBy(() -> LineSheetFixtures.anonymous(tooMany))
                 .hasFieldOrPropertyWithValue("code", "linesheet.items.too-many");
         SelectedVariant eur = new SelectedVariant(UUID.randomUUID(), UUID.randomUUID(), "X", "X", "X", "M", "E-1",
-                "5901234123457", new Pricing(BigDecimal.TEN, BigDecimal.TEN, Currency.getInstance("EUR")), null, null);
+                "5901234123457", new Pricing(BigDecimal.TEN, Currency.getInstance("EUR")), null, null);
         assertThatThrownBy(() -> LineSheetFixtures.anonymous(one, eur))
                 .isInstanceOf(BusinessRuleViolationException.class);
     }

@@ -28,7 +28,7 @@ niedostępnych modeli, podgląd zestawień i statystyk.
 
 Interaktywna wizytówka i katalog B2B marki **Fabian's Style**. Kupiec przegląda kolekcję (lookbook), zaznacza
 interesujące warianty (model × kolor × rozmiar) i pobiera spersonalizowane zestawienie PDF z kodami EAN, zdjęciami,
-cenami hurtowymi i sugerowanymi cenami detalicznymi, a potem kontaktuje się z opiekunem handlowym.
+cenami hurtowymi, a potem kontaktuje się z opiekunem handlowym.
 
 To nie jest sklep: bez koszyka, płatności i stanów magazynowych. Sukces = kupiec szybko rozumie ofertę, buduje
 zestawienie i nawiązuje kontakt handlowy; marka widzi, co kupców interesuje (oglądane, wybierane i zestawiane modele).
@@ -39,14 +39,13 @@ Potwierdzone wyróżniki marki — tylko te, bez dopowiadania szczegółów:
 
 - **Produkcja w Polsce.**
 - **Autorski design.**
-- **Atrakcyjna marża** dla sklepów (relacja ceny hurtowej do sugerowanej ceny detalicznej).
 
 ## Operating Context
 
 - Rynki: **Polska jako rynek główny**, rozwój eksportu do **Czech i Ukrainy**; angielski dla pozostałych kupców.
 - Ton wobec kupców: **profesjonalny, bezpośredni**.
 - Języki interfejsu i treści: pl (bazowy, fallback), en, cs, uk.
-- Ceny w PLN: hurtowa netto + sugerowana detaliczna (MSRP/RRP) brutto, na poziomie modelu.
+- Ceny w PLN: wyłącznie hurtowa netto, na poziomie modelu (bez sugerowanej ceny detalicznej — D33).
 - Struktura oferty: model → kolor → rozmiar → SKU/EAN.
 - Zestawienie (line sheet) to dokument PDF do pobrania: kompaktowa tabela, wiersz na wariant z miniaturą.
 - Kontakt z opiekunem handlowym przez widoczny e-mail i telefon. Aplikacja nie wysyła e-maili.
@@ -111,7 +110,7 @@ Niczego z tej listy nie wolno wymyślać w treściach.
 
 ## Product Principles
 
-1. **Kupiec decyduje szybko.** Model, cena hurtowa, MSRP, rozmiary i EAN są zawsze o jeden krok — bez logowania,
+1. **Kupiec decyduje szybko.** Model, cena hurtowa, rozmiary i EAN są zawsze o jeden krok — bez logowania,
    bez barier, bez marketingowego szumu między kupcem a ofertą.
 2. **Kolekcja prowadzi, interfejs służy.** Autorski design i zdjęcia lookbookowe są głównym argumentem; interfejs
    nie konkuruje z produktem.

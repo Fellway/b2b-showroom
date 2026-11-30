@@ -21,7 +21,6 @@ public record LineSheetItem(int position,
                             String sku,
                             String ean,
                             BigDecimal wholesalePrice,
-                            BigDecimal retailPrice,
                             String imageStorageKey,
                             Integer quantity) {
 
@@ -36,7 +35,6 @@ public record LineSheetItem(int position,
         sku = Guard.requiredText(sku, 64, "linesheet.item.sku");
         ean = Guard.requiredText(ean, 14, "linesheet.item.ean");
         Objects.requireNonNull(wholesalePrice, "wholesalePrice");
-        Objects.requireNonNull(retailPrice, "retailPrice");
         imageStorageKey = Guard.optionalText(imageStorageKey, 512, "linesheet.item.image");
         if (quantity != null && quantity <= 0) {
             throw new InvalidValueException("linesheet.item.quantity", "Quantity must be positive");

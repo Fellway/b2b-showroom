@@ -42,7 +42,6 @@ record LineSheetPdfModel(String languageTag,
                String packs,
                String pieces,
                String wholesalePrice,
-               String retailPrice,
                String value,
                List<SizeCode> codes) {
     }

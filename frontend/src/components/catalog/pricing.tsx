@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { usePricing, useBuyerSession, type PricingState } from "@/lib/buyer/api";
-import { formatMarkup, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const PricingContext = createContext<PricingState>({ status: "loading" });
@@ -31,18 +31,9 @@ export function CardPrice({ productId }: { productId: string }) {
   if (!pricing) return null;
   const { price } = pricing;
   return (
-    <p className="tabular mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-small">
-      <span>
-        <span className="text-ink-3">{t("wholesale")} </span>
-        <span className="font-medium">{formatMoney(price.wholesale, price.currency, locale)}</span>
-      </span>
-      <span className="text-ink-2">
-        <span className="text-ink-3">{t("retail")} </span>
-        {formatMoney(price.retail, price.currency, locale)}
-      </span>
-      <span className="text-ink-3" title={t("markup")}>
-        {formatMarkup(price.markup, locale)}
-      </span>
+    <p className="tabular mt-0.5 text-small">
+      <span className="text-ink-3">{t("wholesale")} </span>
+      <span className="font-medium">{formatMoney(price.wholesale, price.currency, locale)}</span>
     </p>
   );
 }

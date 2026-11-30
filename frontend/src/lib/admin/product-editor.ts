@@ -30,7 +30,7 @@ export type AdminProduct = {
   slug: string;
   styleCode: string;
   status: ProductStatus;
-  price: { wholesale: number; retail: number; currency: string; markup: number };
+  price: { wholesale: number; currency: string };
   featured: boolean;
   sortOrder: number;
   publishedAt: string | null;
@@ -72,7 +72,6 @@ export type ProductDraft = {
   slugTouched: boolean;
   styleCode: string;
   wholesale: string;
-  retail: string;
   featured: boolean;
   sortOrder: string;
   translations: Record<Language, TranslationDraft>;
@@ -87,7 +86,6 @@ export function emptyDraft(): ProductDraft {
     slugTouched: false,
     styleCode: "",
     wholesale: "",
-    retail: "",
     featured: false,
     sortOrder: "0",
     translations: Object.fromEntries(LANGUAGES.map((l) => [l, { ...EMPTY_TRANSLATION }])) as Record<Language, TranslationDraft>,
@@ -103,7 +101,6 @@ export function draftFrom(product: AdminProduct): ProductDraft {
     slugTouched: true,
     styleCode: product.styleCode,
     wholesale: decimalText(product.price.wholesale),
-    retail: decimalText(product.price.retail),
     featured: product.featured,
     sortOrder: String(product.sortOrder),
     translations: Object.fromEntries(
@@ -140,7 +137,7 @@ export function parseMoney(text: string): number | null {
 
 export const isTranslationFilled = (t: TranslationDraft) => t.name.trim() !== "";
 
-export type DraftErrors = Partial<Record<"categoryId" | "name" | "slug" | "styleCode" | "wholesale" | "retail" | "sortOrder", string>> & {
+export type DraftErrors = Partial<Record<"categoryId" | "name" | "slug" | "styleCode" | "wholesale" | "sortOrder", string>> & {
   translations?: Partial<Record<Language, string>>;
 };
 
@@ -153,7 +150,6 @@ export function validateDraft(draft: ProductDraft): DraftErrors {
   if (!SLUG_PATTERN.test(draft.slug)) errors.slug = "Adres: małe litery, cyfry i pojedyncze myślniki.";
   if (!draft.styleCode.trim()) errors.styleCode = "Podaj kod modelu.";
   if (parseMoney(draft.wholesale) === null) errors.wholesale = "Podaj cenę większą od zera, np. 149,00.";
-  if (parseMoney(draft.retail) === null) errors.retail = "Podaj cenę większą od zera, np. 349,00.";
   if (!/^\d{1,6}$/.test(draft.sortOrder.trim())) errors.sortOrder = "Liczba całkowita, 0 lub więcej.";
   for (const language of LANGUAGES.filter((l) => l !== "pl")) {
     const t = draft.translations[language];
@@ -190,7 +186,6 @@ export function toPayload(draft: ProductDraft, version?: number) {
     slug: draft.slug,
     styleCode: draft.styleCode.trim().toUpperCase(),
     wholesalePrice: parseMoney(draft.wholesale),
-    retailPrice: parseMoney(draft.retail),
     currency: "PLN",
     featured: draft.featured,
     sortOrder: Number.parseInt(draft.sortOrder, 10) || 0,

@@ -11,7 +11,7 @@ export type ProductListItem = {
   name: string;
   categoryName: string;
   status: ProductStatus;
-  price: { wholesale: number; retail: number; currency: string; markup: number };
+  price: { wholesale: number; currency: string };
   colorCount: number;
   variantCount: number;
   activeVariantCount: number;
@@ -28,7 +28,7 @@ type ProductDetailsResponse = {
   categoryId: string;
   slug: string;
   styleCode: string;
-  price: { wholesale: number; retail: number; currency: string };
+  price: { wholesale: number; currency: string };
   featured: boolean;
   sortOrder: number;
   translations: Record<string, { name: string; description: string | null; materialComposition: string | null; careInstructions: string | null }>;
@@ -75,7 +75,6 @@ export function useUpdateWholesale() {
         slug: product.slug,
         styleCode: product.styleCode,
         wholesalePrice: wholesale,
-        retailPrice: product.price.retail,
         currency: product.price.currency,
         featured: product.featured,
         sortOrder: product.sortOrder,

@@ -5,7 +5,7 @@
   },
   "site": {
     "context": "Kolekcja hurtowa · Szyte w Polsce",
-    "priceNote": "Ceny hurtowe netto, sugerowane ceny detaliczne brutto",
+    "priceNote": "Ceny hurtowe netto",
     "allProducts": "Wszystkie",
     "skipToContent": "Przejdź do treści",
     "language": "Język",
@@ -43,8 +43,6 @@
     "empty": "Żaden model nie pasuje do wybranych filtrów.",
     "emptyCatalog": "Kolekcja jest właśnie przygotowywana. Skontaktuj się z nami, aby poznać ofertę.",
     "wholesale": "Hurt",
-    "retail": "MSRP",
-    "markup": "Mnożnik",
     "colorsCount": "{count, plural, one {# kolor} few {# kolory} many {# kolorów} other {# koloru}}",
     "pagination": "Strony katalogu",
     "previous": "Poprzednia",
@@ -54,7 +52,7 @@
     "pricesLocked": "Ceny po zalogowaniu",
     "gate": {
       "title": "Ceny hurtowe widzą zarejestrowani kupcy",
-      "lead": "Załóż konto firmowe — po weryfikacji zobaczysz ceny hurtowe, sugerowane ceny detaliczne i kody EAN oraz przygotujesz zestawienie PDF.",
+      "lead": "Załóż konto firmowe — po weryfikacji zobaczysz ceny hurtowe i kody EAN oraz przygotujesz zestawienie PDF.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     }
@@ -63,8 +61,6 @@
     "back": "Wróć do katalogu",
     "styleCode": "Model {code}",
     "wholesale": "Cena hurtowa netto",
-    "retail": "Sugerowana cena detaliczna brutto",
-    "markup": "Mnożnik detaliczny",
     "color": "Kolor",
     "sizes": "Rozmiarówka",
     "add": "{packs, plural, one {Dodaj paczkę do zestawienia} few {Dodaj # paczki do zestawienia} many {Dodaj # paczek do zestawienia} other {Dodaj # paczki do zestawienia}}",
@@ -79,7 +75,7 @@
     "image": "{name}, kolor {color}, zdjęcie {index}",
     "gate": {
       "title": "Ceny i kody EAN dla kupców hurtowych",
-      "lead": "Zaloguj się na konto firmowe, aby zobaczyć cenę hurtową, sugerowaną cenę detaliczną i kody EAN.",
+      "lead": "Zaloguj się na konto firmowe, aby zobaczyć cenę hurtową i kody EAN.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     },

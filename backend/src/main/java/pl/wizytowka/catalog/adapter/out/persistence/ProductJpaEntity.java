@@ -58,9 +58,6 @@ class ProductJpaEntity {
     @Column(name = "wholesale_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal wholesalePrice;
 
-    @Column(name = "retail_price", nullable = false, precision = 12, scale = 2)
-    private BigDecimal retailPrice;
-
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 
@@ -181,14 +178,6 @@ class ProductJpaEntity {
 
     void setWholesalePrice(BigDecimal wholesalePrice) {
         this.wholesalePrice = wholesalePrice;
-    }
-
-    BigDecimal getRetailPrice() {
-        return retailPrice;
-    }
-
-    void setRetailPrice(BigDecimal retailPrice) {
-        this.retailPrice = retailPrice;
     }
 
     String getCurrency() {

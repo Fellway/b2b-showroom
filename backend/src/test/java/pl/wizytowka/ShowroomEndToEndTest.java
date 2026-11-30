@@ -77,7 +77,7 @@ class ShowroomEndToEndTest {
                 {"code":"M","sortOrder":30}"""));
         String productId = id(admin(post("/api/v1/admin/products"), token, """
                 {"categoryId":"%s","slug":"koszula-lniana","styleCode":"LS-001",
-                 "wholesalePrice":149.00,"retailPrice":349.99,"featured":true,"sortOrder":0,
+                 "wholesalePrice":149.00,"featured":true,"sortOrder":0,
                  "translations":{"pl":{"name":"Koszula lniana","materialComposition":"100%% len"},
                                  "en":{"name":"Linen shirt"}}}""".formatted(categoryId)));
         id(admin(post("/api/v1/admin/products/" + productId + "/variants"), token, """

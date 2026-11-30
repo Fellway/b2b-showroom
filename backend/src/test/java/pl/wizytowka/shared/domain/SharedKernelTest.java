@@ -39,19 +39,19 @@ class SharedKernelTest {
     }
 
     @Test
-    void pricingNormalizesScaleAndComputesMarkup() {
-        Pricing pricing = Pricing.pln("149", "349.99");
+    void pricingNormalizesScale() {
+        Pricing pricing = Pricing.pln("149");
 
         assertThat(pricing.wholesalePrice()).isEqualByComparingTo("149.00");
         assertThat(pricing.wholesalePrice().scale()).isEqualTo(2);
-        assertThat(pricing.markupMultiplier()).isEqualByComparingTo(new BigDecimal("2.35"));
+        assertThat(pricing.currency().getCurrencyCode()).isEqualTo("PLN");
     }
 
     @Test
     void pricingRejectsInvalidValues() {
-        assertThatThrownBy(() -> Pricing.pln("0", "10")).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> Pricing.pln("10.001", "20")).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> Pricing.pln("10000000000", "20")).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> Pricing.pln("0")).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> Pricing.pln("10.001")).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> Pricing.pln("10000000000")).isInstanceOf(InvalidValueException.class);
     }
 
     @Test
