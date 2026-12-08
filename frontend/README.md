@@ -63,7 +63,10 @@ administracyjny pod `/admin`.
   wklejane obok polskiego wzorca, kolory × rozmiary z SKU/EAN, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia
   (leady z kontaktem i PDF), Kupcy (wnioski do akceptacji z licznikiem w nawigacji, akceptacja / odrzucenie /
   zawieszenie / usunięcie konta, rejestr zgód), Statystyki, Opiekunowie, Dokumenty prawne (szkic w 4 językach
-  z podglądem → publikacja wersji, tylko ADMIN; `?edit=<id>`), Konta (tylko ADMIN).
+  z podglądem → publikacja wersji, tylko ADMIN; `?edit=<id>`), E-maile (D34: 7 e-maili kont kupców — pola treści
+  per język, podgląd na żywo w `<iframe sandbox srcDoc>` z HTML-em składanym przez API, „Przywróć wzór” i „Wyślij test
+  do siebie” tylko dla ADMIN, EDITOR widzi treść i podgląd; `?edit=<kind>`, `src/lib/admin/email-templates.ts`),
+  Konta (tylko ADMIN).
 - Wspólne komponenty panelu: `src/components/admin/ui/` (pola, tabela, nagłówek strony, panel boczny z formularzem,
   statusy, potwierdzenie, komunikat „Zapisano”).
 

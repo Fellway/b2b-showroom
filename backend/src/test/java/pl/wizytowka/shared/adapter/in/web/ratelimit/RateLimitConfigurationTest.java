@@ -64,7 +64,8 @@ class RateLimitConfigurationTest {
                 "/api/v1/buyer/auth/password-reset/request", "/api/v1/buyer/auth/verify-email",
                 "/api/v1/buyer/auth/password-reset/confirm", "/api/v1/buyer/auth/login", "/api/v1/buyer/auth/refresh",
                 "/api/v1/buyer/me/password", "/api/v1/buyer/me/delete", "/api/v1/buyer/me/export",
-                "/api/v1/analytics/events", "/api/v1/admin/auth/login", "/api/v1/admin/auth/refresh");
+                "/api/v1/analytics/events", "/api/v1/admin/auth/login", "/api/v1/admin/auth/refresh",
+                "/api/v1/admin/email-templates/*/test", "/api/v1/admin/email-templates/*/preview");
         assertThat(properties.rules().getFirst().limits()).containsExactly(
                 new RateLimitProperties.Limit(5, Duration.ofMinutes(1)),
                 new RateLimitProperties.Limit(30, Duration.ofHours(1)));

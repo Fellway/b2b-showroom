@@ -39,6 +39,7 @@ pobiera Maven 3.9.16. Polecenia Maven uruchamiaj z katalogu `backend/`.
 | `SHOWROOM_MAIL_ENABLED` | nie | e-maile transakcyjne kont kupców (D23); domyślnie `false` — treść (z linkiem) trafia tylko do logu |
 | `SHOWROOM_MAIL_FROM` | przy e-mailach | nadawca, np. `Fabian's Style B2B <b2b@marka.pl>` (domena z SPF/DKIM) |
 | `SHOWROOM_PUBLIC_BASE_URL` | przy e-mailach | publiczny adres showroomu — z niego linki w e-mailach (domyślnie `http://localhost:3000`) |
+| `SHOWROOM_MAIL_LOGO_URL` | nie | publiczny adres (https) logo w nagłówku e-maili; brak = nazwa marki jako wordmark (D34) |
 | `SPRING_MAIL_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD` | przy e-mailach | serwer SMTP (port 587, STARTTLS wymagany); brak hosta przy włączonych e-mailach = błąd startu |
 
 ## Dane demonstracyjne
@@ -100,7 +101,7 @@ Kluczowe decyzje:
 - Panel: JWT (HS256, 15 min) w nagłówku `Authorization: Bearer`; access token trzymany wyłącznie w pamięci frontendu.
 - Refresh token: losowe 256 bitów w ciasteczku `showroom_refresh` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/v1/admin/auth`), w bazie tylko hash SHA-256, rotacja przy każdym użyciu. Ponowne użycie zużytego tokenu unieważnia całą sesję (wykrycie kradzieży).
 - Kupcy (D23): ta sama mechanika z rolą `BUYER` — ciasteczko `showroom_buyer_refresh` (`Path=/api/v1/buyer/auth`, 30 dni), osobna tabela `buyer_refresh_token`. Token kupca nie wchodzi do panelu, token panelu — do API kupca. Logowanie na nieaktywne konto zwraca `403 identity.buyer.not-active` + `status` dopiero po poprawnym haśle.
-- Rejestracja, ponowna wysyłka potwierdzenia i prośba o reset hasła zwracają zawsze `202` (nie zdradzają istnienia konta); tokeny z e-maili są jednorazowe, w bazie tylko hash (potwierdzenie 48 h, reset 1 h), nowy unieważnia poprzedni, kolejny e-mail tego rodzaju najwcześniej po 2 min. E-maile mają stałe szablony bez treści od użytkownika i wychodzą asynchronicznie po commicie.
+- Rejestracja, ponowna wysyłka potwierdzenia i prośba o reset hasła zwracają zawsze `202` (nie zdradzają istnienia konta); tokeny z e-maili są jednorazowe, w bazie tylko hash (potwierdzenie 48 h, reset 1 h), nowy unieważnia poprzedni, kolejny e-mail tego rodzaju najwcześniej po 2 min. E-maile nie zawierają treści od kupca (treść edytuje marka w panelu z wąskim zestawem zmiennych aplikacji — D34), wychodzą jako tekst + HTML, asynchronicznie po commicie.
 - Endpointy `/api/v1/admin/auth/*` i `/api/v1/buyer/auth/*` wymagają nagłówka `X-Requested-With: XMLHttpRequest` (ochrona CSRF obok `SameSite=Strict`); filtr porównuje zdekodowaną ścieżkę, więc zakodowane znaki go nie omijają.
 - Hasła: PBKDF2-HMAC-SHA256 (600 000 iteracji), polityka 12–128 znaków. Blokada konta po 5 nieudanych logowaniach na 15 minut. Odpowiedź przy błędnym logowaniu nie zdradza, czy konto istnieje (także czasem odpowiedzi).
 - Role: `ADMIN` (wszystko, łącznie z kontami) i `EDITOR` (katalog, treści, zestawienia, analityka, wnioski kupców); `BUYER` — zaakceptowany kupiec (`/api/v1/buyer/**`). Każda niewymieniona ścieżka → `denyAll`.
@@ -120,6 +121,8 @@ Kluczowe decyzje:
   | `POST /api/v1/analytics/events` | 60/min |
   | `POST /api/v1/admin/auth/login` | 10/min i 50/h |
   | `POST /api/v1/admin/auth/refresh` | 30/min |
+  | `POST /api/v1/admin/email-templates/*/test` | 5/min i 20/h (D34) |
+  | `POST /api/v1/admin/email-templates/*/preview` | 120/min |
 
   Adres klienta za reverse proxy: `server.forward-headers-strategy=native` — `X-Forwarded-For` jest honorowany wyłącznie od zaufanych (wewnętrznych) adresów proxy, więc proxy musi go ustawiać. Limity są w pamięci jednej instancji; przy skalowaniu poziomym potrzebny wspólny backend (Bucket4j JCache/Redis).
 
@@ -185,6 +188,7 @@ Panel (`/admin`, JWT):
 | Opiekunowie | `/admin/sales-representatives` (CRUD) |
 | Zestawienia | `GET /admin/line-sheets`, `GET /admin/line-sheets/{id}`, `GET /admin/line-sheets/{id}/pdf` |
 | Dokumenty prawne | `GET /admin/legal`, `GET/PUT/DELETE /admin/legal/versions/{id}` (szkic), `POST /admin/legal/{terms|privacy}/drafts`, `POST /admin/legal/versions/{id}/publish` (`{version, requireAcceptance}`, tylko ADMIN) |
+| E-maile (D34) | `GET /admin/email-templates` (lista: `kind`, `languages`, `customized`) · `GET /admin/email-templates/{kind}` (treść i wzór per język, `variables`, `version`); tylko ADMIN: `PUT /admin/email-templates/{kind}/{lang}` (`{version, content:{subject, heading, body, buttonLabel, footnote?}}`), `POST …/{kind}/{lang}/reset` (`{version}`, powrót do wzoru), `POST …/{kind}/test` (`{language, content}` → `202 {recipient, delivered}`, na adres zalogowanego); ADMIN i EDITOR: `POST …/{kind}/preview` (`{language, content}` → `{subject, html, text}`). `kind`: `verify-email`, `account-exists`, `account-approved`, `account-rejected`, `password-reset`, `account-deleted`, `staff-pending-buyer` |
 | Kupcy | `GET /admin/buyers?status=&q=`, `GET /admin/buyers/pending-count`, `GET /admin/buyers/{id}` (z rejestrem zgód), `POST …/{id}/approve` · `/reject` · `/suspend` · `/reactivate` (`{version, note?}`), `DELETE /admin/buyers/{id}` |
 | Analityka | `GET /admin/analytics/summary?from=&to=` |
 | Konta (ADMIN) | `GET/POST /admin/users`, `PUT /admin/users/{id}`, `POST /admin/users/{id}/enable` · `/disable` · `/password` |

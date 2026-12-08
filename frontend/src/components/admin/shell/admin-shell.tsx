@@ -9,6 +9,7 @@ import {
   FileText,
   KeyRound,
   Landmark,
+  Mail,
   LogOut,
   Menu,
   Palette,
@@ -51,6 +52,7 @@ const NAV: { title?: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/representatives", label: "Opiekunowie", icon: Users },
       { href: "/admin/legal", label: "Dokumenty prawne", icon: Landmark },
+      { href: "/admin/emails", label: "E-maile", icon: Mail },
       { href: "/admin/users", label: "Konta", icon: KeyRound, adminOnly: true },
     ],
   },

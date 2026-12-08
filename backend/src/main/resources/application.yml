@@ -79,6 +79,7 @@ showroom:
     enabled: ${SHOWROOM_MAIL_ENABLED:false}           # false = e-maile tylko w logu (dev)
     from: ${SHOWROOM_MAIL_FROM:B2B Showroom <no-reply@localhost>}
     public-base-url: ${SHOWROOM_PUBLIC_BASE_URL:http://localhost:3000}   # z niego budowane są linki w e-mailach
+    logo-url: ${SHOWROOM_MAIL_LOGO_URL:}              # opcjonalne logo (https) w nagłówku e-maili; brak = nazwa marki (D34)
   rate-limit:
     enabled: ${SHOWROOM_RATE_LIMIT_ENABLED:true}
     max-tracked-clients: 100000
@@ -160,6 +161,17 @@ showroom:
         path: /api/v1/admin/auth/refresh
         limits:
           - { capacity: 30, period: 1m }
+      - name: admin-email-test        # wysyłka testowa szablonu e-maila na adres członka zespołu (D34)
+        method: POST
+        path: /api/v1/admin/email-templates/*/test
+        limits:
+          - { capacity: 5, period: 1m }
+          - { capacity: 20, period: 1h }
+      - name: admin-email-preview     # podgląd na żywo w edytorze — renderowanie szablonu
+        method: POST
+        path: /api/v1/admin/email-templates/*/preview
+        limits:
+          - { capacity: 120, period: 1m }
   legal:                              # dokumenty prawne (D25)
     # pusta baza → wzory regulaminu i polityki prywatności (classpath:legal/templates) jako wersja 1;
     # wzory mają pola do uzupełnienia i wymagają weryfikacji prawnej przed produkcją

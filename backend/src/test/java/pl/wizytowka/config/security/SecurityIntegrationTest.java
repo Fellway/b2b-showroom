@@ -150,6 +150,48 @@ class SecurityIntegrationTest {
                         .contentType("application/json").content("{\"version\":0}"))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/legal/terms")).andExpect(status().isOk());
+
+        // treści e-maili (D34): EDITOR czyta i ogląda podgląd; zapis, przywrócenie wzoru i test — tylko ADMIN
+        String content = "{\"subject\":\"Temat {brand}\",\"heading\":\"<b>Witaj</b>\",\"body\":\"Treść\","
+                + "\"buttonLabel\":\"Zaloguj\",\"footnote\":null}";
+        mvc.perform(get("/api/v1/admin/email-templates").header("Authorization", "Bearer " + editorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(7));
+        mvc.perform(get("/api/v1/admin/email-templates/account-approved").header("Authorization", "Bearer " + editorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contents.length()").value(4));
+        mvc.perform(post("/api/v1/admin/email-templates/account-approved/preview")
+                        .header("Authorization", "Bearer " + editorToken).contentType("application/json")
+                        .content("{\"language\":\"en\",\"content\":" + content + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.html", containsString("&lt;b&gt;Witaj&lt;/b&gt;")))
+                .andExpect(jsonPath("$.text", containsString("/en/account/login")));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/v1/admin/email-templates/account-approved/en")
+                        .header("Authorization", "Bearer " + editorToken).contentType("application/json")
+                        .content("{\"version\":0,\"content\":" + content + "}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/admin/email-templates/account-approved/en/reset")
+                        .header("Authorization", "Bearer " + editorToken).contentType("application/json")
+                        .content("{\"version\":0}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/admin/email-templates/account-approved/test")
+                        .header("Authorization", "Bearer " + editorToken).contentType("application/json")
+                        .content("{\"language\":\"pl\",\"content\":" + content + "}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/admin/email-templates/account-approved/test")
+                        .header("Authorization", "Bearer " + adminToken).contentType("application/json")
+                        .content("{\"language\":\"pl\",\"content\":" + content + "}"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.recipient").value(ADMIN_EMAIL));
+        mvc.perform(post("/api/v1/admin/email-templates/account-approved/preview")
+                        .header("Authorization", "Bearer " + adminToken).contentType("application/json")
+                        .content("{\"language\":\"pl\",\"content\":{\"subject\":\"T\",\"heading\":\"N\","
+                                + "\"body\":\"Witaj {companyName}\",\"buttonLabel\":\"P\"}}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("identity.email-template.variable"));
+        mvc.perform(get("/api/v1/admin/email-templates/unknown").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNotFound());
     }
 
     // ------------------------------------------------------------------ sesja
