@@ -340,3 +340,12 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   Gmail, Apple Mail), tylko wersja jasna, kanon DESIGN.md (biel, czerń, ciepłoszary podkład, kwadratowy czarny
   przycisk). Nazwa marki jako wordmark albo logo z `SHOWROOM_MAIL_LOGO_URL` (publiczny adres https); w stopce
   `showroom.brand.website/email`. Wiadomość wychodzi jako `multipart/alternative` (tekst + HTML).
+
+## D35. Zasady pisania kodu: heksagonalna, KISS, DRY, SOLID *(użytkownik, 2026-12-08)*
+- **Decyzja:** obowiązujące zasady zebrane w `docs/coding-guidelines.md` (skrót w `CLAUDE.md`): architektura
+  heksagonalna dla każdej nowej funkcji, KISS + YAGNI, DRY rozumiane jako „jedna wiedza w jednym miejscu” z regułą
+  trzech, SOLID w odniesieniu do portów i adapterów, codzienne zasady czystego kodu i lista kontrolna przed commitem.
+- **Dlaczego tak, a nie „DRY za wszelką cenę”:** przedwczesna abstrakcja jest droższa od chwilowej duplikacji; przy
+  konflikcie zasad wygrywa czytelność i prostota, a wyjątek opisujemy w komentarzu albo w decyzji.
+- **Źródła:** R. C. Martin (*Clean Code*, SOLID), M. Fowler (*Refactoring*, reguła trzech), AWS Prescriptive Guidance
+  (hexagonal architecture) — lista w `docs/coding-guidelines.md`.

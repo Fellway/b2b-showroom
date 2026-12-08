@@ -94,7 +94,17 @@ Konwencje:
 - **Błędy:** podklasy `sealed DomainException` (`InvalidValue` 400, `BusinessRuleViolation` 422, `ResourceNotFound` 404, `ResourceConflict` 409, `ConcurrentModification` 409) ze stabilnym `code` (`<moduł>.<rzecz>.<problem>`); API zwraca RFC 9457 Problem Details + `code`, frontend tłumaczy kod na komunikat.
 - **Optymistyczne blokowanie:** edycje w panelu przesyłają `version`.
 - **Web:** publiczne `/api/v1/...`, panel `/api/v1/admin/...`; tworzenie → 201 + Location + `{id}`; stronicowanie `{items, page, size, totalItems, totalPages}`; język przez `@RequestedLanguage CatalogLanguage`. W publicznym katalogu rozmiar strony to `pageSize` (`size` = filtr rozmiarów).
-- **Kod:** identyfikatory i komunikaty po angielsku, Javadoc/komentarze po polsku tam, gdzie wnoszą wartość; bez Lomboka; rekordy, sealed, pattern matching tam, gdzie uzasadnione; SOLID; OWASP.
+- **Kod:** identyfikatory i komunikaty po angielsku, Javadoc/komentarze po polsku tam, gdzie wnoszą wartość; bez Lomboka; rekordy, sealed, pattern matching tam, gdzie uzasadnione; OWASP.
+
+## Zasady pisania kodu
+
+Pełna wersja z przykładami i listą kontrolną: [`docs/coding-guidelines.md`](docs/coding-guidelines.md). Obowiązują w backendzie, frontendzie i skryptach.
+
+- **Architektura heksagonalna zawsze:** każda nowa funkcja w układzie modułu powyżej; port tylko na prawdziwej granicy (I/O, inny moduł, technologia), mapowanie DTO/encji na granicy adaptera, reguły biznesowe w domenie. Frontend: komponenty prezentują, logika i API w `src/lib`, stan w `src/store`.
+- **KISS + YAGNI:** najprostsze rozwiązanie, które spełnia wymaganie; bez parametrów, warstw i abstrakcji „na zapas”.
+- **DRY:** jedna *wiedza* (reguła, limit, kod błędu, tłumaczenie) w jednym miejscu — nie każda podobna linijka; reguła trzech, bo duplikat łatwiej naprawić niż złą abstrakcję; wartości wspólne dla backendu i frontendu nazwane tak samo i opisane odsyłaczem.
+- **SOLID:** jedna odpowiedzialność na klasę/metodę; rozszerzanie przez nowe adaptery i warianty `sealed`; każda implementacja portu spełnia ten sam kontrakt; wąskie porty pod klienta; zależności od abstrakcji, wstrzykiwanie przez konstruktor.
+- **Czysty kod:** nazwy z języka domeny; krótkie funkcje z wczesnym powrotem; bez magicznych liczb, martwego kodu, `any` i połykania wyjątków; niezmienność domyślnie; komentarz mówi „dlaczego”; test opisuje zachowanie, poprawka błędu zaczyna się od testu; refaktoryzacja osobno od zmiany zachowania.
 
 ## Bezpieczeństwo (decyzje)
 
