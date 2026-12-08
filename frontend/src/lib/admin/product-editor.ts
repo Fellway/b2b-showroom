@@ -5,6 +5,7 @@ import { productListKey } from "./product-list";
 
 export { productListKey };
 import { adminApi } from "./api";
+import { decimalText, parseMoney } from "./format";
 import { LANGUAGES, type Language } from "./dictionaries";
 import type { ProductStatus } from "@/components/admin/ui/status-label";
 import type { CareLabel, CompositionPart, GarmentMeasurement } from "@/lib/specs";
@@ -92,8 +93,6 @@ export function emptyDraft(): ProductDraft {
   };
 }
 
-const decimalText = (value: number) => value.toFixed(2).replace(".", ",");
-
 export function draftFrom(product: AdminProduct): ProductDraft {
   return {
     categoryId: product.categoryId,
@@ -125,14 +124,6 @@ export function draftFrom(product: AdminProduct): ProductDraft {
 export function sameDraft(a: ProductDraft, b: ProductDraft) {
   const strip = (draft: ProductDraft) => JSON.stringify({ ...draft, slugTouched: undefined });
   return strip(a) === strip(b);
-}
-
-/** Kwota z polskim lub angielskim separatorem dziesiętnym; `null`, gdy niepoprawna lub ponad 2 miejsca po przecinku. */
-export function parseMoney(text: string): number | null {
-  const normalized = text.trim().replace(/\s/g, "").replace(",", ".");
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(normalized)) return null;
-  const value = Number(normalized);
-  return value > 0 ? value : null;
 }
 
 export const isTranslationFilled = (t: TranslationDraft) => t.name.trim() !== "";
@@ -235,5 +226,3 @@ export function gtinProblem(value: string): string | null {
 export const suggestSku = (styleCode: string, colorCode: string, size: string) =>
   [styleCode.replace(/-/g, ""), colorCode, size].join("-").toUpperCase().replace(/[^A-Z0-9._/-]/g, "");
 
-export const formatMoney = (value: number) =>
-  new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN" }).format(value);

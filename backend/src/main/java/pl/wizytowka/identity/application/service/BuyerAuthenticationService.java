@@ -18,8 +18,6 @@ import pl.wizytowka.identity.application.port.out.SecureTokenGenerator;
 import pl.wizytowka.identity.domain.BuyerAccount;
 import pl.wizytowka.identity.domain.BuyerAccountId;
 import pl.wizytowka.identity.domain.PasswordPolicy;
-import pl.wizytowka.identity.domain.RefreshToken;
-import pl.wizytowka.identity.domain.TokenHashing;
 import pl.wizytowka.shared.application.port.out.TransactionalHooks;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 import pl.wizytowka.shared.domain.ConcurrentModificationException;
@@ -33,7 +31,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static pl.wizytowka.identity.application.port.in.AuthenticationFailedException.INVALID_CREDENTIALS;
-import static pl.wizytowka.identity.application.port.in.AuthenticationFailedException.INVALID_REFRESH_TOKEN;
 
 /**
  * Logowanie kupca i operacje na własnym koncie. Ta sama mechanika co sesja panelu ({@link AuthenticationService}):
@@ -43,13 +40,12 @@ import static pl.wizytowka.identity.application.port.in.AuthenticationFailedExce
 class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSelfServiceUseCase {
 
     static final String CURRENT_PASSWORD_INVALID = "identity.buyer.current-password-invalid";
-    private static final int MAX_RAW_TOKEN_LENGTH = 200;
 
     private final BuyerAccountRepository accounts;
     private final BuyerRefreshTokenRepository sessions;
+    private final RefreshTokenRotation rotation;
     private final PasswordHasher passwordHasher;
     private final AccessTokenIssuer accessTokenIssuer;
-    private final SecureTokenGenerator tokenGenerator;
     private final BuyerPolicy policy;
     private final BuyerLegalService legal;
     private final BuyerAccountRemoval removal;
@@ -66,9 +62,9 @@ class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSel
                                Clock clock) {
         this.accounts = accounts;
         this.sessions = sessions;
+        this.rotation = new RefreshTokenRotation(sessions, tokenGenerator);
         this.passwordHasher = passwordHasher;
         this.accessTokenIssuer = accessTokenIssuer;
-        this.tokenGenerator = tokenGenerator;
         this.policy = policy;
         this.legal = legal;
         this.removal = removal;
@@ -113,32 +109,15 @@ class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSel
     @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public BuyerSession refresh(String rawRefreshToken) {
         Instant now = clock.instant();
-        RefreshToken token = findToken(rawRefreshToken)
-                .orElseThrow(() -> new AuthenticationFailedException(INVALID_REFRESH_TOKEN));
-        if (token.isSpent()) {
-            // ponowne użycie zużytego tokenu: ktoś inny ma kopię — zamykamy całą sesję
-            sessions.revokeFamily(token.familyId(), now);
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        if (token.isExpired(now)) {
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        BuyerAccount account = accounts.findById(BuyerAccountId.of(token.subjectId()))
-                .filter(BuyerAccount::isActive)
-                .orElse(null);
-        if (account == null) {
-            sessions.revokeFamily(token.familyId(), now);
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        token.markUsed(now);
-        sessions.save(token);
-        return issueSession(account, token.familyId(), now);
+        RefreshTokenRotation.Rotated<BuyerAccount> rotated = rotation.rotate(rawRefreshToken, now,
+                subjectId -> accounts.findById(BuyerAccountId.of(subjectId)).filter(BuyerAccount::isActive));
+        return issueSession(rotated.subject(), rotated.familyId(), now);
     }
 
     @Override
     @Transactional
     public void logout(String rawRefreshToken) {
-        findToken(rawRefreshToken).ifPresent(token -> sessions.revokeFamily(token.familyId(), clock.instant()));
+        rotation.revoke(rawRefreshToken, clock.instant());
     }
 
     // ------------------------------------------------------------------ własne konto
@@ -165,13 +144,7 @@ class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSel
         Instant now = clock.instant();
         BuyerAccount account = load(id);
         String newHash = passwordHasher.hash(PasswordPolicy.requireAcceptable(newPassword));
-        boolean currentMatches = currentPassword != null && passwordHasher.matches(currentPassword, account.passwordHash());
-        if (!currentMatches || account.isLocked(now)) {
-            // ta sama ochrona przed zgadywaniem co przy logowaniu
-            account.recordFailedLogin(now, policy.lockout());
-            accounts.save(account);
-            throw new InvalidValueException(CURRENT_PASSWORD_INVALID, "Current password is incorrect");
-        }
+        requireCurrentPassword(account, currentPassword, now);
         account.changePasswordHash(newHash);
         accounts.save(account);
         sessions.revokeAllOfBuyer(account.id(), now);
@@ -191,12 +164,7 @@ class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSel
     public void deleteAccount(BuyerAccountId id, String currentPassword) {
         Instant now = clock.instant();
         BuyerAccount account = load(id);
-        boolean currentMatches = currentPassword != null && passwordHasher.matches(currentPassword, account.passwordHash());
-        if (!currentMatches || account.isLocked(now)) {
-            account.recordFailedLogin(now, policy.lockout());
-            accounts.save(account);
-            throw new InvalidValueException(CURRENT_PASSWORD_INVALID, "Current password is incorrect");
-        }
+        requireCurrentPassword(account, currentPassword, now);
         String email = account.email();
         CatalogLanguage language = account.language();
         removal.remove(account);
@@ -206,19 +174,22 @@ class BuyerAuthenticationService implements BuyerAuthenticationUseCase, BuyerSel
     // ------------------------------------------------------------------ pomocnicze
 
     private BuyerSession issueSession(BuyerAccount account, UUID familyId, Instant now) {
-        String rawRefreshToken = tokenGenerator.generate();
-        RefreshToken refreshToken = RefreshToken.issue(account.id().value(), familyId,
-                TokenHashing.sha256Hex(rawRefreshToken), now, policy.refreshTokenTtl());
-        sessions.save(refreshToken);
+        RefreshTokenRotation.Issued refreshToken = rotation.issue(account.id().value(), familyId, now, policy.refreshTokenTtl());
         AccessToken accessToken = accessTokenIssuer.issue(account, now);
-        return new BuyerSession(accessToken, rawRefreshToken, refreshToken.expiresAt(), BuyerAccountView.of(account));
+        return new BuyerSession(accessToken, refreshToken.rawToken(), refreshToken.expiresAt(), BuyerAccountView.of(account));
     }
 
-    private Optional<RefreshToken> findToken(String rawRefreshToken) {
-        if (rawRefreshToken == null || rawRefreshToken.isBlank() || rawRefreshToken.length() > MAX_RAW_TOKEN_LENGTH) {
-            return Optional.empty();
+    /**
+     * Operacje wrażliwe (zmiana hasła, usunięcie konta) wymagają bieżącego hasła — z tą samą ochroną przed
+     * zgadywaniem co logowanie: błędna próba liczy się do blokady, a zablokowane konto nie przechodzi.
+     */
+    private void requireCurrentPassword(BuyerAccount account, String currentPassword, Instant now) {
+        boolean currentMatches = currentPassword != null && passwordHasher.matches(currentPassword, account.passwordHash());
+        if (!currentMatches || account.isLocked(now)) {
+            account.recordFailedLogin(now, policy.lockout());
+            accounts.save(account);
+            throw new InvalidValueException(CURRENT_PASSWORD_INVALID, "Current password is incorrect");
         }
-        return sessions.findByHashForUpdate(TokenHashing.sha256Hex(rawRefreshToken));
     }
 
     private BuyerAccount load(BuyerAccountId id) {

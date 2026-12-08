@@ -26,7 +26,7 @@ import {
   type BuyerStatus,
 } from "@/lib/admin/buyers";
 import { errorMessage } from "@/lib/admin/errors";
-import { formatDateTime, LANGUAGE_NAME } from "@/lib/admin/line-sheets";
+import { formatDateTime, LANGUAGE_NAME } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
 
 const STATUS_VALUES = new Set<string>(BUYER_FILTERS.map((f) => f.value));

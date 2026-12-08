@@ -34,10 +34,8 @@ import {
   type EmailTemplateSummary,
   type RenderedEmail,
 } from "@/lib/admin/email-templates";
+import { formatDateTime } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
-
-const dateTime = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("pl", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : "—";
 
 const BACK = { href: "/admin/emails", label: "E-maile" };
 
@@ -108,7 +106,7 @@ function TemplateGroup({ title, templates }: { title: string; templates: EmailTe
                 </Td>
                 <Td className="hidden align-top text-ink-2 md:table-cell">{contentStatus(template)}</Td>
                 <Td className="tabular hidden align-top text-ink-2 lg:table-cell">
-                  {template.customized.length > 0 ? dateTime(template.updatedAt) : "—"}
+                  {template.customized.length > 0 ? formatDateTime(template.updatedAt) : "—"}
                 </Td>
               </Tr>
             );

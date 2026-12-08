@@ -31,10 +31,8 @@ import {
   type LegalText,
   type LegalVersion,
 } from "@/lib/admin/legal";
+import { formatDateTime } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
-
-const dateTime = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("pl", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : "—";
 
 /**
  * Dokumenty prawne (D25): obowiązująca wersja, historia i szkic następnej wersji. Opublikowana wersja jest
@@ -98,7 +96,7 @@ function DocumentBlock({ document, onEdit }: { document: LegalOverview; onEdit: 
           </h2>
           <p className="mt-0.5 text-small text-ink-3">
             {document.current
-              ? `Obowiązuje wersja ${document.current.versionNumber} z ${dateTime(document.current.publishedAt)}`
+              ? `Obowiązuje wersja ${document.current.versionNumber} z ${formatDateTime(document.current.publishedAt)}`
               : "Brak opublikowanej wersji"}
           </p>
         </div>
@@ -127,7 +125,7 @@ function DocumentBlock({ document, onEdit }: { document: LegalOverview; onEdit: 
       )}
       {document.draft && (
         <p className="mt-3 text-small text-ink-2">
-          Szkic utworzony {dateTime(document.draft.createdAt)} — niewidoczny dla kupców do czasu publikacji.
+          Szkic utworzony {formatDateTime(document.draft.createdAt)} — niewidoczny dla kupców do czasu publikacji.
         </p>
       )}
       {document.published.length > 0 && (
@@ -147,7 +145,7 @@ function DocumentBlock({ document, onEdit }: { document: LegalOverview; onEdit: 
                   {version.versionNumber}
                   {version.id === document.current?.id && <span className="ml-2 font-normal text-ink-3">obowiązująca</span>}
                 </Td>
-                <Td className="tabular text-ink-2">{dateTime(version.publishedAt)}</Td>
+                <Td className="tabular text-ink-2">{formatDateTime(version.publishedAt)}</Td>
                 <Td className="text-ink-2">
                   {document.type === "TERMS"
                     ? version.acceptanceRequired

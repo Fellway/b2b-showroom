@@ -9,6 +9,7 @@ import { ErrorState, LoadingRows } from "@/components/admin/ui/states";
 import { Table, Td, Th, Tr } from "@/components/admin/ui/table";
 import { useAnalyticsSummary, type AnalyticsSummary, type RankingEntry } from "@/lib/admin/analytics";
 import { errorMessage } from "@/lib/admin/errors";
+import { formatNumber } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [7, 30, 90] as const;
@@ -30,8 +31,6 @@ function rangeFromParams(params: URLSearchParams) {
 
 const formatDay = (day: string) =>
   new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-
-const number = (value: number) => new Intl.NumberFormat("pl-PL").format(value);
 
 export function AnalyticsDashboard() {
   const router = useRouter();
@@ -180,7 +179,7 @@ function Totals({ summary }: { summary: AnalyticsSummary }) {
         {items.map((item) => (
           <div key={item.label} className="flex items-baseline justify-between gap-6 border-t border-line py-2.5">
             <dt className="text-ink-3">{item.label}</dt>
-            <dd className="tabular font-medium">{number(item.value)}</dd>
+            <dd className="tabular font-medium">{formatNumber(item.value)}</dd>
           </div>
         ))}
       </dl>
@@ -229,7 +228,7 @@ function Ranking({ title, unit, entries, empty }: { title: string; unit: string;
                   </span>
                 </Td>
                 <Td numeric className="align-top font-medium">
-                  {number(entry.count)}
+                  {formatNumber(entry.count)}
                 </Td>
               </Tr>
             ))}

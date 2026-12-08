@@ -39,7 +39,6 @@ import java.util.Optional;
 class BuyerRegistrationService implements BuyerRegistrationUseCase {
 
     static final String TOKEN_INVALID = "identity.buyer.token-invalid";
-    private static final int MAX_RAW_TOKEN_LENGTH = 200;
 
     private final BuyerAccountRepository accounts;
     private final BuyerActionTokenRepository actionTokens;
@@ -173,7 +172,7 @@ class BuyerRegistrationService implements BuyerRegistrationUseCase {
     }
 
     private BuyerActionToken usableToken(String rawToken, BuyerActionPurpose purpose, Instant now) {
-        if (rawToken == null || rawToken.isBlank() || rawToken.length() > MAX_RAW_TOKEN_LENGTH) {
+        if (!TokenHashing.isPlausibleRawToken(rawToken)) {
             throw tokenInvalid();
         }
         return actionTokens.findByHashForUpdate(TokenHashing.sha256Hex(rawToken))

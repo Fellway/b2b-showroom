@@ -6,7 +6,8 @@ import { ImageOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { StatusLabel } from "@/components/admin/ui/status-label";
 import { Table, Td, Th, Tr } from "@/components/admin/ui/table";
-import { formatDate, type ProductListItem } from "@/lib/admin/product-list";
+import { formatDate } from "@/lib/admin/format";
+import { type ProductListItem } from "@/lib/admin/product-list";
 import { PriceCell } from "./price-cell";
 import { StatusAction } from "./status-action";
 

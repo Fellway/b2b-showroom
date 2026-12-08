@@ -86,16 +86,3 @@ export function useUpdateWholesale() {
   });
 }
 
-/** Kwota wpisana po polsku („159,5”, „1 290,00”) → liczba z dwoma miejscami; `null`, gdy niepoprawna. */
-export function parseMoney(input: string): number | null {
-  const normalized = input.replace(/\s/g, "").replace(",", ".");
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(normalized)) return null;
-  const value = Number(normalized);
-  return value > 0 ? value : null;
-}
-
-export const formatPln = (value: number, currency = "PLN") =>
-  new Intl.NumberFormat("pl-PL", { style: "currency", currency }).format(value);
-
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });

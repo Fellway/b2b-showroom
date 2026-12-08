@@ -11,7 +11,15 @@ import java.util.HexFormat;
  */
 public final class TokenHashing {
 
+    /** Wygenerowane tokeny są dużo krótsze — dłuższego napisu nawet nie hashujemy. */
+    private static final int MAX_RAW_TOKEN_LENGTH = 200;
+
     private TokenHashing() {
+    }
+
+    /** Czy napis od klienta może być tokenem (refresh token, link z e-maila) — tańsze odrzucenie śmieci. */
+    public static boolean isPlausibleRawToken(String rawToken) {
+        return rawToken != null && !rawToken.isBlank() && rawToken.length() <= MAX_RAW_TOKEN_LENGTH;
     }
 
     public static String sha256Hex(String rawToken) {

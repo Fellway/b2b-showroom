@@ -13,7 +13,7 @@ import { ActiveLabel } from "@/components/admin/ui/status-label";
 import { FormSheet } from "@/components/admin/ui/form-sheet";
 import { adminApi, ApiError } from "@/lib/admin/api";
 import { errorMessage } from "@/lib/admin/errors";
-import { formatDateTime } from "@/lib/admin/line-sheets";
+import { formatDateTime } from "@/lib/admin/format";
 import type { AdminRole } from "@/lib/admin/session";
 import { useSession } from "@/lib/admin/use-session";
 import { PASSWORD_MAX, PASSWORD_MIN, ROLE_HINT, ROLE_LABEL, useAdminUsers, userError, usersKey, type AdminUser } from "@/lib/admin/users";
