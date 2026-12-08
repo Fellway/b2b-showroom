@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--/*
+  E-mail transakcyjny kont kupców (D23, D34). Układ tabelowy ze stylami inline — działa w Outlooku (Word),
+  Gmailu i Apple Mail. Tylko wersja jasna. Wszystkie wartości przez th:text / th:href (escapowane);
+  treść z panelu to zwykły tekst, akapity i złamania wierszy składa szablon.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}" lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <title th:text="${subject}">Temat</title>
+  <!--[if mso]><style>table,td,p,a,span{font-family:Arial,Helvetica,sans-serif!important;}</style><![endif]-->
+  <style>
+    :root { color-scheme: light; supported-color-schemes: light; }
+    body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+    a { color: #111111; }
+    @media only screen and (max-width: 600px) {
+      .card { padding: 32px 24px !important; }
+      .outer { padding: 0 !important; }
+      .heading { font-size: 22px !important; line-height: 28px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f2f1ef;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#f2f1ef;"
+       th:text="${heading}">Nagłówek</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f1ef;">
+    <tr>
+      <td class="outer" align="center" style="padding:40px 16px;">
+        <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+          <tr>
+            <td class="card" style="background-color:#ffffff;padding:48px 48px 40px;font-family:'Golos Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111111;">
+              <!--/* wordmark albo logo */-->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding:0 0 40px;border-bottom:1px solid #e3e1dd;">
+                    <img th:if="${logoUrl != null}" th:src="${logoUrl}" th:alt="${brand}" height="28"
+                         style="display:block;height:28px;width:auto;border:0;outline:none;text-decoration:none;">
+                    <span th:unless="${logoUrl != null}" th:text="${brand}"
+                          style="font-size:13px;line-height:20px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:#111111;">Brand</span>
+                  </td>
+                </tr>
+              </table>
+
+              <h1 class="heading" th:text="${heading}"
+                  style="margin:40px 0 24px;font-size:26px;line-height:32px;font-weight:500;letter-spacing:-0.02em;color:#111111;">Nagłówek</h1>
+
+              <p th:each="paragraph : ${body}" style="margin:0 0 16px;font-size:15px;line-height:24px;color:#111111;"><th:block th:each="line, state : ${paragraph}"><th:block th:text="${line}">Akapit</th:block><br th:unless="${state.last}"></th:block></p>
+
+              <!--/* przycisk: komórka tabeli z tłem — klikalny także w Outlooku */-->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 32px;">
+                <tr>
+                  <td bgcolor="#111111" style="background-color:#111111;">
+                    <a th:href="${link}" href="#" target="_blank" th:text="${buttonLabel}"
+                       style="display:inline-block;padding:15px 28px;font-family:'Golos Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:18px;font-weight:500;letter-spacing:0.02em;color:#ffffff;text-decoration:none;">Przycisk</a>
+                  </td>
+                </tr>
+              </table>
+
+              <p th:each="paragraph : ${footnote}" style="margin:0 0 12px;font-size:13px;line-height:20px;color:#474644;"><th:block th:each="line, state : ${paragraph}"><th:block th:text="${line}">Uwaga</th:block><br th:unless="${state.last}"></th:block></p>
+
+              <p style="margin:24px 0 0;font-size:12px;line-height:18px;color:#6b6965;">
+                <th:block th:text="${fallbackLink}">Jeśli przycisk nie działa…</th:block><br>
+                <a th:href="${link}" href="#" target="_blank" th:text="${link}"
+                   style="color:#474644;text-decoration:underline;word-break:break-all;">https://…</a>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 48px 0;font-family:'Golos Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6b6965;">
+              <p style="margin:0 0 4px;color:#474644;font-weight:500;" th:text="${brand}">Brand</p>
+              <p th:if="${!#strings.isEmpty(contact)}" style="margin:0 0 4px;" th:text="${contact}">www · e-mail</p>
+              <p style="margin:0;" th:text="${footer}">Stopka</p>
+            </td>
+          </tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

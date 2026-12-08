@@ -67,6 +67,8 @@ services:
       SHOWROOM_MAIL_ENABLED: ${SHOWROOM_MAIL_ENABLED:-true}
       SHOWROOM_MAIL_FROM: ${SHOWROOM_MAIL_FROM:?Ustaw SHOWROOM_MAIL_FROM w deploy/.env}
       SHOWROOM_PUBLIC_BASE_URL: https://${SHOWROOM_DOMAIN}
+      # opcjonalne logo (https) w nagłówku e-maili; puste = nazwa marki (D34)
+      SHOWROOM_MAIL_LOGO_URL: ${SHOWROOM_MAIL_LOGO_URL:-}
       # wymagany przy SHOWROOM_MAIL_ENABLED=true — sprawdza deploy/update.sh
       SPRING_MAIL_HOST: ${SMTP_HOST:-}
       SPRING_MAIL_PORT: ${SMTP_PORT:-587}

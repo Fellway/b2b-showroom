@@ -317,3 +317,26 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Regulamin:** wzory w 4 językach bez wzmianki o cenach detalicznych. Opublikowana wersja w bazie jest niezmienna —
   na serwerze trzeba opublikować nową wersję w panelu (Dokumenty prawne); zmiana nieistotna, nie blokuje kupców.
 - Wcześniej wygenerowane pliki PDF zostają bez zmian (z ceną detaliczną z chwili generowania).
+
+## D34. Edytowalne treści e-maili transakcyjnych w panelu *(użytkownik, 2026-12-08, uzupełnia D23)*
+- **Decyzja:** 7 e-maili kont kupców (potwierdzenie adresu, konto już istnieje, akceptacja, odrzucenie, reset hasła,
+  konto usunięte, powiadomienie marki o nowym wniosku) ma treść edytowalną w panelu (**E-maile**, `/admin/emails`)
+  w każdym języku, w którym wychodzi (kupcy: pl/en/cs/uk; powiadomienie marki: tylko pl). Zestaw wiadomości i moment
+  ich wysyłki nadal ustala kod.
+- **Pola zamiast HTML-a:** marka edytuje temat, nagłówek, akapity, tekst przycisku i uwagę pod przyciskiem — zwykły
+  tekst, escapowany przy renderowaniu (Thymeleaf `th:text`). Układ, link przycisku (z tokenem) i stopkę wstawia
+  serwer; temat i pola jednowierszowe nie mogą zawierać nowych linii.
+- **Zmienne (użytkownik):** tylko wartości aplikacji — `{brand}` (z `showroom.brand.name`) i `{validity}` (czas
+  ważności linku, tylko w potwierdzeniu adresu i resecie hasła). Żadnych danych wpisanych przez kupca (np. nazwy
+  firmy) — zasada z D23 bez zmian. Niedozwolona zmienna → `400 identity.email-template.variable`.
+- **Wzory i bez historii (użytkownik):** domyślne treści są w kodzie (`EmailTemplateDefaults`); w bazie (migracja V7,
+  `email_template` + `email_template_text`) tylko własne treści marki. „Przywróć wzór” usuwa własną treść w danym
+  języku. Bez wersjonowania — `version` tylko do optymistycznego blokowania. Awaria odczytu treści → wychodzi wzór
+  (np. reset hasła nie może przepaść).
+- **Uprawnienia (użytkownik):** ADMIN zmienia treść, przywraca wzór i wysyła test; EDITOR widzi treść i podgląd.
+  Wiadomość testowa idzie wyłącznie na adres zalogowanego członka zespołu (temat z `[TEST]`, przykładowy token),
+  limit 5/min i 20/h; podgląd 120/min.
+- **Wygląd:** jeden szablon HTML (`mail/templates/transactional.html`) — układ tabelowy ze stylami inline (Outlook,
+  Gmail, Apple Mail), tylko wersja jasna, kanon DESIGN.md (biel, czerń, ciepłoszary podkład, kwadratowy czarny
+  przycisk). Nazwa marki jako wordmark albo logo z `SHOWROOM_MAIL_LOGO_URL` (publiczny adres https); w stopce
+  `showroom.brand.website/email`. Wiadomość wychodzi jako `multipart/alternative` (tekst + HTML).

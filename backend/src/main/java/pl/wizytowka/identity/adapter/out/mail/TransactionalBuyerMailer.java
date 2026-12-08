@@ -1,134 +1,93 @@
 package pl.wizytowka.identity.adapter.out.mail;
 
-import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
-import pl.wizytowka.config.security.BuyerSecurityProperties;
+import pl.wizytowka.identity.application.port.in.EmailTemplateQuery;
 import pl.wizytowka.identity.application.port.out.BuyerMailer;
+import pl.wizytowka.identity.domain.EmailContent;
+import pl.wizytowka.identity.domain.EmailTemplateDefaults;
+import pl.wizytowka.identity.domain.EmailTemplateKind;
+import pl.wizytowka.identity.domain.RenderedEmail;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
- * Wysyłka e-maili transakcyjnych przez SMTP ({@code spring.mail.*}). Wysyłka odbywa się w tle: odpowiedź API nie
- * czeka na serwer poczty (czas odpowiedzi nie zdradza, czy konto istnieje), a błąd wysyłki jest tylko logowany.
- *
- * <p>Gdy {@code showroom.mail.enabled=false} (dev), treść wiadomości trafia do logu — razem z linkiem z tokenem,
- * dlatego ten tryb jest wyłącznie lokalny.</p>
+ * E-maile transakcyjne kont kupców (D23) z treścią edytowalną w panelu (D34). Treść to własna wersja marki albo
+ * wzór; do wiadomości trafiają wyłącznie wartości aplikacji (nazwa marki, czas ważności, link z tokenem) — nigdy
+ * dane wpisane przez kupca.
  */
 @Component
 class TransactionalBuyerMailer implements BuyerMailer {
 
     private static final Logger log = LoggerFactory.getLogger(TransactionalBuyerMailer.class);
 
-    private final MailProperties properties;
-    private final BuyerSecurityProperties security;
-    private final JavaMailSender sender;
-    private final String brand;
-    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final EmailTemplateQuery templates;
+    private final TransactionalEmailAssembler assembler;
+    private final MailTransport transport;
 
-    TransactionalBuyerMailer(MailProperties properties, BuyerSecurityProperties security,
-                             ObjectProvider<JavaMailSender> sender,
-                             @Value("${showroom.brand.name:B2B Showroom}") String brand) {
-        this.properties = properties;
-        this.security = security;
-        this.sender = sender.getIfAvailable();
-        this.brand = brand;
-        if (properties.enabled() && this.sender == null) {
-            throw new IllegalStateException("showroom.mail.enabled=true requires an SMTP server (spring.mail.host)");
-        }
-        if (!properties.enabled()) {
-            log.warn("Transactional e-mails are disabled (showroom.mail.enabled=false) — messages are only logged");
-        }
+    TransactionalBuyerMailer(EmailTemplateQuery templates, TransactionalEmailAssembler assembler,
+                             MailTransport transport) {
+        this.templates = templates;
+        this.assembler = assembler;
+        this.transport = transport;
     }
 
     @Override
     public void sendEmailVerification(String to, CatalogLanguage language, String rawToken) {
-        send(to, MailTemplates.render(MailTemplates.Kind.VERIFY_EMAIL, language, brand,
-                link(language, "/account/verify-email?token=" + encode(rawToken)), validity(security.emailVerificationTtl())));
+        send(to, EmailTemplateKind.VERIFY_EMAIL, language, rawToken);
     }
 
     @Override
     public void sendAccountAlreadyExists(String to, CatalogLanguage language) {
-        send(to, MailTemplates.render(MailTemplates.Kind.ACCOUNT_EXISTS, language, brand,
-                link(language, "/account/login"), null));
+        send(to, EmailTemplateKind.ACCOUNT_EXISTS, language, null);
     }
 
     @Override
     public void sendAccountApproved(String to, CatalogLanguage language) {
-        send(to, MailTemplates.render(MailTemplates.Kind.ACCOUNT_APPROVED, language, brand,
-                link(language, "/account/login"), null));
+        send(to, EmailTemplateKind.ACCOUNT_APPROVED, language, null);
     }
 
     @Override
     public void sendAccountRejected(String to, CatalogLanguage language) {
-        send(to, MailTemplates.render(MailTemplates.Kind.ACCOUNT_REJECTED, language, brand, link(language, ""), null));
+        send(to, EmailTemplateKind.ACCOUNT_REJECTED, language, null);
     }
 
     @Override
     public void sendPasswordReset(String to, CatalogLanguage language, String rawToken) {
-        send(to, MailTemplates.render(MailTemplates.Kind.PASSWORD_RESET, language, brand,
-                link(language, "/account/reset-password?token=" + encode(rawToken)), validity(security.passwordResetTtl())));
+        send(to, EmailTemplateKind.PASSWORD_RESET, language, rawToken);
     }
 
     @Override
     public void sendAccountDeleted(String to, CatalogLanguage language) {
-        send(to, MailTemplates.render(MailTemplates.Kind.ACCOUNT_DELETED, language, brand, link(language, ""), null));
+        send(to, EmailTemplateKind.ACCOUNT_DELETED, language, null);
     }
 
     @Override
     public void notifyStaffAboutPendingBuyer(List<String> staffEmails) {
-        MailTemplates.Message message = MailTemplates.staffPendingBuyer(properties.publicBaseUrl() + "/admin/buyers");
-        staffEmails.forEach(to -> send(to, message));
-    }
-
-    /** Polski bez prefiksu ścieżki (rynek główny), pozostałe języki pod /en, /cs, /uk — jak w routingu frontendu. */
-    private String link(CatalogLanguage language, String path) {
-        String prefix = language == CatalogLanguage.DEFAULT ? "" : "/" + language.code();
-        String full = prefix + path;
-        return properties.publicBaseUrl() + (full.isEmpty() ? "/" : full);
-    }
-
-    private static String validity(Duration ttl) {
-        return ttl.toMinutes() % 60 == 0 ? ttl.toHours() + " h" : ttl.toMinutes() + " min";
-    }
-
-    private static String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
-    }
-
-    private void send(String to, MailTemplates.Message message) {
-        if (!properties.enabled()) {
-            log.info("[e-mail disabled] to={} subject=\"{}\"\n{}", to, message.subject(), message.body());
+        if (staffEmails.isEmpty()) {
             return;
         }
-        executor.submit(() -> {
-            try {
-                SimpleMailMessage mail = new SimpleMailMessage();
-                mail.setFrom(properties.from());
-                mail.setTo(to);
-                mail.setSubject(message.subject());
-                mail.setText(message.body());
-                sender.send(mail);
-            } catch (RuntimeException e) {
-                // nie logujemy adresu odbiorcy ani treści (link z tokenem)
-                log.warn("Sending transactional e-mail failed: {}", e.getMessage());
-            }
-        });
+        RenderedEmail email = compose(EmailTemplateKind.STAFF_PENDING_BUYER, CatalogLanguage.DEFAULT, null);
+        staffEmails.forEach(to -> transport.send(to, email));
     }
 
-    @PreDestroy
-    void shutdown() {
-        executor.close();
+    private void send(String to, EmailTemplateKind kind, CatalogLanguage language, String rawToken) {
+        transport.send(to, compose(kind, language, rawToken));
+    }
+
+    private RenderedEmail compose(EmailTemplateKind kind, CatalogLanguage language, String rawToken) {
+        return assembler.assemble(kind, language, content(kind, language), rawToken);
+    }
+
+    /** Awaria odczytu własnej treści nie może zatrzymać e-maila (np. resetu hasła) — wtedy wychodzi wzór. */
+    private EmailContent content(EmailTemplateKind kind, CatalogLanguage language) {
+        try {
+            return templates.effectiveContent(kind, language);
+        } catch (RuntimeException e) {
+            log.warn("Cannot load e-mail template {} — using the default: {}", kind, e.getMessage());
+            return EmailTemplateDefaults.content(kind, language);
+        }
     }
 }

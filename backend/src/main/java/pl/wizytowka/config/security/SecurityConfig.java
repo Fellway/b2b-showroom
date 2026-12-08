@@ -96,6 +96,10 @@ class SecurityConfig {
                         .requestMatchers("/api/v1/admin/users/**").hasRole("ADMIN")
                         // publikacja zmienia warunki dla wszystkich kupców — tylko ADMIN (D25)
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/legal/versions/*/publish").hasRole("ADMIN")
+                        // treści e-maili (D34): EDITOR tylko czyta i ogląda podgląd; zmiany i wysyłka testowa — ADMIN
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/admin/email-templates/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/email-templates/*/*/reset",
+                                "/api/v1/admin/email-templates/*/test").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "EDITOR")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

@@ -32,6 +32,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Tabele rozmiarów marki (na kategorię), wymiary modeli, skład strukturalny i symbole pielęgnacji (D27, migracja V5) | ✅ |
 | — | Zestawienia tylko z pełnych rozmiarówek: model × kolor × paczki, PDF z wierszem na kolor (D28) | ✅ |
 | — | Monitoring: Grafana Cloud (Free) przez Alloy, metryki Micrometer, logi z maskowaniem IP/e-mail, alerty (D29, `docs/monitoring.md`) | 🟡 przygotowane, włączenie przy wdrożeniu |
+| — | E-maile kont kupców: wygląd marki (HTML + tekst), treść edytowalna per język w panelu „E-maile” z podglądem i testem (D34, migracja V7) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.
@@ -39,7 +40,7 @@ jeśli decyzja zmienia kształt rozwiązania.
 ## Założenia biznesowe (decyzje użytkownika)
 
 - **Dostęp klientów (D23, zmienia D1):** katalog publiczny jako wizytówka, ale **ceny, EAN i zestawienia PDF tylko dla zalogowanych kupców**. Rejestracja (firma, NIP/VAT UE, kontakt, zgody) → akceptacja przez markę w panelu. Ukrywa API, nie tylko UI. Konta kupców osobno od kont panelu.
-- **E-maile (D23, zmienia D12):** wyłącznie transakcyjne dla kont kupców (potwierdzenie adresu, akceptacja, reset hasła, powiadomienie marki) — stałe szablony bez treści od użytkownika; zestawienia nadal tylko do pobrania.
+- **E-maile (D23, zmienia D12; D34):** wyłącznie transakcyjne dla kont kupców (potwierdzenie adresu, akceptacja, reset hasła, powiadomienie marki) — bez treści od kupca; zestawienia nadal tylko do pobrania. Treść (pola strukturalne, bez HTML-a, zmienne tylko `{brand}`/`{validity}`) edytuje ADMIN w panelu, EDITOR ma podgląd; brak własnej treści = wzór z kodu.
 - **Panel administracyjny:** zabezpieczony; role `ADMIN` (wszystko + konta) i `EDITOR` (katalog, treści, zestawienia, analityka).
 - **Struktura produktu:** Produkt → Kolor → Rozmiar → wariant z SKU i EAN (GTIN-8/12/13/14, walidowana cyfra kontrolna). SKU i EAN globalnie unikalne.
 - **Ceny tylko na poziomie produktu (D33):** wyłącznie hurtowa netto — bez sugerowanej ceny detalicznej i mnożnika (usunięte z bazy migracją V6). Waluta PLN na start (model wspiera ISO 4217).

@@ -19,6 +19,7 @@
 | — | Tabele rozmiarów marki, wymiary modeli, skład (włókna + %) i symbole pielęgnacji (D27) | ✅ 2026-11-29 |
 | — | Zestawienia tylko z pełnych rozmiarówek (model × kolor × paczki), PDF z wierszem na kolor (D28) | ✅ 2026-11-29 |
 | — | Monitoring: Grafana Cloud (Free) przez Alloy — metryki, logi z maskowaniem IP, dashboard, alerty (D29) | 🟡 przygotowane 2026-11-29, włączenie przy wdrożeniu |
+| — | E-maile kont kupców: wygląd marki (HTML + tekst), edycja treści per język i podgląd w panelu, wysyłka testowa (D34) | ✅ 2026-12-08 |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
 CI na GitHubie: testy backendu (z bazą w Testcontainers), typy/lint/build frontendu, obrazy w GHCR z `main`. Repozytorium: [github.com/Fellway/b2b-showroom](https://github.com/Fellway/b2b-showroom).
@@ -36,7 +37,7 @@ Priorytet biznesowy od 2026-11-24 — przed importem/eksportem Excela.
   w przeglądarce), dla gości pasek z logowaniem; zestawienie wymaga logowania (powrót do szuflady po zalogowaniu),
   PDF przez fetch → blob; panel: sekcja „Kupcy” z licznikiem wniosków. Sprawdzone end-to-end w przeglądarce
   (rejestracja → potwierdzenie → akceptacja → ceny → PDF). Scalone do `main` 2026-11-25.
-- **Do ustalenia z marką:** treść e-maili, domena nadawcy e-maili (SPF/DKIM w Brevo). Regulamin i polityka — D25.
+- **Do ustalenia z marką:** treść e-maili (od D34 marka zmienia ją sama w panelu → E-maile), logo do nagłówka e-maili (`SHOWROOM_MAIL_LOGO_URL`), domena nadawcy e-maili (SPF/DKIM w Brevo). Regulamin i polityka — D25.
 
 ## Następne kroki (propozycja kolejności)
 
