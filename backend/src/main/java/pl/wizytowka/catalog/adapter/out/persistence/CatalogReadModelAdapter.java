@@ -178,7 +178,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
         }
         CatalogDictionary dictionary = dictionaryLoader.load();
         ProductJpaEntity product = found.getFirst();
-        if (!dictionary.visibleCategoryIds().contains(product.getCategoryId())) {
+        if (!dictionary.isVisibleToCustomers(product)) {
             return Optional.empty();
         }
         return Optional.of(detail(product, dictionary, language));
@@ -193,7 +193,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                 .map(colorId -> {
                     ColorSwatchView swatch = dictionary.swatch(colorId, language);
                     List<ProductDetailView.VariantOption> variants = activeByColor.get(colorId).stream()
-                            .sorted((a, b) -> dictionary.sizeOrder().compare(a.getSizeId(), b.getSizeId()))
+                            .sorted(dictionary.variantsBySize())
                             .map(v -> new ProductDetailView.VariantOption(v.getId(), dictionary.sizeCode(v.getSizeId()),
                                     v.getSku(), v.getEan()))
                             .toList();
@@ -231,7 +231,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
         Map<SizeId, Map<GarmentMeasurement, BigDecimal>> values = ProductSpecificationMapper.measurements(product).values();
         List<ProductDetailView.MeasurementRow> rows = values.entrySet().stream()
                 .filter(e -> offered.contains(e.getKey().value()))
-                .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey().value(), b.getKey().value()))
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(SizeId::value, dictionary.sizeOrder())))
                 .map(e -> new ProductDetailView.MeasurementRow(dictionary.sizeCode(e.getKey().value()), e.getValue()))
                 .toList();
         if (rows.isEmpty()) {
@@ -262,7 +262,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                     chart.values.forEach(cell -> bySize.computeIfAbsent(cell.sizeId(), k -> new EnumMap<>(BodyMeasurement.class))
                             .put(BodyMeasurement.valueOf(cell.measurement()), new SizeChart.Range(cell.minCm(), cell.maxCm())));
                     List<ProductDetailView.SizeChartRow> rows = bySize.entrySet().stream()
-                            .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey(), b.getKey()))
+                            .sorted(Map.Entry.comparingByKey(dictionary.sizeOrder()))
                             .map(e -> new ProductDetailView.SizeChartRow(dictionary.sizeCode(e.getKey()), e.getValue()))
                             .toList();
                     return new ProductDetailView.SizeChartTable(dictionary.categoryName(chart.categoryId, language),
@@ -338,11 +338,10 @@ class CatalogReadModelAdapter implements CatalogReadModel {
             return List.of();
         }
         CatalogDictionary dictionary = dictionaryLoader.load();
-        Set<UUID> visibleCategories = dictionary.visibleCategoryIds();
         return ids.stream()
                 .map(found::get)
-                .filter(java.util.Objects::nonNull)
-                .filter(product -> visibleCategories.contains(product.getCategoryId()))
+                .filter(Objects::nonNull)
+                .filter(dictionary::isVisibleToCustomers)
                 .map(product -> {
                     // kolejność jak na karcie produktu: kolory produktu, w nich rozmiarówka
                     List<UUID> colorOrder = CatalogDictionary.sortedColorIds(product);
@@ -352,7 +351,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                             product.getVariants().stream()
                                     .filter(ProductVariantJpaEntity::isActive)
                                     .sorted(Comparator.comparingInt((ProductVariantJpaEntity v) -> colorOrder.indexOf(v.getColorId()))
-                                            .thenComparing(ProductVariantJpaEntity::getSizeId, dictionary.sizeOrder()))
+                                            .thenComparing(dictionary.variantsBySize()))
                                     .map(v -> new ProductPricingView.VariantCode(v.getId(), v.getSku(), v.getEan()))
                                     .toList());
                 })
@@ -379,17 +378,16 @@ class CatalogReadModelAdapter implements CatalogReadModel {
             return Map.of();
         }
         CatalogDictionary dictionary = dictionaryLoader.load();
-        Set<UUID> visibleCategories = dictionary.visibleCategoryIds();
         Map<SizeRun.Key, List<ProductVariantJpaEntity>> byRun = variants.stream()
-                // produkt w ukrytej kategorii jest niewidoczny dla klienta, więc nie może trafić do zestawienia
-                .filter(variant -> visibleCategories.contains(variant.getProduct().getCategoryId()))
+                // produkt niewidoczny dla klienta nie może trafić do zestawienia
+                .filter(variant -> dictionary.isVisibleToCustomers(variant.getProduct()))
                 .collect(Collectors.groupingBy(variant -> new SizeRun.Key(ProductId.of(variant.getProduct().getId()),
                         ColorId.of(variant.getColorId()))));
         Map<SizeRun.Key, SizeRun> runs = new LinkedHashMap<>();
         byRun.forEach((key, runVariants) -> {
             if (requested.contains(key)) {
                 runs.put(key, new SizeRun(key, runVariants.stream()
-                        .sorted((a, b) -> dictionary.sizeOrder().compare(a.getSizeId(), b.getSizeId()))
+                        .sorted(dictionary.variantsBySize())
                         .map(variant -> snapshot(variant, dictionary, language))
                         .toList()));
             }
@@ -442,6 +440,6 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                 .setParameter("ids", ids)
                 .getResultStream()
                 .collect(Collectors.toMap(ProductJpaEntity::getId, Function.identity()));
-        return ids.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+        return ids.stream().map(byId::get).filter(Objects::nonNull).toList();
     }
 }

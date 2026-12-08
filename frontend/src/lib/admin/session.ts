@@ -1,5 +1,7 @@
 "use client";
 
+import { retryAfterSeconds } from "@/lib/problem";
+
 /**
  * Sesja panelu: access token (JWT, 15 min) żyje wyłącznie w pamięci karty; refresh token jest w ciasteczku
  * HttpOnly (`/api/v1/admin/auth`), niedostępnym dla JS. Odświeżanie jest single-flight — backend traktuje dwa
@@ -83,8 +85,7 @@ export const session = {
       body: JSON.stringify({ email, password }),
     });
     if (!response.ok) {
-      const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
-      return { ok: false, status: response.status, retryAfter: Number.isFinite(retryAfter) ? retryAfter : undefined };
+      return { ok: false, status: response.status, retryAfter: retryAfterSeconds(response) };
     }
     accept((await response.json()) as SessionPayload);
     return { ok: true };

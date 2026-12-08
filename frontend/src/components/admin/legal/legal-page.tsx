@@ -33,6 +33,8 @@ import {
 } from "@/lib/admin/legal";
 import { formatDateTime } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
+import { useUnsavedWarning } from "@/lib/admin/use-unsaved-warning";
+import { LanguageTabs } from "@/components/admin/ui/language-tabs";
 
 /**
  * Dokumenty prawne (D25): obowiązująca wersja, historia i szkic następnej wersji. Opublikowana wersja jest
@@ -218,6 +220,7 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
   const [publishOpen, setPublishOpen] = useState(false);
   const [requireAcceptance, setRequireAcceptance] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  useUnsavedWarning(dirty);
   const isTerms = draft.type === "TERMS";
   const text = texts[language];
   const complete = (code: LegalLanguage) => texts[code].title.trim() !== "" && texts[code].body.trim() !== "";
@@ -316,24 +319,15 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
           {!isAdmin && " Szkic opublikuje administrator."}
         </div>
 
-        <div role="tablist" aria-label="Język" className="flex flex-wrap gap-x-6 border-b border-line">
-          {LEGAL_LANGUAGES.map(({ code, label }) => (
-            <button
-              key={code}
-              type="button"
-              role="tab"
-              aria-selected={language === code}
-              onClick={() => setLanguage(code)}
-              className={cn(
-                "-mb-px border-b-2 py-2.5 text-small",
-                language === code ? "border-foreground font-medium" : "border-transparent text-ink-2 hover:text-foreground",
-              )}
-            >
-              {label}
-              {!complete(code) && <span className="ml-1.5 text-danger">· do uzupełnienia</span>}
-            </button>
-          ))}
-        </div>
+        <LanguageTabs
+          tabs={LEGAL_LANGUAGES.map(({ code, label }) => ({
+            code,
+            label,
+            note: complete(code) ? undefined : <span className="ml-1.5 text-danger">· do uzupełnienia</span>,
+          }))}
+          value={language}
+          onChange={setLanguage}
+        />
 
         <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
           <div className="grid content-start gap-5">

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Problem, ProductPricing } from "@/lib/types";
 import { buyerSession, type BuyerSessionState } from "./session";
+import { retryAfterSeconds } from "@/lib/problem";
 
 /** Błąd API kupca: status + stabilny `code` (RFC 9457). */
 export class BuyerApiError extends Error {
@@ -36,8 +37,7 @@ async function toError(response: Response): Promise<BuyerApiError> {
   } catch {
     // brak ciała odpowiedzi
   }
-  const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
-  return new BuyerApiError(response.status, problem, Number.isFinite(retryAfter) ? retryAfter : undefined);
+  return new BuyerApiError(response.status, problem, retryAfterSeconds(response));
 }
 
 /** Brama regulaminu (D25): API odrzuciło żądanie, bo obowiązuje nowa wersja regulaminu — lib/buyer/legal.ts słucha. */

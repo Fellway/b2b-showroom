@@ -16,7 +16,8 @@ import { errorMessage } from "@/lib/admin/errors";
 import { formatDateTime } from "@/lib/admin/format";
 import type { AdminRole } from "@/lib/admin/session";
 import { useSession } from "@/lib/admin/use-session";
-import { PASSWORD_MAX, PASSWORD_MIN, ROLE_HINT, ROLE_LABEL, useAdminUsers, userError, usersKey, type AdminUser } from "@/lib/admin/users";
+import { ROLE_HINT, ROLE_LABEL, useAdminUsers, userError, usersKey, type AdminUser } from "@/lib/admin/users";
+import { isAcceptablePasswordLength, PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 
 export function UsersPage() {
   const state = useSession();
@@ -129,7 +130,7 @@ function CreateUserSheet({ onClose }: { onClose: () => void }) {
   function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (form.password.length < PASSWORD_MIN || form.password.length > PASSWORD_MAX) {
+    if (!isAcceptablePasswordLength(form.password)) {
       setError(`Hasło musi mieć od ${PASSWORD_MIN} do ${PASSWORD_MAX} znaków.`);
       return;
     }
@@ -232,7 +233,7 @@ function EditUserSheet({ user, self, onClose }: { user: AdminUser | null; self: 
 
   function resetPassword() {
     setError(null);
-    if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+    if (!isAcceptablePasswordLength(password)) {
       setError(`Hasło musi mieć od ${PASSWORD_MIN} do ${PASSWORD_MAX} znaków.`);
       return;
     }

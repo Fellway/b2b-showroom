@@ -14,6 +14,7 @@ import pl.wizytowka.catalog.application.view.AdminSizeView;
 import pl.wizytowka.catalog.application.view.ColorSwatchView;
 import pl.wizytowka.catalog.application.view.PriceView;
 import pl.wizytowka.catalog.domain.ProductId;
+import pl.wizytowka.catalog.domain.SizeId;
 import pl.wizytowka.shared.application.PageQuery;
 import pl.wizytowka.shared.application.PageResult;
 import pl.wizytowka.shared.domain.CatalogLanguage;
@@ -110,7 +111,7 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
         List<ColorSwatchView> colors = colorOrder.stream().map(colorId -> dictionary.swatch(colorId, ADMIN_LANGUAGE)).toList();
         Comparator<ProductVariantJpaEntity> variantOrder = Comparator
                 .comparingInt((ProductVariantJpaEntity v) -> colorOrder.indexOf(v.getColorId()))
-                .thenComparing(ProductVariantJpaEntity::getSizeId, dictionary.sizeOrder());
+                .thenComparing(dictionary.variantsBySize());
         List<AdminProductView.Variant> variants = product.getVariants().stream()
                 .sorted(variantOrder)
                 .map(v -> new AdminProductView.Variant(v.getId(), v.getColorId(), v.getSizeId(),
@@ -138,7 +139,7 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
 
     private static AdminProductView.Specification specification(ProductJpaEntity product, CatalogDictionary dictionary) {
         List<AdminProductView.MeasurementRow> rows = ProductSpecificationMapper.measurements(product).values().entrySet().stream()
-                .sorted((a, b) -> dictionary.sizeOrder().compare(a.getKey().value(), b.getKey().value()))
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(SizeId::value, dictionary.sizeOrder())))
                 .map(e -> new AdminProductView.MeasurementRow(e.getKey().value(), dictionary.sizeCode(e.getKey().value()),
                         e.getValue()))
                 .toList();
