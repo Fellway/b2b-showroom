@@ -13,6 +13,7 @@ import { useBuyerLegal } from "@/lib/buyer/legal";
 import { AccountColumn, FormMessage, SelectField, SubmitButton, TextField } from "./fields";
 import { PendingDocumentsPanel, PrivacySection } from "./account-privacy";
 import { PhoneField } from "./phone-field";
+import { isAcceptablePasswordLength } from "@/lib/password";
 
 const SHEETS_PAGE_SIZE = 10;
 
@@ -211,8 +212,7 @@ function PasswordForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setMessage(null);
-    const length = [...next].length;
-    if (length < 12 || length > 128) {
+    if (!isAcceptablePasswordLength(next)) {
       setMessage({ tone: "error", text: t("register.errors.password") });
       return;
     }

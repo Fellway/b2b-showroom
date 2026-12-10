@@ -8,7 +8,8 @@ import { PageBody, PageHeader } from "@/components/admin/ui/page-header";
 import { ErrorState, LoadingRows } from "@/components/admin/ui/states";
 import { Table, Td, Th, Tr } from "@/components/admin/ui/table";
 import { errorMessage } from "@/lib/admin/errors";
-import { formatDateTime, formatMoney, LANGUAGE_NAME, mediaUrl, useLineSheet } from "@/lib/admin/line-sheets";
+import { formatDateTime, formatMoney, LANGUAGE_NAME } from "@/lib/admin/format";
+import { mediaUrl, useLineSheet } from "@/lib/admin/line-sheets";
 import { PdfButton } from "./pdf-button";
 
 export function LineSheetDetailView({ id }: { id: string }) {

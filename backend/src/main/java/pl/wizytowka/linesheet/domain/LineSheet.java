@@ -76,6 +76,34 @@ public final class LineSheet {
                                    UUID visitorId, UUID buyerAccountId, List<SelectedVariant> selections, Instant now) {
         Objects.requireNonNull(now, "now");
         Recipient effectiveRecipient = Objects.requireNonNullElseGet(recipient, Recipient::anonymous);
+        Currency currency = requireValidSelections(selections);
+        String trimmedMessage = Guard.optionalText(message, 2000, "linesheet.message");
+        if (effectiveRecipient.hasAnyData() && !privacyAccepted) {
+            throw new InvalidValueException("linesheet.privacy.consent-required",
+                    "Consent to personal data processing is required when contact details are provided");
+        }
+        Builder b = new Builder();
+        b.id = LineSheetId.newId();
+        b.publicId = UUID.randomUUID();
+        b.referenceNumber = referenceNumber;
+        b.language = language;
+        b.currency = currency;
+        b.recipient = effectiveRecipient;
+        b.message = trimmedMessage;
+        b.privacyAcceptedAt = privacyAccepted ? now : null;
+        b.salesRepresentativeId = salesRepresentativeId;
+        b.visitorId = visitorId;
+        b.buyerAccountId = buyerAccountId;
+        b.items = snapshotItems(selections);
+        b.createdAt = now;
+        return new LineSheet(b);
+    }
+
+    /**
+     * Wybór musi być niepusty, w limicie, bez powtórzonych wariantów i w jednej walucie.
+     * @return waluta zestawienia
+     */
+    private static Currency requireValidSelections(List<SelectedVariant> selections) {
         if (selections == null || selections.isEmpty()) {
             throw new InvalidValueException("linesheet.items.empty", "Line sheet requires at least one item");
         }
@@ -92,11 +120,11 @@ public final class LineSheet {
         if (selections.stream().anyMatch(s -> !s.pricing().currency().equals(currency))) {
             throw new BusinessRuleViolationException("linesheet.items.mixed-currency", "All items must share one currency");
         }
-        String trimmedMessage = Guard.optionalText(message, 2000, "linesheet.message");
-        if (effectiveRecipient.hasAnyData() && !privacyAccepted) {
-            throw new InvalidValueException("linesheet.privacy.consent-required",
-                    "Consent to personal data processing is required when contact details are provided");
-        }
+        return currency;
+    }
+
+    /** Migawki pozycji z chwili generowania, numerowane od 1 w kolejności wyboru. */
+    private static List<LineSheetItem> snapshotItems(List<SelectedVariant> selections) {
         List<LineSheetItem> items = new ArrayList<>(selections.size());
         for (int i = 0; i < selections.size(); i++) {
             SelectedVariant s = selections.get(i);
@@ -104,21 +132,7 @@ public final class LineSheet {
                     s.colorName(), s.sizeCode(), s.sku(), s.ean(), s.pricing().wholesalePrice(),
                     s.imageStorageKey(), s.quantity()));
         }
-        Builder b = new Builder();
-        b.id = LineSheetId.newId();
-        b.publicId = UUID.randomUUID();
-        b.referenceNumber = referenceNumber;
-        b.language = language;
-        b.currency = currency;
-        b.recipient = effectiveRecipient;
-        b.message = trimmedMessage;
-        b.privacyAcceptedAt = privacyAccepted ? now : null;
-        b.salesRepresentativeId = salesRepresentativeId;
-        b.visitorId = visitorId;
-        b.buyerAccountId = buyerAccountId;
-        b.items = items;
-        b.createdAt = now;
-        return new LineSheet(b);
+        return items;
     }
 
     public static String formatReference(int year, long sequenceNumber) {

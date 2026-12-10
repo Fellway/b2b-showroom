@@ -2,6 +2,7 @@ package pl.wizytowka.catalog.adapter.out.persistence;
 
 import pl.wizytowka.catalog.application.view.ColorSwatchView;
 import pl.wizytowka.catalog.application.view.ImageView;
+import pl.wizytowka.catalog.domain.ProductStatus;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ final class CatalogDictionary {
     private final Map<UUID, ColorJpaEntity> colors;
     private final Map<UUID, SizeJpaEntity> sizes;
     private final Map<UUID, List<UUID>> childrenByParent;
+    private final Set<UUID> visibleCategoryIds;
 
     CatalogDictionary(List<CategoryJpaEntity> categories, List<ColorJpaEntity> colors, List<SizeJpaEntity> sizes) {
         this.categories = categories.stream().collect(Collectors.toMap(CategoryJpaEntity::getId, Function.identity()));
@@ -39,6 +41,9 @@ final class CatalogDictionary {
         categories.stream()
                 .filter(c -> c.getParentId() != null)
                 .forEach(c -> childrenByParent.computeIfAbsent(c.getParentId(), k -> new ArrayList<>()).add(c.getId()));
+        this.visibleCategoryIds = this.categories.keySet().stream()
+                .filter(this::isVisibleWithAncestors)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     // ------------------------------------------------------------------ kategorie
@@ -53,7 +58,12 @@ final class CatalogDictionary {
 
     /** Kategorie widoczne publicznie: same oznaczone jako widoczne i z widocznymi wszystkimi przodkami. */
     Set<UUID> visibleCategoryIds() {
-        return categories.keySet().stream().filter(this::isVisibleWithAncestors).collect(Collectors.toUnmodifiableSet());
+        return visibleCategoryIds;
+    }
+
+    /** Czy klient widzi produkt w katalogu: opublikowany i w widocznej kategorii. */
+    boolean isVisibleToCustomers(ProductJpaEntity product) {
+        return product.getStatus() == ProductStatus.PUBLISHED && visibleCategoryIds.contains(product.getCategoryId());
     }
 
     private boolean isVisibleWithAncestors(UUID id) {
@@ -140,6 +150,11 @@ final class CatalogDictionary {
     Comparator<UUID> sizeOrder() {
         return Comparator.comparingInt((UUID id) -> sizes.containsKey(id) ? sizes.get(id).getSortOrder() : Integer.MAX_VALUE)
                 .thenComparing(id -> Optional.ofNullable(sizeCode(id)).orElse(""));
+    }
+
+    /** Warianty w kolejności rozmiarówki (np. 36, 38, 40…). */
+    Comparator<ProductVariantJpaEntity> variantsBySize() {
+        return Comparator.comparing(ProductVariantJpaEntity::getSizeId, sizeOrder());
     }
 
     List<SizeJpaEntity> sizesSorted() {

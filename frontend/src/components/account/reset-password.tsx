@@ -3,11 +3,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import { readProblem } from "@/lib/problem";
+import { readProblem, retryAfterSeconds } from "@/lib/problem";
 import { buyerAuthPost } from "@/lib/buyer/session";
 import { useHydrated } from "@/lib/use-hydrated";
 import { AccountColumn, FormMessage, SubmitButton, TextField } from "./fields";
 import { useTokenFromLink } from "./token-link";
+import { isAcceptablePasswordLength } from "@/lib/password";
 
 /** Bez tokenu: prośba o link. Z tokenem z e-maila: ustawienie nowego hasła. */
 export function ResetPassword() {
@@ -33,8 +34,7 @@ function RequestForm() {
     try {
       const response = await buyerAuthPost("/password-reset/request", { email: email.trim() }, locale);
       if (response.status === 429) {
-        const seconds = Number.parseInt(response.headers.get("Retry-After") ?? "60", 10);
-        setError(tErrors("rateLimited", { seconds: Number.isFinite(seconds) ? seconds : 60 }));
+        setError(tErrors("rateLimited", { seconds: retryAfterSeconds(response) ?? 60 }));
       } else {
         // odpowiedź jest taka sama niezależnie od tego, czy konto istnieje
         setSent(true);
@@ -77,8 +77,7 @@ function NewPasswordForm({ token }: { token: string }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    const length = [...password].length;
-    if (length < 12 || length > 128) {
+    if (!isAcceptablePasswordLength(password)) {
       setError(t("register.errors.password"));
       return;
     }

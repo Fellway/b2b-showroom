@@ -26,3 +26,9 @@ export async function readProblem(response: Response): Promise<Problem> {
     return { status: response.status };
   }
 }
+
+/** Ile sekund odczekać po odmowie limitu zapytań (nagłówek `Retry-After`); `undefined`, gdy serwer nie podał. */
+export function retryAfterSeconds(response: Response): number | undefined {
+  const seconds = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
+  return Number.isFinite(seconds) ? seconds : undefined;
+}

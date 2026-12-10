@@ -15,8 +15,6 @@ import pl.wizytowka.identity.application.port.out.RefreshTokenRepository;
 import pl.wizytowka.identity.application.port.out.SecureTokenGenerator;
 import pl.wizytowka.identity.domain.AdminUser;
 import pl.wizytowka.identity.domain.AdminUserId;
-import pl.wizytowka.identity.domain.RefreshToken;
-import pl.wizytowka.identity.domain.TokenHashing;
 import pl.wizytowka.shared.domain.InvalidValueException;
 import pl.wizytowka.shared.domain.ResourceNotFoundException;
 import pl.wizytowka.shared.domain.Uuids;
@@ -27,7 +25,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static pl.wizytowka.identity.application.port.in.AuthenticationFailedException.INVALID_CREDENTIALS;
-import static pl.wizytowka.identity.application.port.in.AuthenticationFailedException.INVALID_REFRESH_TOKEN;
 
 /**
  * Logowanie i rotacja sesji. Nieudane próby są zapisywane mimo zgłoszenia wyjątku
@@ -36,13 +33,10 @@ import static pl.wizytowka.identity.application.port.in.AuthenticationFailedExce
 @Service
 class AuthenticationService implements AuthenticateUseCase, CurrentAdminQuery {
 
-    private static final int MAX_RAW_TOKEN_LENGTH = 200;
-
     private final AdminUserRepository users;
-    private final RefreshTokenRepository refreshTokens;
+    private final RefreshTokenRotation sessions;
     private final PasswordHasher passwordHasher;
     private final AccessTokenIssuer accessTokenIssuer;
-    private final SecureTokenGenerator tokenGenerator;
     private final IdentityPolicy policy;
     private final Clock clock;
     /** Hash porównywany przy nieznanym e-mailu, by czas odpowiedzi nie zdradzał istnienia konta. */
@@ -52,10 +46,9 @@ class AuthenticationService implements AuthenticateUseCase, CurrentAdminQuery {
                           AccessTokenIssuer accessTokenIssuer, SecureTokenGenerator tokenGenerator,
                           IdentityPolicy policy, Clock clock) {
         this.users = users;
-        this.refreshTokens = refreshTokens;
+        this.sessions = new RefreshTokenRotation(refreshTokens, tokenGenerator);
         this.passwordHasher = passwordHasher;
         this.accessTokenIssuer = accessTokenIssuer;
-        this.tokenGenerator = tokenGenerator;
         this.policy = policy;
         this.clock = clock;
         this.dummyPasswordHash = passwordHasher.hash(tokenGenerator.generate());
@@ -90,32 +83,15 @@ class AuthenticationService implements AuthenticateUseCase, CurrentAdminQuery {
     @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public AuthenticationResult refresh(String rawRefreshToken) {
         Instant now = clock.instant();
-        RefreshToken token = findToken(rawRefreshToken)
-                .orElseThrow(() -> new AuthenticationFailedException(INVALID_REFRESH_TOKEN));
-        if (token.isSpent()) {
-            // ponowne użycie zużytego tokenu: ktoś inny ma kopię — zamykamy całą sesję
-            refreshTokens.revokeFamily(token.familyId(), now);
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        if (token.isExpired(now)) {
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        AdminUser user = users.findById(AdminUserId.of(token.subjectId()))
-                .filter(AdminUser::isEnabled)
-                .orElse(null);
-        if (user == null) {
-            refreshTokens.revokeFamily(token.familyId(), now);
-            throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
-        }
-        token.markUsed(now);
-        refreshTokens.save(token);
-        return issueSession(user, token.familyId(), now);
+        RefreshTokenRotation.Rotated<AdminUser> rotated = sessions.rotate(rawRefreshToken, now,
+                subjectId -> users.findById(AdminUserId.of(subjectId)).filter(AdminUser::isEnabled));
+        return issueSession(rotated.subject(), rotated.familyId(), now);
     }
 
     @Override
     @Transactional
     public void logout(String rawRefreshToken) {
-        findToken(rawRefreshToken).ifPresent(token -> refreshTokens.revokeFamily(token.familyId(), clock.instant()));
+        sessions.revoke(rawRefreshToken, clock.instant());
     }
 
     @Override
@@ -127,19 +103,9 @@ class AuthenticationService implements AuthenticateUseCase, CurrentAdminQuery {
     }
 
     private AuthenticationResult issueSession(AdminUser user, UUID familyId, Instant now) {
-        String rawRefreshToken = tokenGenerator.generate();
-        RefreshToken refreshToken = RefreshToken.issue(user.id().value(), familyId, TokenHashing.sha256Hex(rawRefreshToken),
-                now, policy.refreshTokenTtl());
-        refreshTokens.save(refreshToken);
+        RefreshTokenRotation.Issued refreshToken = sessions.issue(user.id().value(), familyId, now, policy.refreshTokenTtl());
         AccessToken accessToken = accessTokenIssuer.issue(user, now);
-        return new AuthenticationResult(accessToken, rawRefreshToken, refreshToken.expiresAt(), AdminUserView.of(user));
-    }
-
-    private Optional<RefreshToken> findToken(String rawRefreshToken) {
-        if (rawRefreshToken == null || rawRefreshToken.isBlank() || rawRefreshToken.length() > MAX_RAW_TOKEN_LENGTH) {
-            return Optional.empty();
-        }
-        return refreshTokens.findByHashForUpdate(TokenHashing.sha256Hex(rawRefreshToken));
+        return new AuthenticationResult(accessToken, refreshToken.rawToken(), refreshToken.expiresAt(), AdminUserView.of(user));
     }
 
     private static Optional<String> normalizedEmail(String email) {

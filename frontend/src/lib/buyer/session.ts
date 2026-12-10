@@ -1,6 +1,7 @@
 "use client";
 
 import type { BuyerAccount, BuyerStatus } from "@/lib/types";
+import { retryAfterSeconds } from "@/lib/problem";
 
 /**
  * Sesja kupca (D23) — ta sama mechanika co w panelu (`lib/admin/session.ts`): access token (JWT, 15 min) wyłącznie
@@ -62,10 +63,7 @@ function clear() {
   setState({ status: "anonymous" });
 }
 
-const retryAfterOf = (response: Response) => {
-  const seconds = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
-  return Number.isFinite(seconds) ? seconds : 60;
-};
+const retryAfterOf = (response: Response) => retryAfterSeconds(response) ?? 60;
 
 export const buyerSession = {
   subscribe(listener: () => void) {

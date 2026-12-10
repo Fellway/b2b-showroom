@@ -4,7 +4,8 @@ import { Check, Pencil, X } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { useFlash } from "@/components/admin/ui/flash";
 import { errorMessage } from "@/lib/admin/errors";
-import { formatPln, parseMoney, useUpdateWholesale, type ProductListItem } from "@/lib/admin/product-list";
+import { decimalText, formatMoney, parseMoney } from "@/lib/admin/format";
+import { useUpdateWholesale, type ProductListItem } from "@/lib/admin/product-list";
 
 /** Cena hurtowa z edycją w miejscu (Enter zapisuje, Esc anuluje) — zmiana ceny bez opuszczania listy. */
 export function PriceCell({ product }: { product: ProductListItem }) {
@@ -15,7 +16,7 @@ export function PriceCell({ product }: { product: ProductListItem }) {
   const [error, setError] = useState<string | null>(null);
 
   const start = () => {
-    setValue(product.price.wholesale.toFixed(2).replace(".", ","));
+    setValue(decimalText(product.price.wholesale));
     setError(null);
     setEditing(true);
   };
@@ -41,7 +42,7 @@ export function PriceCell({ product }: { product: ProductListItem }) {
       {
         onSuccess: () => {
           setEditing(false);
-          flash(`Cena hurtowa ${product.name}: ${formatPln(wholesale, product.price.currency)}`);
+          flash(`Cena hurtowa ${product.name}: ${formatMoney(wholesale, product.price.currency)}`);
         },
         onError: (e) => setError(errorMessage(e)),
       },
@@ -66,7 +67,7 @@ export function PriceCell({ product }: { product: ProductListItem }) {
         aria-label={`Zmień cenę hurtową: ${product.name}`}
         className="group/price -mr-1 inline-flex min-h-10 items-center gap-1.5 px-1 tabular hover:bg-background md:min-h-0 md:py-1"
       >
-        {formatPln(product.price.wholesale, product.price.currency)}
+        {formatMoney(product.price.wholesale, product.price.currency)}
         {/* na ekranie dotykowym nie ma najechania — ołówek widoczny zawsze */}
         <Pencil aria-hidden className="size-3.5 text-ink-3 transition-opacity md:opacity-0 md:group-hover/price:opacity-100 md:group-focus-visible/price:opacity-100" strokeWidth={1.5} />
       </button>

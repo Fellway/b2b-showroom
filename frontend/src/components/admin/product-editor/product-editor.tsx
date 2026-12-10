@@ -4,7 +4,7 @@ import { plural } from "@/lib/admin/plural";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog";
 import { useFlash } from "@/components/admin/ui/flash";
@@ -35,6 +35,7 @@ import { ImagesSection } from "./images-section";
 import { StepNav, type Step } from "./step-nav";
 import { SpecificationSection } from "./specification-section";
 import { VariantsSection } from "./variants-section";
+import { useUnsavedWarning } from "@/lib/admin/use-unsaved-warning";
 
 const TRANSITIONS: Record<ProductStatus, { transition: StatusTransition; label: string; primary?: boolean }[]> = {
   DRAFT: [
@@ -74,15 +75,6 @@ function serverFieldErrors(error: unknown): DraftErrors {
     return { [FIELD_OF_CODE[error.code]]: errorMessage(error) } as DraftErrors;
   }
   return {};
-}
-
-function useUnsavedWarning(active: boolean) {
-  useEffect(() => {
-    if (!active) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [active]);
 }
 
 export function ProductEditor({ productId }: { productId?: string }) {

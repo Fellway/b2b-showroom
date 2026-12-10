@@ -34,10 +34,10 @@ import {
   type EmailTemplateSummary,
   type RenderedEmail,
 } from "@/lib/admin/email-templates";
+import { formatDateTime } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
-
-const dateTime = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("pl", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : "—";
+import { useUnsavedWarning } from "@/lib/admin/use-unsaved-warning";
+import { LanguageTabs } from "@/components/admin/ui/language-tabs";
 
 const BACK = { href: "/admin/emails", label: "E-maile" };
 
@@ -108,7 +108,7 @@ function TemplateGroup({ title, templates }: { title: string; templates: EmailTe
                 </Td>
                 <Td className="hidden align-top text-ink-2 md:table-cell">{contentStatus(template)}</Td>
                 <Td className="tabular hidden align-top text-ink-2 lg:table-cell">
-                  {template.customized.length > 0 ? dateTime(template.updatedAt) : "—"}
+                  {template.customized.length > 0 ? formatDateTime(template.updatedAt) : "—"}
                 </Td>
               </Tr>
             );
@@ -232,13 +232,7 @@ function EditorForm({
     onError: (e) => setError(emailTemplateError(e)),
   });
 
-  // ostrzeżenie przed opuszczeniem strony z niezapisanymi zmianami
-  useEffect(() => {
-    if (dirtyLanguages.length === 0) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirtyLanguages.length]);
+  useUnsavedWarning(dirtyLanguages.length > 0);
 
   return (
     <>
@@ -283,26 +277,19 @@ function EditorForm({
         </div>
 
         {languages.length > 1 && (
-          <div role="tablist" aria-label="Język" className="flex flex-wrap gap-x-6 border-b border-line">
-            {languages.map((code) => (
-              <button
-                key={code}
-                type="button"
-                role="tab"
-                aria-selected={language === code}
-                onClick={() => setLanguage(code)}
-                className={cn(
-                  "-mb-px border-b-2 py-2.5 text-small",
-                  language === code ? "border-foreground font-medium" : "border-transparent text-ink-2 hover:text-foreground",
-                )}
-              >
-                {EMAIL_LANGUAGE_LABEL[code]}
+          <LanguageTabs
+            tabs={languages.map((code) => ({
+              code,
+              label: EMAIL_LANGUAGE_LABEL[code],
+              note: (
                 <span className="ml-1.5 font-normal text-ink-3">
                   · {isDirty(code) ? "niezapisane" : saved[code].customized ? "własna" : "wzór"}
                 </span>
-              </button>
-            ))}
-          </div>
+              ),
+            }))}
+            value={language}
+            onChange={setLanguage}
+          />
         )}
 
         <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-10">

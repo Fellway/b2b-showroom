@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { adminApi, ApiError } from "./api";
 import { errorMessage } from "./errors";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 import type { AdminRole } from "./session";
 
 export type AdminUser = {
@@ -21,9 +22,6 @@ export const ROLE_HINT: Record<AdminRole, string> = {
   ADMIN: "Pełny dostęp, łącznie z zarządzaniem kontami.",
   EDITOR: "Katalog, słowniki, zestawienia i statystyki — bez kont.",
 };
-
-export const PASSWORD_MIN = 12;
-export const PASSWORD_MAX = 128;
 
 export const usersKey = ["admin", "users"] as const;
 

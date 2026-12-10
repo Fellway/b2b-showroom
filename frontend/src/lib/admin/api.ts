@@ -1,6 +1,7 @@
 "use client";
 
 import { session } from "./session";
+import { retryAfterSeconds } from "@/lib/problem";
 
 /** Błąd API panelu w kształcie RFC 9457 + stabilny `code` (zob. errors.ts). */
 export class ApiError extends Error {
@@ -44,8 +45,7 @@ async function toError(response: Response): Promise<ApiError> {
   } catch {
     // brak ciała odpowiedzi
   }
-  const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
-  return new ApiError(response.status, problem.code, problem.detail, problem.errors ?? [], Number.isFinite(retryAfter) ? retryAfter : undefined);
+  return new ApiError(response.status, problem.code, problem.detail, problem.errors ?? [], retryAfterSeconds(response));
 }
 
 async function request<T>(path: string, init: RequestInit & { json?: Body } = {}): Promise<T> {

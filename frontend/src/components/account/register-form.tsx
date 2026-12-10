@@ -4,12 +4,13 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import { readProblem } from "@/lib/problem";
+import { readProblem, retryAfterSeconds } from "@/lib/problem";
 import { buyerAuthPost } from "@/lib/buyer/session";
 import { isSupportedCountry, toInternational } from "@/lib/phone";
 import type { CountryCode } from "libphonenumber-js/min";
 import { AccountColumn, CheckField, FormMessage, SelectField, SubmitButton, TextField, safeNext } from "./fields";
 import { PhoneField } from "./phone-field";
+import { isAcceptablePasswordLength, PASSWORD_MAX } from "@/lib/password";
 
 /** Rynki marki na początku listy, potem pozostałe kraje Europy (kolejność alfabetyczna w języku strony). */
 const PRIMARY_COUNTRIES = ["PL", "CZ", "SK", "UA"];
@@ -19,8 +20,6 @@ const OTHER_COUNTRIES = [
 ];
 const DEFAULT_COUNTRY: Record<string, string> = { pl: "PL", cs: "CZ", uk: "UA" };
 const COMPANY_COUNTRIES = new Set([...PRIMARY_COUNTRIES, ...OTHER_COUNTRIES]);
-const PASSWORD_MIN = 12;
-const PASSWORD_MAX = 128;
 
 type Form = {
   companyName: string;
@@ -115,8 +114,7 @@ export function RegisterForm({
     if (!form.contactName.trim()) found.contactName = required;
     if (!toInternational(phoneCountry, form.phone)) found.phone = t("register.errors.phone");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(form.email.trim())) found.email = t("register.errors.email");
-    const length = [...form.password].length;
-    if (length < PASSWORD_MIN || length > PASSWORD_MAX) found.password = t("register.errors.password");
+    if (!isAcceptablePasswordLength(form.password)) found.password = t("register.errors.password");
     if (!form.termsAccepted || !form.privacyAccepted) found.consent = t("register.errors.consent");
     return found;
   }
@@ -145,8 +143,7 @@ export function RegisterForm({
         return;
       }
       if (response.status === 429) {
-        const seconds = Number.parseInt(response.headers.get("Retry-After") ?? "60", 10);
-        setFormError(tErrors("rateLimited", { seconds: Number.isFinite(seconds) ? seconds : 60 }));
+        setFormError(tErrors("rateLimited", { seconds: retryAfterSeconds(response) ?? 60 }));
         return;
       }
       const problem = await readProblem(response);
