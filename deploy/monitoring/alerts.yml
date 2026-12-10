@@ -78,6 +78,14 @@ groups:
         annotations:
           summary: "Na serwerze zostało mniej niż 10% wolnej pamięci RAM"
 
+      - alert: BrakMetrykPamieciSerwera
+        # pamięć serwera zapisuje deploy/monitoring/host-metrics.sh z crona — bez niej alert powyżej milczy
+        expr: absent_over_time(node_memory_MemTotal_bytes[15m]) and on() count_over_time(up{service="backend"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Brak metryk pamięci serwera od 15 minut"
+          description: "Sprawdź cron /etc/cron.d/showroom-host-metrics i plik /var/lib/showroom/textfile/host.prom."
+
       - alert: PelnaPamiecJvm
         # pule bez limitu (max = -1) pomijamy w mianowniku
         expr: |

@@ -15,7 +15,8 @@ logi kontenerów (maskowanie IP/e-mail) ─┘                       └─► a
 | Źródło | Co | Skąd |
 |---|---|---|
 | Backend | zapytania HTTP (liczba, status, czasy wg progów 100 ms / 300 ms / 1 s / 3 s), JVM, pula połączeń Hikari, czas generowania PDF (`showroom_linesheet_pdf_render_seconds`) | Spring Boot Actuator + Micrometer, `/actuator/prometheus` co 60 s |
-| Serwer | CPU, obciążenie, pamięć, dysk, sieć | eksporter `prometheus.exporter.unix` w Alloy (`/proc`, `/sys`, `/` tylko do odczytu) |
+| Serwer | CPU, dysk, sieć | eksporter `prometheus.exporter.unix` w Alloy (`/proc`, `/sys`, `/` tylko do odczytu) |
+| Serwer | pamięć RAM, obciążenie (`node_memory_*`, `node_load*`) | [`host-metrics.sh`](../deploy/monitoring/host-metrics.sh) z crona na serwerze → kolektor `textfile` w Alloy (niżej: „Mikrus / LXC”) |
 | Logi | Caddy, frontend, backend, PostgreSQL | gniazdo Dockera (kontenery projektu `showroom`) |
 | Dostępność z zewnątrz | czy strona odpowiada | Grafana Cloud → Testing & synthetics (konfiguracja w UI, niżej) |
 
@@ -48,10 +49,23 @@ histogramów, pobieranie co 60 s. Zużycie widać w Grafana Cloud → Billing / 
    GRAFANA_CLOUD_LOKI_USER=654321
    GRAFANA_CLOUD_API_KEY=glc_...
    ```
-6. `docker compose up -d` (Compose czyta `COMPOSE_PROFILES` z `.env`) i `docker compose logs -f alloy` — błędy
+6. Pamięć serwera (cron, raz na serwerze — skrypt aktualizuje się sam przy każdym wdrożeniu):
+   ```bash
+   echo '* * * * * root /opt/showroom/deploy/monitoring/host-metrics.sh' > /etc/cron.d/showroom-host-metrics
+   ```
+7. `docker compose up -d` (Compose czyta `COMPOSE_PROFILES` z `.env`) i `docker compose logs -f alloy` — błędy
    uwierzytelnienia albo łączności z Grafana Cloud widać od razu. Na Mikrusie sprawdź połączenia wychodzące
    (serwer ma tylko IPv6 na wejściu; wyjście do Grafana Cloud musi działać).
-7. Grafana → **Explore**: metryka `up{service="backend"}` = 1, logi `{service="backend"}`.
+8. Grafana → **Explore**: metryka `up{service="backend"}` = 1, `node_memory_MemTotal_bytes` = pamięć serwera (4 GB na Mikrusie 3.5), logi `{service="backend"}`.
+
+### Mikrus / LXC — dlaczego pamięć z crona
+
+Na Mikrusie serwer jest kontenerem LXC, a `/proc/meminfo`, `/proc/loadavg` (i `diskstats`) podaje **lxcfs według grupy
+procesów, która je czyta**. Alloy w swoim kontenerze widziałby więc własny limit (256 MB) zamiast 4 GB serwera —
+wykres pamięci i alert „mało pamięci” byłyby bezużyteczne. Dlatego `host-metrics.sh` czyta te pliki na serwerze
+(cron, co minutę) i zapisuje `/var/lib/showroom/textfile/host.prom` z metrykami o nazwach jak w node_exporter;
+Alloy czyta katalog kolektorem `textfile`, a kolektorów `meminfo`, `loadavg` i `diskstats` nie uruchamia. CPU, dysk
+i sieć z `/proc/stat` i `statfs` są poprawne. Gdy cron przestanie działać, odpala się alert `BrakMetrykPamieciSerwera`.
 
 ## Dashboard
 
@@ -67,7 +81,8 @@ Full” — szczegóły serwera (na Mikrusie/LXC część paneli może być pust
 
 Reguły: [`deploy/monitoring/alerts.yml`](../deploy/monitoring/alerts.yml) (format Prometheus, sprawdzany w CI przez
 `promtool`). Wgranie: Grafana → Alerting → Alert rules → **Import to Grafana-managed rules** (albo
-`mimirtool rules load`). Powiadomienia: Alerting → **Contact points** (e-mail) i Notification policies.
+`mimirtool rules load`). 2026-12-10 wgrane jako reguły Grafany w folderze „Showroom” (API
+`/api/convert/prometheus/config/v1/rules/Showroom`); po zmianie pliku wgraj grupę ponownie tą samą drogą. Powiadomienia: Alerting → **Contact points** (e-mail) i Notification policies.
 
 | Alert | Kiedy |
 |---|---|
@@ -76,8 +91,9 @@ Reguły: [`deploy/monitoring/alerts.yml`](../deploy/monitoring/alerts.yml) (form
 | DuzoBledow5xx | > 5% odpowiedzi 5xx przez 10 min (przy ruchu) |
 | WolneOdpowiedzi | > 10% zapytań API wolniejszych niż 1 s przez 15 min (bez PDF) |
 | WolneGenerowaniePdf | średnio > 10 s na PDF |
-| KonczySieMiejsceNaDysku / DyskPrawiePelny | < 20% / < 8% wolnego miejsca (Mikrus: 10 GB) |
+| KonczySieMiejsceNaDysku / DyskPrawiePelny | < 20% / < 8% wolnego miejsca (Mikrus 3.5: 40 GB) |
 | MaloPamieciNaSerwerze | < 10% wolnej pamięci RAM przez 10 min |
+| BrakMetrykPamieciSerwera | 15 min bez metryk pamięci serwera (cron `host-metrics.sh`) |
 | PelnaPamiecJvm | sterta JVM > 90% przez 15 min |
 | BrakPolaczenZBaza | zapytania czekają na połączenie z bazą 5 min |
 
