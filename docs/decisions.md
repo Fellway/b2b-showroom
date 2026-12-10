@@ -349,3 +349,20 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   konflikcie zasad wygrywa czytelność i prostota, a wyjątek opisujemy w komentarzu albo w decyzji.
 - **Źródła:** R. C. Martin (*Clean Code*, SOLID), M. Fowler (*Refactoring*, reguła trzech), AWS Prescriptive Guidance
   (hexagonal architecture) — lista w `docs/coding-guidelines.md`.
+
+## D36. Uwagi z testów: teksty bez „—”, adres modelu z nazwy, oznaczenia pól *(użytkownik, 2026-12-10)*
+- **Bez myślnika „—” w tekstach dla ludzi** (interfejs w 4 językach, panel, e-maile, PDF): zdradza teksty pisane
+  przez AI. Zamiast niego kropka i nowe zdanie, dwukropek, przecinek albo nawias; w tytułach i tematach e-maili
+  „|” (np. „Potwierdź adres e-mail | Fabian's Style B2B”); pusta wartość w tabelach to „-”. Komentarze w kodzie
+  mogą go zawierać. Zakresy liczb zostają z półpauzą („36–46”).
+- **Adres modelu w katalogu z nazwy:** formularz nie ma pola adresu. Serwer tworzy go z polskiej nazwy
+  (`ProductSlug`, bez znaków diakrytycznych); powtórzona nazwa dostaje kolejny numer (`-2`, `-3`…, użytkownik).
+  Przy zmianie danych modelu adres zostaje, żeby linki, które kupcy już mają, działały. API nadal przyjmuje
+  jawny `slug` (np. przy imporcie).
+- **Pola formularzy oznaczone słowem** „wymagane” / „opcjonalne” (`Field requirement`), tłumaczenia modelu są
+  opcjonalne (bez nich katalog pokazuje tekst polski).
+- **Po zalogowaniu kupiec wraca do katalogu** (albo na stronę z `?next`), nie do „Mojego konta”.
+- **Metryka e-maili** `showroom.mail.sent` (szablon, wynik) w Grafanie z alertem `BledyWysylkiEmaili` (D29).
+- **Odłożone:** automatyczne tłumaczenia (wymagają zewnętrznej usługi, np. DeepL API Free, decyzja użytkownika).
+  Nadawca e-maili z domeny marki wymaga własnej domeny uwierzytelnionej w Brevo (SPF/DKIM); do tego czasu Brevo
+  podmienia adres nadawcy z darmowej skrzynki na swój (`…@…brevosend.com`), a wiadomości trafiają do spamu.

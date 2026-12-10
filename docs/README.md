@@ -9,7 +9,7 @@ budują zestawienie wariantów i pobierają PDF z cenami hurtowymi i kodami EAN;
 |---|---|
 | Od czego zacząć, zasady pracy, konwencje kodu, bezpieczeństwo (czytane automatycznie przez Claude Code) | [`../CLAUDE.md`](../CLAUDE.md) |
 | Jak pisać kod: heksagonalna, KISS, DRY, SOLID, czysty kod, lista kontrolna | [coding-guidelines.md](coding-guidelines.md) |
-| **Dlaczego** coś jest zrobione tak, a nie inaczej | [decisions.md](decisions.md) — rejestr decyzji D1–D35 |
+| **Dlaczego** coś jest zrobione tak, a nie inaczej | [decisions.md](decisions.md) — rejestr decyzji D1–D36 |
 | Jak części systemu współpracują, przepływy (zestawienie PDF, sesja panelu, zdjęcia, zgoda) | [architecture.md](architecture.md) |
 | Jak uruchomić, przetestować, pułapki środowiska | [development.md](development.md) |
 | Wdrożenie na serwer, aktualizacja, kopie zapasowe, odtwarzanie | [deployment.md](deployment.md) |

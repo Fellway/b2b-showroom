@@ -77,6 +77,26 @@ class ProductManagementServiceTest {
     }
 
     @Test
+    void generatesAddressFromNameAndNumbersRepeatedNames() {
+        ProductId first = products.create(CatalogTestData.details(shirts.id(), null, "LS-1"));
+        ProductId second = products.create(CatalogTestData.details(shirts.id(), null, "LS-2"));
+        ProductId third = products.create(CatalogTestData.details(shirts.id(), null, "LS-3"));
+
+        assertThat(repositories.products.get(first).slug()).isEqualTo("koszula-lniana");
+        assertThat(repositories.products.get(second).slug()).isEqualTo("koszula-lniana-2");
+        assertThat(repositories.products.get(third).slug()).isEqualTo("koszula-lniana-3");
+    }
+
+    @Test
+    void updateWithoutAddressKeepsTheCurrentOne() {
+        ProductId id = products.create(CatalogTestData.details(shirts.id(), null, "LS-1"));
+
+        products.update(id, 0, CatalogTestData.details(shirts.id(), null, "LS-1"));
+
+        assertThat(repositories.products.get(id).slug()).isEqualTo("koszula-lniana");
+    }
+
+    @Test
     void rejectsUnknownCategoryAndTakenSlugOrStyleCode() {
         products.create(CatalogTestData.details(shirts.id(), "koszula", "LS-1"));
 

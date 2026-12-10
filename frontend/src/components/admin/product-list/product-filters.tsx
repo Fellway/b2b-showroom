@@ -59,7 +59,7 @@ export function ProductFilters({
           <option value="">Wszystkie kategorie</option>
           {(categories.data ?? []).map((category) => (
             <option key={category.id} value={category.id}>
-              {category.parentId ? "— " : ""}
+              {category.parentId ? "· " : ""}
               {categoryName(category)}
             </option>
           ))}

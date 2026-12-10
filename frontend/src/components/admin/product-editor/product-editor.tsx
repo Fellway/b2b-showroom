@@ -59,8 +59,8 @@ const STATUS_DONE: Record<StatusTransition, string> = {
 
 /** Kody błędów API, które dotyczą konkretnego pola formularza danych. */
 const FIELD_OF_CODE: Record<string, keyof DraftErrors> = {
-  "catalog.product.slug-taken": "slug",
-  "catalog.product.slug": "slug",
+  "catalog.product.slug-taken": "name",
+  "catalog.product.slug": "name",
   "catalog.product.style-code-taken": "styleCode",
   "catalog.product.style-code": "styleCode",
   "i18n.default-language-required": "name",
@@ -359,7 +359,7 @@ function NewProductEditor() {
     try {
       const { id } = await adminApi.post<{ id: string }>("/products", toPayload(draft));
       void client.invalidateQueries({ queryKey: productListKey });
-      flash("Utworzono model — dodaj kolory, rozmiary i zdjęcia");
+      flash("Utworzono model. Dodaj kolory, rozmiary i zdjęcia");
       router.replace(`/admin/products/${id}#warianty`);
     } catch (error) {
       setServerErrors(serverFieldErrors(error));
@@ -387,14 +387,14 @@ function NewProductEditor() {
           <section id="warianty-info" className="border-t border-line py-10">
             <h2 className="text-body font-medium">Kolory, rozmiary i zdjęcia</h2>
             <p className="mt-1 max-w-[70ch] text-ink-3">
-              Dostępne po utworzeniu modelu — najpierw zapisz dane, potem dodasz warianty z kodami EAN i wgrasz zdjęcia.
+              Dostępne po utworzeniu modelu. Najpierw zapisz dane, potem dodasz warianty z kodami EAN i wgrasz zdjęcia.
             </p>
           </section>
         </div>
       </div>
       <SaveBar
         form="product-form"
-        message={formError ?? "Model powstanie jako szkic — opublikujesz go po dodaniu rozmiarów."}
+        message={formError ?? "Model powstanie jako szkic. Opublikujesz go po dodaniu rozmiarów."}
         error={Boolean(formError)}
         saving={saving}
         primaryLabel="Utwórz model"

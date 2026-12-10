@@ -1,5 +1,7 @@
 package pl.wizytowka.identity.adapter.out.mail;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -22,18 +24,25 @@ import java.util.concurrent.Executors;
  *
  * <p>Gdy {@code showroom.mail.enabled=false} (dev), wersja tekstowa wiadomości trafia do logu — razem z linkiem
  * z tokenem, dlatego ten tryb jest wyłącznie lokalny.</p>
+ *
+ * <p>Metryka {@code showroom.mail.sent} (Grafana, D29): liczba wiadomości według szablonu i wyniku
+ * ({@code sent}, {@code failed}, {@code disabled}), bez adresów i treści.</p>
  */
 @Component
 class MailTransport {
 
     private static final Logger log = LoggerFactory.getLogger(MailTransport.class);
 
+    static final String METRIC = "showroom.mail.sent";
+
     private final MailProperties properties;
     private final JavaMailSender sender;
+    private final MeterRegistry meters;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
-    MailTransport(MailProperties properties, ObjectProvider<JavaMailSender> sender) {
+    MailTransport(MailProperties properties, ObjectProvider<JavaMailSender> sender, MeterRegistry meters) {
         this.properties = properties;
+        this.meters = meters;
         this.sender = sender.getIfAvailable();
         if (properties.enabled() && this.sender == null) {
             throw new IllegalStateException("showroom.mail.enabled=true requires an SMTP server (spring.mail.host)");
@@ -47,9 +56,11 @@ class MailTransport {
         return properties.enabled();
     }
 
-    void send(String to, RenderedEmail email) {
+    /** @param template nazwa szablonu do metryki, np. {@code verify_email} albo {@code test} */
+    void send(String to, RenderedEmail email, String template) {
         if (!properties.enabled()) {
             log.info("[e-mail disabled] to={} subject=\"{}\"\n{}", to, email.subject(), email.text());
+            count(template, "disabled");
             return;
         }
         executor.submit(() -> {
@@ -61,11 +72,22 @@ class MailTransport {
                 helper.setSubject(email.subject());
                 helper.setText(email.text(), email.html());
                 sender.send(message);
+                count(template, "sent");
             } catch (MessagingException | RuntimeException e) {
                 // nie logujemy adresu odbiorcy ani treści (link z tokenem)
                 log.warn("Sending transactional e-mail failed: {}", e.getMessage());
+                count(template, "failed");
             }
         });
+    }
+
+    private void count(String template, String outcome) {
+        Counter.builder(METRIC)
+                .description("Transactional e-mails by template and outcome")
+                .tag("template", template)
+                .tag("outcome", outcome)
+                .register(meters)
+                .increment();
     }
 
     @PreDestroy

@@ -68,9 +68,6 @@ export type TranslationDraft = { name: string; description: string; careInstruct
 
 export type ProductDraft = {
   categoryId: string;
-  slug: string;
-  /** dopóki administrator nie edytuje adresu ręcznie, wynika on z polskiej nazwy */
-  slugTouched: boolean;
   styleCode: string;
   wholesale: string;
   featured: boolean;
@@ -83,8 +80,6 @@ const EMPTY_TRANSLATION: TranslationDraft = { name: "", description: "", careIns
 export function emptyDraft(): ProductDraft {
   return {
     categoryId: "",
-    slug: "",
-    slugTouched: false,
     styleCode: "",
     wholesale: "",
     featured: false,
@@ -96,8 +91,6 @@ export function emptyDraft(): ProductDraft {
 export function draftFrom(product: AdminProduct): ProductDraft {
   return {
     categoryId: product.categoryId,
-    slug: product.slug,
-    slugTouched: true,
     styleCode: product.styleCode,
     wholesale: decimalText(product.price.wholesale),
     featured: product.featured,
@@ -120,25 +113,21 @@ export function draftFrom(product: AdminProduct): ProductDraft {
   };
 }
 
-/** Porównanie bez pola technicznego `slugTouched`. */
 export function sameDraft(a: ProductDraft, b: ProductDraft) {
-  const strip = (draft: ProductDraft) => JSON.stringify({ ...draft, slugTouched: undefined });
-  return strip(a) === strip(b);
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 export const isTranslationFilled = (t: TranslationDraft) => t.name.trim() !== "";
 
-export type DraftErrors = Partial<Record<"categoryId" | "name" | "slug" | "styleCode" | "wholesale" | "sortOrder", string>> & {
+export type DraftErrors = Partial<Record<"categoryId" | "name" | "styleCode" | "wholesale" | "sortOrder", string>> & {
   translations?: Partial<Record<Language, string>>;
 };
 
-const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function validateDraft(draft: ProductDraft): DraftErrors {
   const errors: DraftErrors = {};
   if (!draft.categoryId) errors.categoryId = "Wybierz kategorię.";
   if (!draft.translations.pl.name.trim()) errors.name = "Podaj nazwę po polsku.";
-  if (!SLUG_PATTERN.test(draft.slug)) errors.slug = "Adres: małe litery, cyfry i pojedyncze myślniki.";
   if (!draft.styleCode.trim()) errors.styleCode = "Podaj kod modelu.";
   if (parseMoney(draft.wholesale) === null) errors.wholesale = "Podaj cenę większą od zera, np. 149,00.";
   if (!/^\d{1,6}$/.test(draft.sortOrder.trim())) errors.sortOrder = "Liczba całkowita, 0 lub więcej.";
@@ -146,7 +135,7 @@ export function validateDraft(draft: ProductDraft): DraftErrors {
     const t = draft.translations[language];
     const hasOther = t.description.trim() || t.careInstructions.trim();
     if (hasOther && !t.name.trim()) {
-      errors.translations = { ...errors.translations, [language]: "Uzupełnij nazwę — bez niej tłumaczenie nie zostanie zapisane." };
+      errors.translations = { ...errors.translations, [language]: "Uzupełnij nazwę. Bez niej tłumaczenie nie zostanie zapisane." };
     }
   }
   return errors;
@@ -174,7 +163,8 @@ export function toPayload(draft: ProductDraft, version?: number) {
   );
   return {
     categoryId: draft.categoryId,
-    slug: draft.slug,
+    // adresu nie wysyłamy: nadaje go serwer z polskiej nazwy (powtórzona nazwa dostaje -2, -3…), a przy zmianie
+    // danych zostaje dotychczasowy, żeby linki kupców się nie psuły
     styleCode: draft.styleCode.trim().toUpperCase(),
     wholesalePrice: parseMoney(draft.wholesale),
     currency: "PLN",
@@ -187,20 +177,6 @@ export function toPayload(draft: ProductDraft, version?: number) {
 
 // ------------------------------------------------------------------ pomocnicze
 
-const POLISH: Record<string, string> = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
-
-/** Adres URL z nazwy: polskie znaki transliterowane, reszta diakrytyków usunięta, myślniki zamiast spacji. */
-export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[ąćęłńóśźż]/g, (ch) => POLISH[ch] ?? ch)
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 160)
-    .replace(/-+$/g, "");
-}
 
 /** GTIN-8/12/13/14 z cyfrą kontrolną GS1 (ta sama reguła co w domenie backendu). */
 export function isValidGtin(value: string) {

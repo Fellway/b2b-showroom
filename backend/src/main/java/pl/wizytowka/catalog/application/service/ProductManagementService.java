@@ -16,6 +16,7 @@ import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.ProductSpecification;
 import pl.wizytowka.catalog.domain.ProductImage;
 import pl.wizytowka.catalog.domain.SizeId;
+import pl.wizytowka.catalog.domain.ProductSlug;
 import pl.wizytowka.catalog.domain.Sku;
 import pl.wizytowka.catalog.domain.StoredImage;
 import pl.wizytowka.catalog.domain.VariantId;
@@ -53,7 +54,9 @@ class ProductManagementService implements ManageProductsUseCase {
     }
 
     @Override
-    public ProductId create(ProductDetails details) {
+    public ProductId create(ProductDetails requested) {
+        ProductDetails details = requested.slug() != null ? requested
+                : requested.withSlug(uniqueSlug(ProductSlug.fromName(requested.baseName()), null));
         validateDetails(details, null);
         Product product = Product.create(details);
         products.save(product);
@@ -61,9 +64,11 @@ class ProductManagementService implements ManageProductsUseCase {
     }
 
     @Override
-    public void update(ProductId id, long expectedVersion, ProductDetails details) {
+    public void update(ProductId id, long expectedVersion, ProductDetails requested) {
         Product product = load(id);
         Versions.require(expectedVersion, product.version());
+        // bez podanego adresu zostaje dotychczasowy — zmiana nazwy nie psuje linków, które kupcy już mają
+        ProductDetails details = requested.slug() != null ? requested : requested.withSlug(product.slug());
         validateDetails(details, id);
         product.updateDetails(details);
         products.save(product);
@@ -165,6 +170,15 @@ class ProductManagementService implements ManageProductsUseCase {
             throw new ResourceConflictException("catalog.product.style-code-taken",
                     "Style code is already used by another product");
         }
+    }
+
+    /** Pierwszy wolny adres: {@code base}, potem {@code base-2}, {@code base-3}… */
+    private String uniqueSlug(String base, ProductId self) {
+        String candidate = base;
+        for (int number = 2; products.existsBySlug(candidate, self); number++) {
+            candidate = ProductSlug.numbered(base, number);
+        }
+        return candidate;
     }
 
     private void requireColorExists(ColorId colorId) {

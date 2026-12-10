@@ -14,7 +14,7 @@ logi kontenerów (maskowanie IP/e-mail) ─┘                       └─► a
 
 | Źródło | Co | Skąd |
 |---|---|---|
-| Backend | zapytania HTTP (liczba, status, czasy wg progów 100 ms / 300 ms / 1 s / 3 s), JVM, pula połączeń Hikari, czas generowania PDF (`showroom_linesheet_pdf_render_seconds`) | Spring Boot Actuator + Micrometer, `/actuator/prometheus` co 60 s |
+| Backend | zapytania HTTP (liczba, status, czasy wg progów 100 ms / 300 ms / 1 s / 3 s), JVM, pula połączeń Hikari, czas generowania PDF (`showroom_linesheet_pdf_render_seconds`), e-maile do kupców (`showroom_mail_sent_total` według szablonu i wyniku: `sent`, `failed`, `disabled`) | Spring Boot Actuator + Micrometer, `/actuator/prometheus` co 60 s |
 | Serwer | CPU, dysk, sieć | eksporter `prometheus.exporter.unix` w Alloy (`/proc`, `/sys`, `/` tylko do odczytu) |
 | Serwer | pamięć RAM, obciążenie (`node_memory_*`, `node_load*`) | [`host-metrics.sh`](../deploy/monitoring/host-metrics.sh) z crona na serwerze → kolektor `textfile` w Alloy (niżej: „Mikrus / LXC”) |
 | Logi | Caddy, frontend, backend, PostgreSQL | gniazdo Dockera (kontenery projektu `showroom`) |
@@ -72,7 +72,8 @@ i sieć z `/proc/stat` i `statfs` są poprawne. Gdy cron przestanie działać, o
 Grafana → Dashboards → **New → Import** → wgraj [`deploy/monitoring/dashboard-showroom.json`](../deploy/monitoring/dashboard-showroom.json),
 wybierz źródła danych Prometheus i Loki stacka. Panele: stan backendu, zapytania na minutę, błędy 5xx, wolne miejsce
 na dysku, sterta JVM, zapytania wg wyniku, odsetek szybkich odpowiedzi, najczęstsze endpointy, zestawienia PDF
-(liczba i czas), pamięć i połączenia z bazą, CPU/RAM/dysk serwera, błędy w logach.
+(liczba i czas), pamięć i połączenia z bazą, CPU/RAM/dysk serwera, błędy w logach, e-maile do kupców
+(24 h według szablonu i wyniku, wykres wysłanych i błędów).
 
 Dodatkowo z biblioteki Grafany (Import → ID): **4701** „JVM (Micrometer)” — szczegóły JVM, **1860** „Node Exporter
 Full” — szczegóły serwera (na Mikrusie/LXC część paneli może być pusta).
@@ -94,6 +95,7 @@ Reguły: [`deploy/monitoring/alerts.yml`](../deploy/monitoring/alerts.yml) (form
 | KonczySieMiejsceNaDysku / DyskPrawiePelny | < 20% / < 8% wolnego miejsca (Mikrus 3.5: 40 GB) |
 | MaloPamieciNaSerwerze | < 10% wolnej pamięci RAM przez 10 min |
 | BrakMetrykPamieciSerwera | 15 min bez metryk pamięci serwera (cron `host-metrics.sh`) |
+| BledyWysylkiEmaili | co najmniej jeden e-mail do kupca nie przeszedł przez SMTP w ciągu 15 min |
 | PelnaPamiecJvm | sterta JVM > 90% przez 15 min |
 | BrakPolaczenZBaza | zapytania czekają na połączenie z bazą 5 min |
 

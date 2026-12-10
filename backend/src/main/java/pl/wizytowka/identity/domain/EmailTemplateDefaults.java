@@ -17,7 +17,7 @@ public final class EmailTemplateDefaults {
 
     static {
         put(EmailTemplateKind.VERIFY_EMAIL, CatalogLanguage.PL, new EmailContent(
-                "Potwierdź adres e-mail — {brand} B2B",
+                "Potwierdź adres e-mail | {brand} B2B",
                 "Potwierdź adres e-mail",
                 """
                 Dzień dobry,
@@ -31,7 +31,7 @@ public final class EmailTemplateDefaults {
                 """
                 Link jest ważny przez {validity}. Jeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość."""));
         put(EmailTemplateKind.VERIFY_EMAIL, CatalogLanguage.EN, new EmailContent(
-                "Confirm your e-mail address — {brand} B2B",
+                "Confirm your e-mail address | {brand} B2B",
                 "Confirm your e-mail address",
                 """
                 Hello,
@@ -45,7 +45,7 @@ public final class EmailTemplateDefaults {
                 """
                 The link is valid for {validity}. If you did not create this account, please ignore this message."""));
         put(EmailTemplateKind.VERIFY_EMAIL, CatalogLanguage.CS, new EmailContent(
-                "Potvrďte e-mailovou adresu — {brand} B2B",
+                "Potvrďte e-mailovou adresu | {brand} B2B",
                 "Potvrďte e-mailovou adresu",
                 """
                 Dobrý den,
@@ -59,7 +59,7 @@ public final class EmailTemplateDefaults {
                 """
                 Odkaz je platný {validity}. Pokud jste účet nezakládali vy, tuto zprávu ignorujte."""));
         put(EmailTemplateKind.VERIFY_EMAIL, CatalogLanguage.UK, new EmailContent(
-                "Підтвердьте адресу електронної пошти — {brand} B2B",
+                "Підтвердьте адресу електронної пошти | {brand} B2B",
                 "Підтвердьте адресу електронної пошти",
                 """
                 Добрий день,
@@ -124,7 +124,7 @@ public final class EmailTemplateDefaults {
                 просто проігноруйте цей лист."""));
 
         put(EmailTemplateKind.ACCOUNT_APPROVED, CatalogLanguage.PL, new EmailContent(
-                "Konto zaakceptowane — {brand} B2B",
+                "Konto zaakceptowane | {brand} B2B",
                 "Twoje konto jest aktywne",
                 """
                 Dzień dobry,
@@ -135,7 +135,7 @@ public final class EmailTemplateDefaults {
                 """
                 W razie pytań skontaktuj się ze swoim opiekunem handlowym."""));
         put(EmailTemplateKind.ACCOUNT_APPROVED, CatalogLanguage.EN, new EmailContent(
-                "Account approved — {brand} B2B",
+                "Account approved | {brand} B2B",
                 "Your account is active",
                 """
                 Hello,
@@ -146,7 +146,7 @@ public final class EmailTemplateDefaults {
                 """
                 If you have any questions, please contact your sales representative."""));
         put(EmailTemplateKind.ACCOUNT_APPROVED, CatalogLanguage.CS, new EmailContent(
-                "Účet schválen — {brand} B2B",
+                "Účet schválen | {brand} B2B",
                 "Váš účet je aktivní",
                 """
                 Dobrý den,
@@ -157,7 +157,7 @@ public final class EmailTemplateDefaults {
                 """
                 S případnými dotazy se obraťte na svého obchodního zástupce."""));
         put(EmailTemplateKind.ACCOUNT_APPROVED, CatalogLanguage.UK, new EmailContent(
-                "Обліковий запис схвалено — {brand} B2B",
+                "Обліковий запис схвалено | {brand} B2B",
                 "Ваш обліковий запис активний",
                 """
                 Добрий день,
@@ -169,7 +169,7 @@ public final class EmailTemplateDefaults {
                 Якщо у вас виникнуть запитання, зверніться до свого менеджера."""));
 
         put(EmailTemplateKind.ACCOUNT_REJECTED, CatalogLanguage.PL, new EmailContent(
-                "Wniosek o konto — {brand} B2B",
+                "Wniosek o konto | {brand} B2B",
                 "Wniosek o konto",
                 """
                 Dzień dobry,
@@ -178,10 +178,10 @@ public final class EmailTemplateDefaults {
                 w showroomie hurtowym.""",
                 "Przejdź do showroomu",
                 """
-                Jeśli uważasz, że to pomyłka, skontaktuj się z nami — dane kontaktowe znajdziesz na stronie \
+                Jeśli uważasz, że to pomyłka, skontaktuj się z nami. Dane kontaktowe znajdziesz na stronie \
                 showroomu."""));
         put(EmailTemplateKind.ACCOUNT_REJECTED, CatalogLanguage.EN, new EmailContent(
-                "Your account application — {brand} B2B",
+                "Your account application | {brand} B2B",
                 "Your account application",
                 """
                 Hello,
@@ -190,10 +190,10 @@ public final class EmailTemplateDefaults {
                 a wholesale showroom account at this time.""",
                 "Visit the showroom",
                 """
-                If you believe this is a mistake, please contact us — you will find our contact details \
+                If you believe this is a mistake, please contact us. You will find our contact details \
                 in the showroom."""));
         put(EmailTemplateKind.ACCOUNT_REJECTED, CatalogLanguage.CS, new EmailContent(
-                "Žádost o účet — {brand} B2B",
+                "Žádost o účet | {brand} B2B",
                 "Žádost o účet",
                 """
                 Dobrý den,
@@ -202,9 +202,9 @@ public final class EmailTemplateDefaults {
                 ve velkoobchodním showroomu.""",
                 "Přejít do showroomu",
                 """
-                Pokud se domníváte, že jde o omyl, kontaktujte nás — kontaktní údaje najdete v showroomu."""));
+                Pokud se domníváte, že jde o omyl, kontaktujte nás. Kontaktní údaje najdete v showroomu."""));
         put(EmailTemplateKind.ACCOUNT_REJECTED, CatalogLanguage.UK, new EmailContent(
-                "Заявка на обліковий запис — {brand} B2B",
+                "Заявка на обліковий запис | {brand} B2B",
                 "Заявка на обліковий запис",
                 """
                 Добрий день,
@@ -213,10 +213,10 @@ public final class EmailTemplateDefaults {
                 запис в оптовому шоурумі.""",
                 "Перейти до шоуруму",
                 """
-                Якщо ви вважаєте, що це помилка, зв’яжіться з нами — контактні дані є в шоурумі."""));
+                Якщо ви вважаєте, що це помилка, зв’яжіться з нами. Контактні дані є в шоурумі."""));
 
         put(EmailTemplateKind.PASSWORD_RESET, CatalogLanguage.PL, new EmailContent(
-                "Ustaw nowe hasło — {brand} B2B",
+                "Ustaw nowe hasło | {brand} B2B",
                 "Ustaw nowe hasło",
                 """
                 Dzień dobry,
@@ -226,9 +226,9 @@ public final class EmailTemplateDefaults {
                 "Ustaw nowe hasło",
                 """
                 Link jest ważny przez {validity} i można go użyć tylko raz. Jeśli to nie Ty, zignoruj tę \
-                wiadomość — hasło pozostanie bez zmian."""));
+                wiadomość. Hasło pozostanie bez zmian."""));
         put(EmailTemplateKind.PASSWORD_RESET, CatalogLanguage.EN, new EmailContent(
-                "Set a new password — {brand} B2B",
+                "Set a new password | {brand} B2B",
                 "Set a new password",
                 """
                 Hello,
@@ -238,9 +238,9 @@ public final class EmailTemplateDefaults {
                 "Set a new password",
                 """
                 The link is valid for {validity} and can be used only once. If this was not you, please ignore \
-                this message — your password will stay the same."""));
+                this message. Your password will stay the same."""));
         put(EmailTemplateKind.PASSWORD_RESET, CatalogLanguage.CS, new EmailContent(
-                "Nastavte si nové heslo — {brand} B2B",
+                "Nastavte si nové heslo | {brand} B2B",
                 "Nastavte si nové heslo",
                 """
                 Dobrý den,
@@ -250,9 +250,9 @@ public final class EmailTemplateDefaults {
                 "Nastavit nové heslo",
                 """
                 Odkaz je platný {validity} a lze jej použít pouze jednou. Pokud jste to nebyli vy, tuto zprávu \
-                ignorujte — heslo zůstane beze změny."""));
+                ignorujte. Heslo zůstane beze změny."""));
         put(EmailTemplateKind.PASSWORD_RESET, CatalogLanguage.UK, new EmailContent(
-                "Встановіть новий пароль — {brand} B2B",
+                "Встановіть новий пароль | {brand} B2B",
                 "Встановіть новий пароль",
                 """
                 Добрий день,
@@ -262,10 +262,10 @@ public final class EmailTemplateDefaults {
                 "Встановити новий пароль",
                 """
                 Посилання дійсне протягом {validity}, і його можна використати лише один раз. Якщо це були \
-                не ви, проігноруйте цей лист — пароль залишиться без змін."""));
+                не ви, проігноруйте цей лист. Пароль залишиться без змін."""));
 
         put(EmailTemplateKind.ACCOUNT_DELETED, CatalogLanguage.PL, new EmailContent(
-                "Konto usunięte — {brand} B2B",
+                "Konto usunięte | {brand} B2B",
                 "Konto zostało usunięte",
                 """
                 Dzień dobry,
@@ -277,7 +277,7 @@ public final class EmailTemplateDefaults {
                 "Przejdź do showroomu",
                 null));
         put(EmailTemplateKind.ACCOUNT_DELETED, CatalogLanguage.EN, new EmailContent(
-                "Account deleted — {brand} B2B",
+                "Account deleted | {brand} B2B",
                 "Your account has been deleted",
                 """
                 Hello,
@@ -290,7 +290,7 @@ public final class EmailTemplateDefaults {
                 "Visit the showroom",
                 null));
         put(EmailTemplateKind.ACCOUNT_DELETED, CatalogLanguage.CS, new EmailContent(
-                "Účet smazán — {brand} B2B",
+                "Účet smazán | {brand} B2B",
                 "Váš účet byl smazán",
                 """
                 Dobrý den,
@@ -302,7 +302,7 @@ public final class EmailTemplateDefaults {
                 "Přejít do showroomu",
                 null));
         put(EmailTemplateKind.ACCOUNT_DELETED, CatalogLanguage.UK, new EmailContent(
-                "Обліковий запис видалено — {brand} B2B",
+                "Обліковий запис видалено | {brand} B2B",
                 "Ваш обліковий запис видалено",
                 """
                 Добрий день,
@@ -315,13 +315,13 @@ public final class EmailTemplateDefaults {
                 null));
 
         put(EmailTemplateKind.STAFF_PENDING_BUYER, CatalogLanguage.PL, new EmailContent(
-                "Nowy wniosek o konto kupca — {brand} B2B",
+                "Nowy wniosek o konto kupca | {brand} B2B",
                 "Nowy wniosek o konto kupca",
                 """
                 Kupiec potwierdził adres e-mail i czeka na akceptację konta w showroomie hurtowym {brand}.""",
                 "Sprawdź wniosek w panelu",
                 """
-                Dane kupca zobaczysz po zalogowaniu do panelu — celowo nie ma ich w tej wiadomości."""));
+                Dane kupca zobaczysz po zalogowaniu do panelu. Celowo nie ma ich w tej wiadomości."""));
 
         for (EmailTemplateKind kind : EmailTemplateKind.values()) {
             for (CatalogLanguage language : kind.languages()) {

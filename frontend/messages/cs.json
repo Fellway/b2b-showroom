@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Fabian's Style — velkoobchodní katalog",
+    "title": "Fabian's Style | velkoobchodní katalog",
     "description": "Velkoobchodní katalog dámské módy Fabian's Style. Autorský design, šito v Polsku. Velkoobchodní ceny a kódy EAN pro registrované odběratele."
   },
   "site": {
@@ -14,7 +14,7 @@
     "demoNotice": "Ukázkový katalog: produkty, ceny a kódy EAN jsou ilustrativní.",
     "footer": {
       "contactTitle": "Obchodní kontakt",
-      "contactLead": "Zavolejte nebo napište — připravíme podmínky spolupráce, termíny dodání a vzorky.",
+      "contactLead": "Zavolejte nebo napište. Připravíme podmínky spolupráce, termíny dodání a vzorky.",
       "social": "Značka na sociálních sítích",
       "rights": "© {year} Fabian's Style"
     },
@@ -52,7 +52,7 @@
     "pricesLocked": "Ceny po přihlášení",
     "gate": {
       "title": "Velkoobchodní ceny vidí registrovaní odběratelé",
-      "lead": "Založte si firemní účet — po ověření uvidíte velkoobchodní ceny a kódy EAN a připravíte si PDF přehled.",
+      "lead": "Založte si firemní účet. Po ověření uvidíte velkoobchodní ceny a kódy EAN a připravíte si PDF přehled.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     }
@@ -107,7 +107,7 @@
     "limit": "Výběr může obsahovat nejvýše {max} položek.",
     "form": {
       "title": "PDF přehled",
-      "lead": "V záhlaví PDF budou údaje vaší firmy z účtu — obchodní zástupce uvidí, kdo nabídku připravil.",
+      "lead": "V záhlaví PDF budou údaje vaší firmy z účtu. Obchodní zástupce uvidí, kdo nabídku připravil.",
       "company": "Firma",
       "contactName": "Kontaktní osoba",
       "email": "E-mail",
@@ -158,7 +158,7 @@
   "consent": {
     "title": "Soukromí v katalogu",
     "body": "S vaším souhlasem uložíme do prohlížeče náhodný identifikátor, abychom mohli počítat návštěvy a oblíbenost modelů. Bez souhlasu katalog funguje stejně a statistiky zůstávají zcela anonymní.",
-    "necessary": "Váš výběr a toto rozhodnutí si pamatujeme vždy — jen ve vašem zařízení.",
+    "necessary": "Váš výběr a toto rozhodnutí si pamatujeme vždy, jen ve vašem zařízení.",
     "grant": "Souhlasím",
     "deny": "Odmítám",
     "settings": "Nastavení soukromí",
@@ -178,7 +178,7 @@
     },
     "email": "E-mail",
     "password": "Heslo",
-    "passwordHint": "Alespoň 12 znaků — nejlépe několik slov, která si snadno zapamatujete.",
+    "passwordHint": "Alespoň 12 znaků, nejlépe několik slov, která si snadno zapamatujete.",
     "backToCatalog": "Zpět do katalogu",
     "login": {
       "title": "Přihlásit se",
@@ -190,7 +190,7 @@
       "register": "Založit firemní účet",
       "invalid": "Nesprávný e-mail nebo heslo.",
       "status": {
-        "PENDING_EMAIL": "Potvrďte e-mailovou adresu — poslali jsme vám odkaz.",
+        "PENDING_EMAIL": "Potvrďte e-mailovou adresu. Poslali jsme vám odkaz.",
         "PENDING_APPROVAL": "Vaše žádost čeká na schválení. Jakmile bude účet aktivní, pošleme vám e-mail.",
         "REJECTED": "Tento účet nemůžeme aktivovat. Kontaktujte obchodního zástupce.",
         "SUSPENDED": "Účet je pozastaven. Kontaktujte obchodního zástupce.",
@@ -201,7 +201,7 @@
     },
     "register": {
       "title": "Založit firemní účet",
-      "lead": "Velkoobchodní katalog je určen obchodům a firmám. Po potvrzení e-mailové adresy žádost posoudíme a účet aktivujeme — pak uvidíte velkoobchodní ceny a kódy EAN.",
+      "lead": "Velkoobchodní katalog je určen obchodům a firmám. Po potvrzení e-mailové adresy žádost posoudíme a účet aktivujeme. Pak uvidíte velkoobchodní ceny a kódy EAN.",
       "company": "Firma",
       "contact": "Kontaktní osoba",
       "access": "Přihlašovací údaje",
@@ -209,7 +209,7 @@
       "country": "Země",
       "countryPlaceholder": "Vyberte zemi",
       "taxId": "DIČ / VAT",
-      "taxIdHint": "V Polsku — 10místné NIP.",
+      "taxIdHint": "V Polsku: 10místné NIP.",
       "contactName": "Jméno a příjmení",
       "phone": "Telefon",
       "terms": "Přijímám <terms>obchodní podmínky</terms> velkoobchodního showroomu Fabian's Style.",
@@ -222,7 +222,7 @@
       "doneLead": "Na adresu {email} jsme poslali potvrzovací odkaz. Po potvrzení adresy předáme žádost našemu týmu.",
       "doneHint": "Nevidíte zprávu? Zkontrolujte složku spam nebo pošlete odkaz znovu.",
       "errors": {
-        "taxId": "Neplatné číslo — zkontrolujte DIČ / VAT a zemi.",
+        "taxId": "Neplatné číslo. Zkontrolujte DIČ / VAT a zemi.",
         "phone": "Zadejte platné telefonní číslo pro zvolenou zemi.",
         "password": "Heslo musí mít 12 až 128 znaků.",
         "email": "Zadejte platnou e-mailovou adresu.",
@@ -242,7 +242,7 @@
     },
     "reset": {
       "requestTitle": "Zapomněli jste heslo?",
-      "requestLead": "Zadejte e-mail účtu — pošleme odkaz pro nastavení nového hesla.",
+      "requestLead": "Zadejte e-mail účtu. Pošleme odkaz pro nastavení nového hesla.",
       "requestSubmit": "Poslat odkaz",
       "sent": "Pokud účet s touto adresou existuje, poslali jsme odkaz. Platí jednu hodinu.",
       "newTitle": "Nastavte nové heslo",
@@ -263,7 +263,7 @@
       "save": "Uložit",
       "saving": "Ukládání…",
       "saved": "Uloženo.",
-      "concurrent": "Údaje se mezitím změnily — obnovte stránku.",
+      "concurrent": "Údaje se mezitím změnily. Obnovte stránku.",
       "logout": "Odhlásit se",
       "password": {
         "title": "Změna hesla",
@@ -321,7 +321,7 @@
     "versionMeta": "Verze {number} · platí od {date}",
     "archived": "Toto je archivní verze dokumentu.",
     "seeCurrent": "Zobrazit platnou verzi",
-    "notTranslated": "Tato verze zatím není přeložena — zobrazujeme polské znění.",
+    "notTranslated": "Tato verze zatím není přeložena. Zobrazujeme polské znění.",
     "history": "Verze dokumentu",
     "versionLabel": "Verze {number}",
     "currentBadge": "platná",
@@ -331,7 +331,7 @@
       "lead": "Abyste i nadále viděli velkoobchodní ceny a mohli připravovat přehledy, seznamte se se změnami a přijměte novou verzi.",
       "leadFirst": "Abyste viděli velkoobchodní ceny a mohli připravovat přehledy, seznamte se s obchodními podmínkami a přijměte je.",
       "noticeTitle": "Aktualizovali jsme zásady ochrany osobních údajů",
-      "noticeLead": "Seznamte se s novou verzí — nemusíte nic přijímat.",
+      "noticeLead": "Seznamte se s novou verzí. Nemusíte nic přijímat.",
       "terms": "Obchodní podmínky",
       "privacy": "Zásady ochrany osobních údajů",
       "version": "verze {number}",
@@ -340,7 +340,7 @@
       "accept": "Přijímám",
       "acknowledge": "Rozumím",
       "accepting": "Ukládání…",
-      "outdated": "Mezitím jsme zveřejnili další verzi — zkontrolujte ji a přijměte znovu.",
+      "outdated": "Mezitím jsme zveřejnili další verzi. Zkontrolujte ji a přijměte znovu.",
       "error": "Přijetí se nepodařilo uložit. Zkuste to znovu.",
       "alternatives": "Nechcete přijmout? Můžete se <logout>odhlásit</logout> nebo v sekci <account>Můj účet</account> stáhnout svá data či smazat účet."
     },
@@ -349,7 +349,7 @@
       "text": "Aktualizovali jsme zásady ochrany osobních údajů (verze {number}).",
       "read": "Přečíst",
       "dismiss": "Rozumím",
-      "error": "Nepodařilo se uložit — zkuste to znovu."
+      "error": "Nepodařilo se uložit. Zkuste to znovu."
     }
   },
   "specs": {
@@ -358,7 +358,7 @@
     "measurements": "Rozměry modelu",
     "measurementsHint": "Rozměry hotového výrobku v cm, měřeno naplocho (obvod je přibližně dvojnásobek šířky).",
     "sizeChart": "Tabulka velikostí",
-    "sizeChartHint": "Tělesné míry v cm, pro které je velikost určena — {category}.",
+    "sizeChartHint": "Tělesné míry v cm, pro které je velikost určena: {category}.",
     "size": "Velikost",
     "fiber": {
       "COTTON": "bavlna",

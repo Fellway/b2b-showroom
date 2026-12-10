@@ -53,7 +53,7 @@ export function ImagesSection({ product }: { product: AdminProduct }) {
       title="Zdjęcia"
       description={
         product.images.length === 0
-          ? "Brak zdjęć — w katalogu pojawi się pusty podkład. Pierwsze zdjęcie jest okładką modelu."
+          ? "Brak zdjęć. W katalogu pojawi się pusty podkład. Pierwsze zdjęcie jest okładką modelu."
           : "Pierwsze zdjęcie jest okładką modelu. Zdjęcie przypisane do koloru pokazuje się po wybraniu tego koloru."
       }
     >

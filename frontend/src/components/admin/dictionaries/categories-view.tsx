@@ -87,7 +87,7 @@ export function CategoriesView() {
         ) : categories.isError ? (
           <ErrorState message={errorMessage(categories.error)} onRetry={() => categories.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState title="Nie ma jeszcze kategorii.">Każdy model należy do kategorii — dodaj pierwszą, np. „Sukienki”.</EmptyState>
+          <EmptyState title="Nie ma jeszcze kategorii.">Każdy model należy do kategorii. Dodaj pierwszą, np. „Sukienki”.</EmptyState>
         ) : (
           <Table>
             <thead>
@@ -255,7 +255,7 @@ function CategorySheet({ category, all, onClose }: { category: AdminCategory | n
           />
         }
       >
-        <Field label="Nazwa (polski — wymagana)" error={errors.name}>
+        <Field label="Nazwa (polski, wymagana)" error={errors.name}>
           <TextInput value={translations.pl.name} maxLength={120} onChange={(e) => setTranslation("pl", { name: e.target.value })} />
         </Field>
         <Field label="Opis (polski)" hint="Wyświetlany pod tytułem kategorii w katalogu.">
@@ -278,7 +278,7 @@ function CategorySheet({ category, all, onClose }: { category: AdminCategory | n
         </div>
         <Field label="Kategoria nadrzędna">
           <Select value={parentId} onChange={(e) => setParentId(e.target.value)}>
-            <option value="">— brak (kategoria główna)</option>
+            <option value="">brak (kategoria główna)</option>
             {parents.map(({ category: c, depth }) => (
               <option key={c.id} value={c.id}>
                 {"  ".repeat(depth * 2)}
@@ -293,7 +293,7 @@ function CategorySheet({ category, all, onClose }: { category: AdminCategory | n
           <FieldGroup
             key={code}
             title={LANGUAGE_LABEL[code]}
-            aside={!translations[code].name.trim() && <span className="text-meta text-ink-3">brak — katalog pokaże polski</span>}
+            aside={!translations[code].name.trim() && <span className="text-meta text-ink-3">brak, katalog pokaże polski</span>}
           >
             <Field label="Nazwa">
               <TextInput lang={code} value={translations[code].name} maxLength={120} onChange={(e) => setTranslation(code, { name: e.target.value })} />
@@ -319,7 +319,7 @@ function CategorySheet({ category, all, onClose }: { category: AdminCategory | n
           {remove.isError ? (
             <span className="text-danger">{errorMessage(remove.error)}</span>
           ) : category.productCount > 0 ? (
-            `Kategoria ma ${plural(category.productCount, "model", "modele", "modeli")} — usunięcie się nie powiedzie, dopóki ich nie przeniesiesz.`
+            `Kategoria ma ${plural(category.productCount, "model", "modele", "modeli")}. Usunięcie się nie powiedzie, dopóki ich nie przeniesiesz.`
           ) : (
             "Tej operacji nie można cofnąć."
           )}

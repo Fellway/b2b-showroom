@@ -85,7 +85,8 @@ public final class Product {
     private void applyDetails(ProductDetails details) {
         Objects.requireNonNull(details, "details");
         this.categoryId = details.categoryId();
-        this.slug = details.slug();
+        // adres nadaje warstwa aplikacji (unikalność wymaga repozytorium); bez niego model nie istnieje
+        this.slug = Objects.requireNonNull(details.slug(), "slug");
         this.styleCode = details.styleCode();
         this.pricing = details.pricing();
         this.featured = details.featured();

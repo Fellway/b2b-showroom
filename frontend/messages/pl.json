@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Fabian's Style — katalog hurtowy",
+    "title": "Fabian's Style | katalog hurtowy",
     "description": "Katalog hurtowy odzieży damskiej Fabian's Style. Autorski design, szyte w Polsce. Ceny hurtowe i kody EAN dla zarejestrowanych kupców."
   },
   "site": {
@@ -14,7 +14,7 @@
     "demoNotice": "Katalog demonstracyjny: produkty, ceny i kody EAN są przykładowe.",
     "footer": {
       "contactTitle": "Kontakt handlowy",
-      "contactLead": "Zadzwoń lub napisz — przygotujemy warunki współpracy, terminy dostaw i próbki.",
+      "contactLead": "Zadzwoń lub napisz. Przygotujemy warunki współpracy, terminy dostaw i próbki.",
       "social": "Marka w mediach społecznościowych",
       "rights": "© {year} Fabian's Style"
     },
@@ -52,7 +52,7 @@
     "pricesLocked": "Ceny po zalogowaniu",
     "gate": {
       "title": "Ceny hurtowe widzą zarejestrowani kupcy",
-      "lead": "Załóż konto firmowe — po weryfikacji zobaczysz ceny hurtowe i kody EAN oraz przygotujesz zestawienie PDF.",
+      "lead": "Załóż konto firmowe. Po weryfikacji zobaczysz ceny hurtowe i kody EAN oraz przygotujesz zestawienie PDF.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     }
@@ -107,7 +107,7 @@
     "limit": "Zestawienie może zawierać najwyżej {max} pozycji.",
     "form": {
       "title": "Zestawienie PDF",
-      "lead": "W nagłówku PDF pojawią się dane Twojej firmy z konta — opiekun handlowy zobaczy, kto przygotował ofertę.",
+      "lead": "W nagłówku PDF pojawią się dane Twojej firmy z konta. Opiekun handlowy zobaczy, kto przygotował ofertę.",
       "company": "Firma",
       "contactName": "Osoba kontaktowa",
       "email": "E-mail",
@@ -158,7 +158,7 @@
   "consent": {
     "title": "Prywatność w katalogu",
     "body": "Za Twoją zgodą zapisujemy w przeglądarce losowy identyfikator, żeby liczyć odwiedziny i popularność modeli. Bez zgody katalog działa tak samo, a statystyki są w pełni anonimowe.",
-    "necessary": "Twoje zestawienie i ten wybór pamiętamy zawsze — tylko na Twoim urządzeniu.",
+    "necessary": "Twoje zestawienie i ten wybór pamiętamy zawsze, tylko na Twoim urządzeniu.",
     "grant": "Akceptuję",
     "deny": "Odrzucam",
     "settings": "Ustawienia prywatności",
@@ -178,7 +178,7 @@
     },
     "email": "E-mail",
     "password": "Hasło",
-    "passwordHint": "Co najmniej 12 znaków — najlepiej kilka słów, które łatwo zapamiętać.",
+    "passwordHint": "Co najmniej 12 znaków, najlepiej kilka słów, które łatwo zapamiętać.",
     "backToCatalog": "Wróć do katalogu",
     "login": {
       "title": "Zaloguj się",
@@ -190,7 +190,7 @@
       "register": "Załóż konto firmowe",
       "invalid": "Nieprawidłowy e-mail lub hasło.",
       "status": {
-        "PENDING_EMAIL": "Potwierdź adres e-mail — wysłaliśmy link na Twoją skrzynkę.",
+        "PENDING_EMAIL": "Potwierdź adres e-mail. Wysłaliśmy link na Twoją skrzynkę.",
         "PENDING_APPROVAL": "Twój wniosek czeka na akceptację. Gdy konto zostanie aktywowane, wyślemy e-mail.",
         "REJECTED": "Nie możemy aktywować tego konta. Skontaktuj się z opiekunem handlowym.",
         "SUSPENDED": "Konto jest zawieszone. Skontaktuj się z opiekunem handlowym.",
@@ -201,7 +201,7 @@
     },
     "register": {
       "title": "Załóż konto firmowe",
-      "lead": "Katalog hurtowy jest dla sklepów i firm. Po potwierdzeniu adresu e-mail sprawdzimy wniosek i aktywujemy konto — wtedy zobaczysz ceny hurtowe i kody EAN.",
+      "lead": "Katalog hurtowy jest dla sklepów i firm. Po potwierdzeniu adresu e-mail sprawdzimy wniosek i aktywujemy konto. Wtedy zobaczysz ceny hurtowe i kody EAN.",
       "company": "Firma",
       "contact": "Osoba kontaktowa",
       "access": "Dane logowania",
@@ -209,11 +209,11 @@
       "country": "Kraj",
       "countryPlaceholder": "Wybierz kraj",
       "taxId": "NIP / numer VAT",
-      "taxIdHint": "W Polsce — 10 cyfr NIP.",
+      "taxIdHint": "W Polsce: 10 cyfr NIP.",
       "contactName": "Imię i nazwisko",
       "phone": "Telefon",
       "terms": "Akceptuję <terms>Regulamin</terms> showroomu hurtowego Fabian's Style.",
-      "privacy": "Zapoznałem(-am) się z <policy>Polityką prywatności</policy> — wiem, jak Fabian's Style przetwarza dane konta.",
+      "privacy": "Zapoznałem(-am) się z <policy>Polityką prywatności</policy>. Wiem, jak Fabian's Style przetwarza dane konta.",
       "submit": "Załóż konto",
       "submitting": "Wysyłanie…",
       "haveAccount": "Masz już konto?",
@@ -222,7 +222,7 @@
       "doneLead": "Wysłaliśmy link potwierdzający na adres {email}. Po potwierdzeniu adresu wniosek trafi do naszego zespołu.",
       "doneHint": "Nie widzisz wiadomości? Sprawdź folder spam albo wyślij link ponownie.",
       "errors": {
-        "taxId": "Nieprawidłowy numer — sprawdź NIP / numer VAT i kraj.",
+        "taxId": "Nieprawidłowy numer. Sprawdź NIP / numer VAT i kraj.",
         "phone": "Podaj poprawny numer telefonu dla wybranego kraju.",
         "password": "Hasło musi mieć od 12 do 128 znaków.",
         "email": "Podaj poprawny adres e-mail.",
@@ -242,7 +242,7 @@
     },
     "reset": {
       "requestTitle": "Nie pamiętasz hasła?",
-      "requestLead": "Podaj e-mail konta — wyślemy link do ustawienia nowego hasła.",
+      "requestLead": "Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła.",
       "requestSubmit": "Wyślij link",
       "sent": "Jeśli konto o tym adresie istnieje, wysłaliśmy link. Jest ważny przez godzinę.",
       "newTitle": "Ustaw nowe hasło",
@@ -263,7 +263,7 @@
       "save": "Zapisz",
       "saving": "Zapisywanie…",
       "saved": "Zapisano.",
-      "concurrent": "Dane zmieniły się w międzyczasie — odśwież stronę.",
+      "concurrent": "Dane zmieniły się w międzyczasie. Odśwież stronę.",
       "logout": "Wyloguj się",
       "password": {
         "title": "Zmiana hasła",
@@ -321,7 +321,7 @@
     "versionMeta": "Wersja {number} · obowiązuje od {date}",
     "archived": "To archiwalna wersja dokumentu.",
     "seeCurrent": "Zobacz obowiązującą wersję",
-    "notTranslated": "Ta wersja nie ma jeszcze tłumaczenia — pokazujemy treść po polsku.",
+    "notTranslated": "Ta wersja nie ma jeszcze tłumaczenia. Pokazujemy treść po polsku.",
     "history": "Wersje dokumentu",
     "versionLabel": "Wersja {number}",
     "currentBadge": "obowiązująca",
@@ -331,7 +331,7 @@
       "lead": "Aby dalej widzieć ceny hurtowe i przygotowywać zestawienia, zapoznaj się ze zmianami i zaakceptuj nową wersję.",
       "leadFirst": "Aby widzieć ceny hurtowe i przygotowywać zestawienia, zapoznaj się z regulaminem i go zaakceptuj.",
       "noticeTitle": "Zaktualizowaliśmy politykę prywatności",
-      "noticeLead": "Zapoznaj się z nową wersją — nie musisz niczego akceptować.",
+      "noticeLead": "Zapoznaj się z nową wersją. Nie musisz niczego akceptować.",
       "terms": "Regulamin",
       "privacy": "Polityka prywatności",
       "version": "wersja {number}",
@@ -340,7 +340,7 @@
       "accept": "Akceptuję",
       "acknowledge": "Rozumiem",
       "accepting": "Zapisywanie…",
-      "outdated": "W międzyczasie opublikowaliśmy kolejną wersję — sprawdź ją i zaakceptuj ponownie.",
+      "outdated": "W międzyczasie opublikowaliśmy kolejną wersję. Sprawdź ją i zaakceptuj ponownie.",
       "error": "Nie udało się zapisać akceptacji. Spróbuj ponownie.",
       "alternatives": "Nie chcesz akceptować? Możesz <logout>wylogować się</logout> albo w <account>Moim koncie</account> pobrać swoje dane lub usunąć konto."
     },
@@ -349,7 +349,7 @@
       "text": "Zaktualizowaliśmy politykę prywatności (wersja {number}).",
       "read": "Przeczytaj",
       "dismiss": "Rozumiem",
-      "error": "Nie udało się zapisać — spróbuj ponownie."
+      "error": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "specs": {
@@ -358,7 +358,7 @@
     "measurements": "Wymiary modelu",
     "measurementsHint": "Wymiary gotowego wyrobu w cm, mierzone na płasko (obwód to około dwukrotność szerokości).",
     "sizeChart": "Tabela rozmiarów",
-    "sizeChartHint": "Wymiary ciała w cm, dla których przeznaczony jest rozmiar — {category}.",
+    "sizeChartHint": "Wymiary ciała w cm, dla których przeznaczony jest rozmiar: {category}.",
     "size": "Rozmiar",
     "fiber": {
       "COTTON": "bawełna",

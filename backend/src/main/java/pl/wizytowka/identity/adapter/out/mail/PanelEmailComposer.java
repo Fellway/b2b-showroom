@@ -28,7 +28,7 @@ class PanelEmailComposer implements EmailComposer {
 
     @Override
     public void sendTest(String to, RenderedEmail email) {
-        transport.send(to, new RenderedEmail(TEST_PREFIX + email.subject(), email.html(), email.text()));
+        transport.send(to, new RenderedEmail(TEST_PREFIX + email.subject(), email.html(), email.text()), "test");
     }
 
     @Override

@@ -158,7 +158,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
     <Section
       id="specyfikacja"
       title="Specyfikacja"
-      description="Skład, symbole prania i wymiary gotowego modelu — kupcy widzą je na karcie produktu we wszystkich językach (tłumaczenia są automatyczne)."
+      description="Skład, symbole prania i wymiary gotowego modelu. Kupcy widzą je na karcie produktu we wszystkich językach (tłumaczenia są automatyczne)."
       actions={
         <Button onClick={() => void save()} disabled={!dirty || pending}>
           {pending ? "Zapisywanie…" : "Zapisz specyfikację"}
@@ -265,7 +265,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
 
         {/* symbole konserwacji */}
         <div className="border-t border-line pt-6">
-          <h3 className="text-small font-medium">Pielęgnacja — symbole</h3>
+          <h3 className="text-small font-medium">Pielęgnacja: symbole</h3>
           <p className="mt-1 text-meta text-ink-3">Jak na wszywce: po jednym symbolu z każdego rodzaju. Dodatkową uwagę wpiszesz w danych modelu.</p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {CARE_GROUP_ORDER.map((group) => {
@@ -283,7 +283,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
                         touch();
                       }}
                     >
-                      <option value="">— nie podano —</option>
+                      <option value="">nie podano</option>
                       {CARE_GROUPS[group].map((code) => (
                         <option key={code} value={code}>
                           {careLabel(group, code)}
@@ -301,7 +301,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
         <div className="border-t border-line pt-6">
           <h3 className="text-small font-medium">Wymiary gotowego modelu (cm)</h3>
           <p className="mt-1 text-meta text-ink-3">
-            Mierzone na płasko. Wiersze to rozmiary, w których model występuje — nowy rozmiar dodasz w kroku Kolory i rozmiary.
+            Mierzone na płasko. Wiersze to rozmiary, w których model występuje. Nowy rozmiar dodasz w kroku Kolory i rozmiary.
           </p>
           <fieldset className="mt-4">
             <legend className="sr-only">Wymiary w tabeli</legend>
@@ -331,7 +331,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
             </div>
           </fieldset>
           {sizes.length === 0 ? (
-            <p className="mt-4 text-small text-ink-3">Model nie ma jeszcze wariantów — dodaj rozmiary, aby wpisać wymiary.</p>
+            <p className="mt-4 text-small text-ink-3">Model nie ma jeszcze wariantów. Dodaj rozmiary, aby wpisać wymiary.</p>
           ) : columns.length === 0 ? (
             <p className="mt-4 text-small text-ink-3">Wybierz wymiary, które chcesz podać.</p>
           ) : (

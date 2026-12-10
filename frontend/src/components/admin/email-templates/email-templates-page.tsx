@@ -65,8 +65,8 @@ function Overview() {
       <PageHeader title="E-maile" />
       <PageBody>
         <p className="mb-8 max-w-[72ch] text-ink-2">
-          Wiadomości, które showroom wysyła automatycznie w sprawie kont kupców. Możesz zmienić ich treść w każdym języku —
-          układ, przycisk z linkiem i stopkę z danymi marki dodaje system. Język bez własnej treści używa wzoru.
+          Wiadomości, które showroom wysyła automatycznie w sprawie kont kupców. Możesz zmienić ich treść w każdym języku.
+          Układ, przycisk z linkiem i stopkę z danymi marki dodaje system. Język bez własnej treści używa wzoru.
         </p>
         {isPending ? (
           <LoadingRows rows={7} />
@@ -108,7 +108,7 @@ function TemplateGroup({ title, templates }: { title: string; templates: EmailTe
                 </Td>
                 <Td className="hidden align-top text-ink-2 md:table-cell">{contentStatus(template)}</Td>
                 <Td className="tabular hidden align-top text-ink-2 lg:table-cell">
-                  {template.customized.length > 0 ? formatDateTime(template.updatedAt) : "—"}
+                  {template.customized.length > 0 ? formatDateTime(template.updatedAt) : "-"}
                 </Td>
               </Tr>
             );
@@ -122,7 +122,7 @@ function TemplateGroup({ title, templates }: { title: string; templates: EmailTe
 function contentStatus(template: EmailTemplateSummary) {
   if (template.customized.length === 0) return "Wzór";
   if (template.customized.length === template.languages.length) return "Własna";
-  return `Własna: ${template.customized.map((code) => code.toUpperCase()).join(", ")} · pozostałe — wzór`;
+  return `Własna: ${template.customized.map((code) => code.toUpperCase()).join(", ")} · pozostałe: wzór`;
 }
 
 // ------------------------------------------------------------------ edytor
@@ -227,7 +227,7 @@ function EditorForm({
       flash(
         result.delivered
           ? `Wysłano wiadomość testową na ${result.recipient}`
-          : "Wysyłka e-maili jest wyłączona — wiadomość testowa trafiła tylko do logu serwera",
+          : "Wysyłka e-maili jest wyłączona. Wiadomość testowa trafiła tylko do logu serwera",
       ),
     onError: (e) => setError(emailTemplateError(e)),
   });
@@ -273,7 +273,7 @@ function EditorForm({
       <PageBody>
         <div className="mb-6 grid max-w-[80ch] gap-2 text-small text-ink-2">
           <p>{info.when}</p>
-          {!isAdmin && <p>Treść zmienia administrator — możesz ją przejrzeć i zobaczyć podgląd.</p>}
+          {!isAdmin && <p>Treść zmienia administrator. Możesz ją przejrzeć i zobaczyć podgląd.</p>}
         </div>
 
         {languages.length > 1 && (
@@ -301,10 +301,10 @@ function EditorForm({
             <Field label="Nagłówek" hint="Duży tytuł na górze wiadomości.">
               <TextInput maxLength={EMAIL_LIMITS.heading} value={content.heading} onChange={(e) => update({ heading: e.target.value })} />
             </Field>
-            <Field label="Treść" hint="Akapity oddziel pustą linią. Bez HTML-a — tekst zostanie pokazany dosłownie.">
+            <Field label="Treść" hint="Akapity oddziel pustą linią. Bez HTML-a. Tekst zostanie pokazany dosłownie.">
               <TextArea rows={9} maxLength={EMAIL_LIMITS.body} value={content.body} onChange={(e) => update({ body: e.target.value })} />
             </Field>
-            <Field label="Tekst przycisku" hint="Adres linku dodaje system — w potwierdzeniu adresu i resecie hasła z jednorazowym tokenem.">
+            <Field label="Tekst przycisku" hint="Adres linku dodaje system (w potwierdzeniu adresu i resecie hasła z jednorazowym tokenem).">
               <TextInput
                 maxLength={EMAIL_LIMITS.buttonLabel}
                 value={content.buttonLabel}
@@ -376,7 +376,7 @@ function Variables({ variables }: { variables: string[] }) {
       <ul className="mt-1.5 grid gap-1">
         {variables.map((variable) => (
           <li key={variable}>
-            <code className="bg-background px-1 text-foreground">{variable}</code> — {EMAIL_VARIABLE_INFO[variable] ?? variable}
+            <code className="bg-background px-1 text-foreground">{variable}</code>: {EMAIL_VARIABLE_INFO[variable] ?? variable}
           </li>
         ))}
       </ul>
@@ -434,7 +434,7 @@ function Preview({ kind, language, content }: { kind: EmailTemplateSlug; languag
       <div className="mt-3 border border-line">
         <div className="border-b border-line px-4 py-3">
           <p className="text-meta text-ink-3">Temat</p>
-          <p className="mt-0.5 truncate text-small font-medium">{rendered?.subject ?? "—"}</p>
+          <p className="mt-0.5 truncate text-small font-medium">{rendered?.subject ?? "-"}</p>
         </div>
         {error && (
           <p role="alert" className="border-b border-line px-4 py-3 text-small text-danger">

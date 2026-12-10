@@ -43,7 +43,7 @@ public final class AdminProductRequests {
      * (wartość z ostatniego odczytu produktu) — chroni przed nadpisaniem cudzych zmian.
      */
     public record ProductRequest(@NotNull UUID categoryId,
-                                 @NotBlank @Size(max = 160) String slug,
+                                 @Size(max = 160) String slug,
                                  @NotBlank @Size(max = 40) String styleCode,
                                  @NotNull BigDecimal wholesalePrice,
                                  @Pattern(regexp = "^[A-Z]{3}$", message = "must be an ISO 4217 currency code") String currency,

@@ -109,7 +109,7 @@ class TransactionalEmailAssembler {
         email.body().forEach(paragraph -> out.append(paragraph).append("\n\n"));
         out.append(email.buttonLabel()).append(":\n").append(link).append("\n\n");
         email.footnote().forEach(paragraph -> out.append(paragraph).append("\n\n"));
-        out.append("—\n").append(brand).append('\n');
+        out.append("-- \n").append(brand).append('\n');
         if (!contactLine.isEmpty()) {
             out.append(String.join("  ·  ", contactLine)).append('\n');
         }

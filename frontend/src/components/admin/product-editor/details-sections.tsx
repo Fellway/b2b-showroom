@@ -5,7 +5,6 @@ import { Checkbox, Field, NumberInput, Select, TextArea, TextInput } from "@/com
 import { LANGUAGE_LABEL, useCategories, type AdminCategory, type Language } from "@/lib/admin/dictionaries";
 import {
   isTranslationFilled,
-  slugify,
   type DraftErrors,
   type ProductDraft,
   type TranslationDraft,
@@ -26,30 +25,26 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
   const pl = draft.translations.pl;
 
   const setPl = (field: keyof TranslationDraft, value: string) =>
-    onChange((d) => {
-      const translations = { ...d.translations, pl: { ...d.translations.pl, [field]: value } };
-      // adres podąża za nazwą, dopóki administrator nie zmieni go ręcznie
-      return field === "name" && !d.slugTouched ? { ...d, translations, slug: slugify(value) } : { ...d, translations };
-    });
+    onChange((d) => ({ ...d, translations: { ...d.translations, pl: { ...d.translations.pl, [field]: value } } }));
 
   return (
-    <Section id="dane" title="Dane" description="Nazwa i opis po polsku są wzorcem dla tłumaczeń i językiem zapasowym katalogu.">
+    <Section id="dane" title="Dane" description="Nazwa i opis po polsku są wzorcem dla tłumaczeń i językiem zapasowym katalogu. Adres w katalogu powstaje z nazwy.">
       <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
-        <Field label="Nazwa (polski)" error={errors.name} className="md:col-span-2">
+        <Field label="Nazwa (polski)" requirement="required" error={errors.name} className="md:col-span-2">
           <TextInput value={pl.name} maxLength={200} onChange={(e) => setPl("name", e.target.value)} placeholder="np. Sukienka midi Klara" />
         </Field>
-        <Field label="Kategoria" error={errors.categoryId}>
+        <Field label="Kategoria" requirement="required" error={errors.categoryId}>
           <Select value={draft.categoryId} onChange={(e) => onChange((d) => ({ ...d, categoryId: e.target.value }))}>
             <option value="">Wybierz…</option>
             {orderedCategories(categories.data ?? []).map(({ category, depth }) => (
               <option key={category.id} value={category.id}>
-                {"— ".repeat(depth)}
+                {"· ".repeat(depth)}
                 {category.translations.pl?.name ?? category.slug}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Kod modelu" error={errors.styleCode} hint="Numer modelu z produkcji, np. FS-2601.">
+        <Field label="Kod modelu" requirement="required" error={errors.styleCode} hint="Numer modelu z produkcji, np. FS-2601.">
           <TextInput
             value={draft.styleCode}
             maxLength={40}
@@ -57,43 +52,21 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
             onChange={(e) => onChange((d) => ({ ...d, styleCode: e.target.value.toUpperCase() }))}
           />
         </Field>
-        <Field
-          label="Adres w katalogu"
-          error={errors.slug}
-          hint={`/p/${draft.slug || "…"}`}
-          className="md:col-span-2"
-          aside={
-            draft.slugTouched && pl.name ? (
-              <button
-                type="button"
-                className="text-meta underline underline-offset-4 hover:no-underline"
-                onClick={() => onChange((d) => ({ ...d, slug: slugify(d.translations.pl.name), slugTouched: false }))}
-              >
-                Utwórz z nazwy
-              </button>
-            ) : undefined
-          }
-        >
-          <TextInput
-            value={draft.slug}
-            maxLength={160}
-            onChange={(e) => onChange((d) => ({ ...d, slug: e.target.value.toLowerCase(), slugTouched: true }))}
-          />
-        </Field>
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-5 border-t border-line pt-6 md:grid-cols-3">
-        <Field label="Cena hurtowa netto (PLN)" error={errors.wholesale}>
+        <Field label="Cena hurtowa netto (PLN)" requirement="required" error={errors.wholesale}>
           <NumberInput value={draft.wholesale} placeholder="0,00" onChange={(e) => onChange((d) => ({ ...d, wholesale: e.target.value }))} />
         </Field>
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-5 border-t border-line pt-6 md:grid-cols-2">
-        <Field label="Opis (polski)" className="md:col-span-2">
+        <Field label="Opis (polski)" requirement="optional" className="md:col-span-2">
           <TextArea value={pl.description} maxLength={10000} rows={4} onChange={(e) => setPl("description", e.target.value)} />
         </Field>
         <Field
           label="Dodatkowa uwaga o pielęgnacji (polski)"
+          requirement="optional"
           hint="Np. „Prać na lewej stronie”. Skład i symbole prania ustawisz w kroku Specyfikacja."
           className="md:col-span-2"
         >
@@ -102,7 +75,7 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
       </div>
 
       <div className="mt-8 grid gap-x-4 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
-        <Field label="Kolejność" error={errors.sortOrder} hint="Niższa liczba = wyżej w katalogu.">
+        <Field label="Kolejność" requirement="optional" error={errors.sortOrder} hint="Niższa liczba = wyżej w katalogu. Domyślnie 0.">
           <NumberInput
             value={draft.sortOrder}
             className="w-28"
@@ -111,10 +84,12 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
           />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span className="text-meta text-ink-3">Wyróżnienie</span>
+          <span className="text-meta text-ink-3">
+            Wyróżnienie<span className="ml-1.5">· opcjonalne</span>
+          </span>
           <div className="flex h-10 items-center">
             <Checkbox
-              label="Wyróżniony — pokazuj na początku katalogu"
+              label="Wyróżniony (pokazuj na początku katalogu)"
               checked={draft.featured}
               onChange={(e) => onChange((d) => ({ ...d, featured: e.target.checked }))}
             />
@@ -148,8 +123,8 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
       title="Tłumaczenia"
       description={
         missing.length === 0
-          ? "Wszystkie języki uzupełnione."
-          : `Brak: ${missing.map((l) => LANGUAGE_LABEL[l].toLowerCase()).join(", ")}. Bez tłumaczenia katalog pokazuje tekst polski.`
+          ? "Opcjonalne. Wszystkie języki uzupełnione."
+          : `Opcjonalne. Brak: ${missing.map((l) => LANGUAGE_LABEL[l].toLowerCase()).join(", ")}. Bez tłumaczenia katalog pokazuje tekst polski.`
       }
     >
       <div role="tablist" aria-label="Język tłumaczenia" className="flex gap-1 border-b border-line">
@@ -187,15 +162,15 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
 
       <div role="tabpanel" className="mt-2">
         <div className="hidden grid-cols-2 gap-6 pt-4 text-meta text-ink-3 md:grid">
-          <span>Polski — wzorzec</span>
-          <span lang={target}>{LANGUAGE_LABEL[target]} — wklej tłumaczenie</span>
+          <span>Polski: wzorzec</span>
+          <span lang={target}>{LANGUAGE_LABEL[target]}: wklej tłumaczenie</span>
         </div>
         {rows.map((row) => (
           <div key={row.field} className="grid gap-x-6 gap-y-2 border-b border-line py-4 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <span className="text-meta text-ink-3">{row.label}</span>
               <p className={cn("whitespace-pre-line text-small", pl[row.field] ? "text-ink-2" : "text-ink-3")}>
-                {pl[row.field] || "— brak w języku polskim —"}
+                {pl[row.field] || "brak w języku polskim"}
               </p>
             </div>
             <Field label={<span className="md:sr-only">{`${row.label} (${LANGUAGE_LABEL[target].toLowerCase()})`}</span>}>

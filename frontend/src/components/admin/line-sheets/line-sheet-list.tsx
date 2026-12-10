@@ -35,7 +35,7 @@ export function LineSheetList() {
         ) : data.items.length === 0 ? (
           <EmptyState title="Nie ma jeszcze żadnych zestawień">
             Zestawienia pojawiają się tutaj, gdy zalogowany kupiec wybierze modele w katalogu i utworzy PDF. Każde to
-            potencjalne zamówienie — z danymi firmy z konta kupca.
+            potencjalne zamówienie, z danymi firmy z konta kupca.
           </EmptyState>
         ) : (
           <>
@@ -102,8 +102,8 @@ export function LineSheetList() {
                       </Link>
                     </Td>
                     <Td className="tabular whitespace-nowrap text-ink-2">{formatDateTime(sheet.createdAt)}</Td>
-                    <Td>{sheet.companyName ?? <span className="text-ink-3">—</span>}</Td>
-                    <Td>{sheet.contactName ?? <span className="text-ink-3">—</span>}</Td>
+                    <Td>{sheet.companyName ?? <span className="text-ink-3">-</span>}</Td>
+                    <Td>{sheet.contactName ?? <span className="text-ink-3">-</span>}</Td>
                     <Td>
                       {sheet.email || sheet.phone ? (
                         <div className="flex flex-col gap-0.5">

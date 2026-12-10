@@ -77,7 +77,7 @@ export function RepresentativesPage() {
                     {rep.id === defaultId && <span className="block text-meta text-ink-3">Domyślny w katalogu i zestawieniach</span>}
                   </Td>
                   <Td className="break-all text-ink-2">{rep.email}</Td>
-                  <Td className="tabular text-ink-2">{rep.phone ?? "—"}</Td>
+                  <Td className="tabular text-ink-2">{rep.phone ?? "-"}</Td>
                   <Td>
                     <ActiveLabel active={rep.active} />
                   </Td>
@@ -189,7 +189,7 @@ function RepresentativeSheet({ representative, onClose }: { representative: Repr
             className="w-28"
           />
         </Field>
-        <Checkbox label="Aktywny — widoczny dla kupców" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+        <Checkbox label="Aktywny (widoczny dla kupców)" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
         {error && (
           <p role="alert" className="text-danger">
             {error}

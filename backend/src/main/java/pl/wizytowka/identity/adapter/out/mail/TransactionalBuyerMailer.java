@@ -12,6 +12,7 @@ import pl.wizytowka.identity.domain.RenderedEmail;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * E-maile transakcyjne kont kupców (D23) z treścią edytowalną w panelu (D34). Treść to własna wersja marki albo
@@ -70,11 +71,16 @@ class TransactionalBuyerMailer implements BuyerMailer {
             return;
         }
         RenderedEmail email = compose(EmailTemplateKind.STAFF_PENDING_BUYER, CatalogLanguage.DEFAULT, null);
-        staffEmails.forEach(to -> transport.send(to, email));
+        staffEmails.forEach(to -> transport.send(to, email, metricName(EmailTemplateKind.STAFF_PENDING_BUYER)));
     }
 
     private void send(String to, EmailTemplateKind kind, CatalogLanguage language, String rawToken) {
-        transport.send(to, compose(kind, language, rawToken));
+        transport.send(to, compose(kind, language, rawToken), metricName(kind));
+    }
+
+    /** Nazwa szablonu w metryce {@code showroom.mail.sent}, np. {@code verify_email}. */
+    private static String metricName(EmailTemplateKind kind) {
+        return kind.name().toLowerCase(Locale.ROOT);
     }
 
     private RenderedEmail compose(EmailTemplateKind kind, CatalogLanguage language, String rawToken) {

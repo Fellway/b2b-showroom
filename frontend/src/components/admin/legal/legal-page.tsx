@@ -58,7 +58,7 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
       <PageHeader title="Dokumenty prawne" />
       <PageBody>
         <p className="mb-8 max-w-[72ch] text-ink-2">
-          Regulamin i polityka prywatności w czterech językach. Kupcy akceptują konkretną wersję — każda zmiana to nowa
+          Regulamin i polityka prywatności w czterech językach. Kupcy akceptują konkretną wersję. Każda zmiana to nowa
           wersja, a poprzednie zostają w historii. Nowa wersja regulaminu oznaczona jako istotna blokuje kupcom ceny
           i zestawienia, dopóki jej nie zaakceptują; o nowej polityce prywatności kupcy są tylko informowani.
         </p>
@@ -127,7 +127,7 @@ function DocumentBlock({ document, onEdit }: { document: LegalOverview; onEdit: 
       )}
       {document.draft && (
         <p className="mt-3 text-small text-ink-2">
-          Szkic utworzony {formatDateTime(document.draft.createdAt)} — niewidoczny dla kupców do czasu publikacji.
+          Szkic utworzony {formatDateTime(document.draft.createdAt)}. Niewidoczny dla kupców do czasu publikacji.
         </p>
       )}
       {document.published.length > 0 && (
@@ -152,7 +152,7 @@ function DocumentBlock({ document, onEdit }: { document: LegalOverview; onEdit: 
                   {document.type === "TERMS"
                     ? version.acceptanceRequired
                       ? "wymagana"
-                      : "poprawka redakcyjna — bez ponownej akceptacji"
+                      : "poprawka redakcyjna, bez ponownej akceptacji"
                     : "informacja dla kupców"}
                 </Td>
                 <Td>
@@ -289,7 +289,7 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
   return (
     <>
       <PageHeader
-        title={`${LEGAL_TYPE_LABEL[draft.type]} — szkic nowej wersji`}
+        title={`${LEGAL_TYPE_LABEL[draft.type]}: szkic nowej wersji`}
         meta={dirty ? "Niezapisane zmiany" : undefined}
         back={{ href: "/admin/legal", label: "Dokumenty prawne" }}
         actions={
@@ -334,7 +334,7 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
             <Field label="Tytuł">
               <TextInput maxLength={200} value={text.title} onChange={(e) => update({ title: e.target.value })} />
             </Field>
-            <Field label="Co się zmieniło" hint="Krótko, dla kupców — pokazywane przy akceptacji nowej wersji. Opcjonalne.">
+            <Field label="Co się zmieniło" hint="Krótko, dla kupców. Pokazywane przy akceptacji nowej wersji. Opcjonalne.">
               <TextArea rows={2} maxLength={1000} value={text.changeSummary ?? ""} onChange={(e) => update({ changeSummary: e.target.value })} />
             </Field>
             <Field
@@ -356,7 +356,7 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
           </div>
           <div className={cn("border-t border-line pt-5 xl:border-l xl:border-t-0 xl:pl-10 xl:pt-0", !preview && "hidden xl:block")}>
             <p className="text-meta text-ink-3">Podgląd</p>
-            <h2 className="mt-3 text-title font-medium">{text.title || "—"}</h2>
+            <h2 className="mt-3 text-title font-medium">{text.title || "-"}</h2>
             <LegalMarkdown source={text.body} className="mt-6 text-small" />
           </div>
         </div>
@@ -379,12 +379,12 @@ function DraftForm({ draft, onClose }: { draft: LegalVersion; onClose: () => voi
           <DialogDescription asChild>
             <div className="mt-2 grid gap-3 text-small text-ink-2">
               <p>
-                Wersja zacznie obowiązywać od razu we wszystkich językach. Po publikacji treści nie można już zmienić —
-                kolejna zmiana to kolejna wersja.
+                Wersja zacznie obowiązywać od razu we wszystkich językach. Po publikacji treści nie można już zmienić.
+                Kolejna zmiana to kolejna wersja.
               </p>
               {isTerms ? (
                 <Checkbox
-                  label="Zmiana istotna — kupcy muszą ją zaakceptować przed dostępem do cen i zestawień"
+                  label="Zmiana istotna: kupcy muszą ją zaakceptować przed dostępem do cen i zestawień"
                   checked={requireAcceptance}
                   onChange={(e) => setRequireAcceptance(e.target.checked)}
                 />

@@ -20,7 +20,7 @@ export type AdminUser = {
 export const ROLE_LABEL: Record<AdminRole, string> = { ADMIN: "Administrator", EDITOR: "Redaktor" };
 export const ROLE_HINT: Record<AdminRole, string> = {
   ADMIN: "Pełny dostęp, łącznie z zarządzaniem kontami.",
-  EDITOR: "Katalog, słowniki, zestawienia i statystyki — bez kont.",
+  EDITOR: "Katalog, słowniki, zestawienia i statystyki (bez kont).",
 };
 
 export const usersKey = ["admin", "users"] as const;
@@ -31,7 +31,7 @@ export const useAdminUsers = (enabled: boolean) =>
 const MESSAGES: Record<string, string> = {
   "identity.cannot-demote-self": "Nie możesz odebrać sobie roli administratora.",
   "identity.cannot-disable-self": "Nie możesz wyłączyć własnego konta.",
-  "identity.last-admin": "To ostatni aktywny administrator — najpierw nadaj tę rolę komuś innemu.",
+  "identity.last-admin": "To ostatni aktywny administrator. Najpierw nadaj tę rolę komuś innemu.",
   "identity.email-taken": "Konto z tym adresem e-mail już istnieje.",
   "identity.email": "Podaj poprawny adres e-mail.",
   "identity.display-name": "Podaj nazwę wyświetlaną (do 120 znaków).",

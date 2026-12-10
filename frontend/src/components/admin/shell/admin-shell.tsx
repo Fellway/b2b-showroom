@@ -104,7 +104,7 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
     <div className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[232px_1fr] lg:pb-0">
       {/* telefon / tablet: górny pasek */}
       <div className="flex h-14 items-center gap-3 border-b border-line bg-background px-5 lg:hidden">
-        <Link href="/admin/line-sheets" aria-label="Panel — zestawienia" className="shrink-0">
+        <Link href="/admin/line-sheets" aria-label="Panel: zestawienia" className="shrink-0">
           <Image src="/brand/fabians-style-logo.png" alt="Fabian's Style" width={866} height={191} className="h-5 w-auto" />
         </Link>
         <span className="text-meta text-ink-3">Panel</span>
@@ -122,7 +122,7 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
       {/* desktop: nawigacja boczna */}
       <aside className="hidden border-r border-line bg-background lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex h-(--header-height) items-center gap-3 border-b border-line px-6">
-          <Link href="/admin/products" aria-label="Panel — modele" className="shrink-0">
+          <Link href="/admin/products" aria-label="Panel: modele" className="shrink-0">
             <Image src="/brand/fabians-style-logo.png" alt="Fabian's Style" width={866} height={191} className="h-6 w-auto" />
           </Link>
           <span className="text-meta text-ink-3">Panel</span>

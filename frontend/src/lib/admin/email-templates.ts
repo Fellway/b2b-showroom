@@ -61,7 +61,7 @@ export const EMAIL_TEMPLATE_INFO: Record<EmailTemplateSlug, { title: string; whe
   },
   "account-exists": {
     title: "Konto już istnieje",
-    when: "Gdy ktoś rejestruje się na adres, który ma już konto — formularz tego nie zdradza, informujemy właściciela adresu.",
+    when: "Gdy ktoś rejestruje się na adres, który ma już konto. Formularz tego nie zdradza, informujemy właściciela adresu.",
   },
   "account-approved": { title: "Konto zaakceptowane", when: "Po akceptacji wniosku w sekcji „Kupcy”." },
   "account-rejected": { title: "Wniosek odrzucony", when: "Po odrzuceniu wniosku w sekcji „Kupcy”." },
@@ -120,8 +120,8 @@ const MESSAGES: Record<string, string> = {
   "identity.email-template.footnote": "Uwaga pod przyciskiem może mieć do 1500 znaków.",
   "identity.email-template.language": "Ten e-mail nie jest wysyłany w tym języku.",
   "identity.email-template.not-found": "Nie ma takiego e-maila.",
-  "data.concurrent-modification": "Ktoś inny zmienił ten e-mail w międzyczasie — odśwież stronę, aby zobaczyć aktualną treść.",
-  "request.rate-limited": "Za dużo wiadomości testowych w krótkim czasie — spróbuj za chwilę.",
+  "data.concurrent-modification": "Ktoś inny zmienił ten e-mail w międzyczasie. Odśwież stronę, aby zobaczyć aktualną treść.",
+  "request.rate-limited": "Za dużo wiadomości testowych w krótkim czasie. Spróbuj za chwilę.",
 };
 
 export function emailTemplateError(error: unknown) {

@@ -84,7 +84,7 @@ export function LineSheetDetailView({ id }: { id: string }) {
                   <Row label="Zgoda RODO">{sheet.privacyAcceptedAt && <span className="tabular">{formatDateTime(sheet.privacyAcceptedAt)}</span>}</Row>
                 </dl>
               ) : (
-                <p className="text-ink-2">Kupiec nie podał danych kontaktowych — zestawienie anonimowe.</p>
+                <p className="text-ink-2">Kupiec nie podał danych kontaktowych. Zestawienie anonimowe.</p>
               )}
               {sheet.buyerAccountId ? (
                 <Link
@@ -161,10 +161,10 @@ export function LineSheetDetailView({ id }: { id: string }) {
                       <Td className="tabular">{item.sizeCode}</Td>
                       <Td className="tabular select-all">{item.ean}</Td>
                       <Td className="tabular whitespace-nowrap text-ink-2">{item.sku}</Td>
-                      <Td numeric>{item.quantity ?? <span className="text-ink-3">—</span>}</Td>
+                      <Td numeric>{item.quantity ?? <span className="text-ink-3">-</span>}</Td>
                       <Td numeric>{money(item.wholesalePrice)}</Td>
                       <Td numeric>
-                        {item.quantity != null ? money(item.quantity * item.wholesalePrice) : <span className="text-ink-3">—</span>}
+                        {item.quantity != null ? money(item.quantity * item.wholesalePrice) : <span className="text-ink-3">-</span>}
                       </Td>
                     </Tr>
                   );
@@ -178,11 +178,11 @@ export function LineSheetDetailView({ id }: { id: string }) {
                       : "Razem"}
                   </Td>
                   <Td numeric className="font-medium">
-                    {withQuantity > 0 ? units : "—"}
+                    {withQuantity > 0 ? units : "-"}
                   </Td>
                   <Td />
                   <Td numeric className="font-medium">
-                    {sheet.wholesaleTotal != null ? money(sheet.wholesaleTotal) : "—"}
+                    {sheet.wholesaleTotal != null ? money(sheet.wholesaleTotal) : "-"}
                   </Td>
                 </tr>
               </tfoot>
@@ -208,7 +208,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="text-ink-3">{label}</dt>
-      <dd className="min-w-0">{children || <span className="text-ink-3">—</span>}</dd>
+      <dd className="min-w-0">{children || <span className="text-ink-3">-</span>}</dd>
     </>
   );
 }

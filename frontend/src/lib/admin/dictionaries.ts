@@ -45,5 +45,5 @@ export const useColors = () => useQuery({ queryKey: dictionaryKeys.colors, query
 
 export const useSizes = () => useQuery({ queryKey: dictionaryKeys.sizes, queryFn: () => adminApi.get<AdminSize[]>("/sizes") });
 
-export const categoryName = (category: AdminCategory | undefined) => category?.translations.pl?.name ?? category?.slug ?? "—";
-export const colorName = (color: AdminColor | undefined) => color?.names.pl ?? color?.code ?? "—";
+export const categoryName = (category: AdminCategory | undefined) => category?.translations.pl?.name ?? category?.slug ?? "-";
+export const colorName = (color: AdminColor | undefined) => color?.names.pl ?? color?.code ?? "-";
