@@ -146,12 +146,11 @@ class AdminProductControllerTest {
     void rejectsInvalidRequestWithFieldErrors() throws Exception {
         mvc.perform(post("/api/v1/admin/products").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"slug":"","styleCode":"X","wholesalePrice":10,
+                                {"slug":"Zły Adres","styleCode":"X","wholesalePrice":10,
                                  "currency":"pln","translations":{"pl":{"name":"A"}}}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("request.invalid"))
                 .andExpect(jsonPath("$.errors[?(@.field=='categoryId')]").exists())
-                .andExpect(jsonPath("$.errors[?(@.field=='slug')]").exists())
                 .andExpect(jsonPath("$.errors[?(@.field=='currency')]").exists());
 
         mvc.perform(post("/api/v1/admin/products").contentType(MediaType.APPLICATION_JSON)

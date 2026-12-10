@@ -59,8 +59,8 @@ const STATUS_DONE: Record<StatusTransition, string> = {
 
 /** Kody błędów API, które dotyczą konkretnego pola formularza danych. */
 const FIELD_OF_CODE: Record<string, keyof DraftErrors> = {
-  "catalog.product.slug-taken": "slug",
-  "catalog.product.slug": "slug",
+  "catalog.product.slug-taken": "name",
+  "catalog.product.slug": "name",
   "catalog.product.style-code-taken": "styleCode",
   "catalog.product.style-code": "styleCode",
   "i18n.default-language-required": "name",
