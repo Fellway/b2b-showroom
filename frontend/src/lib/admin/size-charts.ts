@@ -61,8 +61,8 @@ const MESSAGES: Record<string, string> = {
   "catalog.size-chart.rows": "Wpisz wartości dla co najmniej jednego rozmiaru.",
   "catalog.size-chart.range": "Zakres: wartość „do” nie może być mniejsza niż „od”.",
   "catalog.size-chart.value": "Wymiar musi być większy od 0 i nie większy niż 500 cm.",
-  "catalog.size-chart.exists": "Ta kategoria ma już tabelę — odśwież stronę.",
-  "data.concurrent-modification": "Ktoś inny zmienił tę tabelę — odśwież stronę.",
+  "catalog.size-chart.exists": "Ta kategoria ma już tabelę. Odśwież stronę.",
+  "data.concurrent-modification": "Ktoś inny zmienił tę tabelę. Odśwież stronę.",
 };
 
 export function sizeChartError(error: unknown) {

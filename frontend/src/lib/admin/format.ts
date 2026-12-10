@@ -7,7 +7,7 @@ const LOCALE = "pl-PL";
 const TIME_ZONE = "Europe/Warsaw";
 
 export const formatDateTime = (iso: string | null | undefined) =>
-  iso ? new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE }).format(new Date(iso)) : "—";
+  iso ? new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE }).format(new Date(iso)) : "-";
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: TIME_ZONE }).format(new Date(iso));

@@ -236,9 +236,9 @@ function BuyerSheet({ id, onClose }: { id: string | null; onClose: () => void })
 }
 
 const DECISION_FLASH: Record<BuyerDecision, string> = {
-  approve: "Konto zaakceptowane — kupiec dostał e-mail.",
-  reject: "Wniosek odrzucony — kupiec dostał e-mail.",
-  suspend: "Konto zawieszone — sesje kupca zakończone.",
+  approve: "Konto zaakceptowane. Kupiec dostał e-mail.",
+  reject: "Wniosek odrzucony. Kupiec dostał e-mail.",
+  suspend: "Konto zawieszone. Sesje kupca zakończone.",
   reactivate: "Konto przywrócone.",
 };
 
@@ -330,7 +330,7 @@ function BuyerDetails({ buyer, onDeleted }: { buyer: BuyerDetail; onDeleted: () 
 
           <Block title="Zgody i dokumenty">
             {buyer.consents.length === 0 ? (
-              <Row label="Rejestr">Brak — kupiec zaakceptuje regulamin przy logowaniu</Row>
+              <Row label="Rejestr">Brak (kupiec zaakceptuje regulamin przy logowaniu)</Row>
             ) : (
               buyer.consents.map((consent) => (
                 <Row
@@ -403,7 +403,7 @@ function BuyerDetails({ buyer, onDeleted }: { buyer: BuyerDetail; onDeleted: () 
         onConfirm={() => removal.mutate()}
         pending={removal.isPending}
       >
-        Konto i dane logowania zostaną trwale usunięte (np. na prośbę kupca — RODO). Wygenerowane zestawienia zostaną
+        Konto i dane logowania zostaną trwale usunięte (np. na prośbę kupca, RODO). Wygenerowane zestawienia zostaną
         w historii jako migawki. Tej operacji nie można cofnąć.
       </ConfirmDialog>
     </>

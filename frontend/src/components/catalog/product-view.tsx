@@ -305,7 +305,7 @@ export function ProductView({
                   <tr key={variant.id} className="border-t border-line">
                     <td className="py-1.5">{variant.size}</td>
                     <td className={cn("py-1.5", eanByVariant.has(variant.id) ? "select-all" : "text-ink-3")}>
-                      {eanByVariant.get(variant.id) ?? (pricingState.status === "anonymous" ? t("eanLocked") : "—")}
+                      {eanByVariant.get(variant.id) ?? (pricingState.status === "anonymous" ? t("eanLocked") : "-")}
                     </td>
                     <td className="py-1.5 text-ink-2">{variant.sku}</td>
                   </tr>

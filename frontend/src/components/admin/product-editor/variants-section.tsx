@@ -57,7 +57,7 @@ export function VariantsSection({ product }: { product: AdminProduct }) {
       title="Kolory i rozmiary"
       description={
         product.variants.length === 0
-          ? "Brak wariantów — model nie może zostać opublikowany bez przynajmniej jednego aktywnego rozmiaru."
+          ? "Brak wariantów. Model nie może zostać opublikowany bez przynajmniej jednego aktywnego rozmiaru."
           : `${plural(product.colors.length, "kolor", "kolory", "kolorów")} · ${activeCount} z ${product.variants.length} wariantów aktywnych.`
       }
     >

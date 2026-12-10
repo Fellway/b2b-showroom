@@ -184,7 +184,7 @@ function Totals({ summary }: { summary: AnalyticsSummary }) {
         ))}
       </dl>
       <p role="note" className="mt-4 max-w-3xl bg-well px-5 py-2 text-meta text-ink-2">
-        Unikalni odwiedzający to wyłącznie osoby, które zgodziły się na statystyki w banerze prywatności — rzeczywista
+        Unikalni odwiedzający to wyłącznie osoby, które zgodziły się na statystyki w banerze prywatności. Rzeczywista
         liczba odwiedzających jest wyższa. Odsłony i wybory osób bez zgody są liczone w pełni anonimowo.
       </p>
     </section>

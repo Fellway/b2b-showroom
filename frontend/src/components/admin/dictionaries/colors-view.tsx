@@ -41,7 +41,7 @@ export function ColorsView() {
         ) : colors.isError ? (
           <ErrorState message={errorMessage(colors.error)} onRetry={() => colors.refetch()} />
         ) : sorted.length === 0 ? (
-          <EmptyState title="Nie ma jeszcze kolorów.">Kolory to słownik wspólny dla modeli — nazwij je tak, jak widzi je kupiec, np. „Granat w kwiaty”.</EmptyState>
+          <EmptyState title="Nie ma jeszcze kolorów.">Kolory to słownik wspólny dla modeli. Nazwij je tak, jak widzi je kupiec, np. „Granat w kwiaty”.</EmptyState>
         ) : (
           <Table>
             <thead>
@@ -81,7 +81,7 @@ export function ColorsView() {
                   </Td>
                   <Td className="tabular text-ink-2">{color.code}</Td>
                   <Td className="text-meta text-ink-3">{missingText(missingLanguages(color.names))}</Td>
-                  <Td className="tabular text-meta text-ink-3">{color.hex ?? "—"}</Td>
+                  <Td className="tabular text-meta text-ink-3">{color.hex ?? "-"}</Td>
                   <Td numeric className="text-ink-2">
                     {color.productCount}
                   </Td>
@@ -184,7 +184,7 @@ function ColorSheet({ color, onClose }: { color: AdminColor | null; onClose: () 
         }
       >
         <div className="grid grid-cols-[1fr_120px] gap-4">
-          <Field label="Kod" error={errors.code} hint="Wewnętrzny, np. NAVY-02 — trafia do SKU.">
+          <Field label="Kod" error={errors.code} hint="Wewnętrzny, np. NAVY-02. Trafia do SKU.">
             <TextInput value={code} maxLength={40} onChange={(e) => setCode(e.target.value.toUpperCase())} />
           </Field>
           <Field label="Kolejność" error={errors.sortOrder}>
@@ -206,7 +206,7 @@ function ColorSheet({ color, onClose }: { color: AdminColor | null; onClose: () 
         {LANGUAGES.map((code) => (
           <Field
             key={code}
-            label={code === "pl" ? "Nazwa — polski (wymagana)" : `Nazwa — ${LANGUAGE_LABEL[code].toLowerCase()}`}
+            label={code === "pl" ? "Nazwa: polski (wymagana)" : `Nazwa: ${LANGUAGE_LABEL[code].toLowerCase()}`}
             error={code === "pl" ? errors.pl : undefined}
             aside={code !== "pl" && !names[code].trim() && <span className="text-meta text-ink-3">brak</span>}
           >
@@ -229,7 +229,7 @@ function ColorSheet({ color, onClose }: { color: AdminColor | null; onClose: () 
           {remove.isError ? (
             <span className="text-danger">{errorMessage(remove.error)}</span>
           ) : color.productCount > 0 ? (
-            `Kolor jest używany w ${color.productCount} modelach — usunięcie się nie powiedzie.`
+            `Kolor jest używany w ${color.productCount} modelach. Usunięcie się nie powiedzie.`
           ) : (
             "Tej operacji nie można cofnąć."
           )}

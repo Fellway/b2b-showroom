@@ -146,7 +146,7 @@ export function validateDraft(draft: ProductDraft): DraftErrors {
     const t = draft.translations[language];
     const hasOther = t.description.trim() || t.careInstructions.trim();
     if (hasOther && !t.name.trim()) {
-      errors.translations = { ...errors.translations, [language]: "Uzupełnij nazwę — bez niej tłumaczenie nie zostanie zapisane." };
+      errors.translations = { ...errors.translations, [language]: "Uzupełnij nazwę. Bez niej tłumaczenie nie zostanie zapisane." };
     }
   }
   return errors;

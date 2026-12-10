@@ -43,7 +43,7 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
             <option value="">Wybierz…</option>
             {orderedCategories(categories.data ?? []).map(({ category, depth }) => (
               <option key={category.id} value={category.id}>
-                {"— ".repeat(depth)}
+                {"· ".repeat(depth)}
                 {category.translations.pl?.name ?? category.slug}
               </option>
             ))}
@@ -114,7 +114,7 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
           <span className="text-meta text-ink-3">Wyróżnienie</span>
           <div className="flex h-10 items-center">
             <Checkbox
-              label="Wyróżniony — pokazuj na początku katalogu"
+              label="Wyróżniony (pokazuj na początku katalogu)"
               checked={draft.featured}
               onChange={(e) => onChange((d) => ({ ...d, featured: e.target.checked }))}
             />
@@ -187,15 +187,15 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
 
       <div role="tabpanel" className="mt-2">
         <div className="hidden grid-cols-2 gap-6 pt-4 text-meta text-ink-3 md:grid">
-          <span>Polski — wzorzec</span>
-          <span lang={target}>{LANGUAGE_LABEL[target]} — wklej tłumaczenie</span>
+          <span>Polski: wzorzec</span>
+          <span lang={target}>{LANGUAGE_LABEL[target]}: wklej tłumaczenie</span>
         </div>
         {rows.map((row) => (
           <div key={row.field} className="grid gap-x-6 gap-y-2 border-b border-line py-4 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <span className="text-meta text-ink-3">{row.label}</span>
               <p className={cn("whitespace-pre-line text-small", pl[row.field] ? "text-ink-2" : "text-ink-3")}>
-                {pl[row.field] || "— brak w języku polskim —"}
+                {pl[row.field] || "brak w języku polskim"}
               </p>
             </div>
             <Field label={<span className="md:sr-only">{`${row.label} (${LANGUAGE_LABEL[target].toLowerCase()})`}</span>}>

@@ -8,7 +8,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Fabian's Style — showroom hurtowy",
+    name: "Fabian's Style | showroom hurtowy",
     short_name: "Fabian's Style",
     description: "Kolekcja hurtowa Fabian's Style: katalog, ceny dla kupców i zestawienia PDF.",
     lang: "pl",

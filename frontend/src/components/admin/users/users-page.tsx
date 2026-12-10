@@ -142,7 +142,7 @@ function CreateUserSheet({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(open) => !open && onClose()}
       title="Nowe konto"
-      description="Przekaż hasło startowe osobie bezpiecznym kanałem — nie wysyłamy go e-mailem."
+      description="Przekaż hasło startowe osobie bezpiecznym kanałem. Nie wysyłamy go e-mailem."
       onSubmit={submit}
       footer={
         <>
@@ -209,7 +209,7 @@ function EditUserSheet({ user, self, onClose }: { user: AdminUser | null; self: 
     mutationFn: () => adminApi.post(`/users/${user!.id}/${user!.enabled ? "disable" : "enable"}`),
     onSuccess: async () => {
       await refresh();
-      flash(user!.enabled ? "Konto wyłączone — sesje tej osoby zostały zakończone" : "Konto włączone");
+      flash(user!.enabled ? "Konto wyłączone. Sesje tej osoby zostały zakończone" : "Konto włączone");
       onClose();
     },
     onError: fail,
@@ -220,7 +220,7 @@ function EditUserSheet({ user, self, onClose }: { user: AdminUser | null; self: 
     onSuccess: async () => {
       setPassword("");
       await refresh();
-      flash("Hasło zmienione — dotychczasowe sesje zakończone");
+      flash("Hasło zmienione. Dotychczasowe sesje zakończone");
     },
     onError: fail,
   });
@@ -273,7 +273,7 @@ function EditUserSheet({ user, self, onClose }: { user: AdminUser | null; self: 
         <p className="text-ink-2">
           {user?.enabled
             ? "Wyłączenie konta natychmiast kończy wszystkie sesje tej osoby. Konto można później włączyć ponownie."
-            : "Konto jest wyłączone — ta osoba nie może się zalogować."}
+            : "Konto jest wyłączone. Ta osoba nie może się zalogować."}
         </p>
         <div>
           <Button type="button" variant="secondary" disabled={self || toggle.isPending} onClick={() => toggle.mutate()}>

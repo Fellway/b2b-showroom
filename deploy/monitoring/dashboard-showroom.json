@@ -243,6 +243,37 @@
         { "refId": "A", "expr": "{instance=\"$instance\", service=~\"backend|frontend|caddy|postgres\"} |~ \"(?i)\\\\b(error|exception|fatal)\\\\b\"" }
       ],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "E-maile do kupców (24 h)",
+      "description": "Wiadomości transakcyjne według szablonu i wyniku: sent = przekazane do SMTP (Brevo), failed = błąd wysyłki, disabled = wysyłka wyłączona (tylko log).",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 38 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (template, outcome) (increase(showroom_mail_sent_total{instance=\"$instance\"}[24h]))", "format": "table", "instant": true }
+      ],
+      "fieldConfig": { "defaults": { "decimals": 0 }, "overrides": [] },
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "Value": "wiadomości", "template": "szablon", "outcome": "wynik" } } }
+      ],
+      "options": { "sortBy": [{ "displayName": "wiadomości", "desc": true }] }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "E-maile do kupców: wysłane i błędy",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 38 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (outcome) (increase(showroom_mail_sent_total{instance=\"$instance\"}[1h]))", "legendFormat": "{{outcome}}" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0, "custom": { "drawStyle": "bars", "fillOpacity": 60, "stacking": { "mode": "normal" } } },
+        "overrides": [{ "matcher": { "id": "byName", "options": "failed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
     }
   ]
 }

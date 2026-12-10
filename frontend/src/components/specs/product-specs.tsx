@@ -77,7 +77,7 @@ export function MeasurementsTable({ table }: { table: NonNullable<ProductDetail[
                   const value = row.values[column];
                   return (
                     <td key={column} className={`${cell} text-right text-ink-2`}>
-                      {value == null ? "—" : formatCm(value, locale)}
+                      {value == null ? "-" : formatCm(value, locale)}
                     </td>
                   );
                 })}
@@ -117,7 +117,7 @@ export function SizeChartTable({ chart }: { chart: NonNullable<ProductDetail["si
                   const range = row.values[column];
                   return (
                     <td key={column} className={`${cell} whitespace-nowrap text-right text-ink-2`}>
-                      {range ? formatRange(range, locale) : "—"}
+                      {range ? formatRange(range, locale) : "-"}
                     </td>
                   );
                 })}

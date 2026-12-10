@@ -143,7 +143,10 @@ export function AccountColumn({ title, lead, children, wide }: { title: ReactNod
   );
 }
 
-/** Bezpieczny cel przekierowania po logowaniu: tylko ścieżka w obrębie aplikacji (bez `//`, bez schematu). */
-export function safeNext(next: string | null, fallback = "/account"): string {
+/**
+ * Bezpieczny cel przekierowania po logowaniu: tylko ścieżka w obrębie aplikacji (bez `//`, bez schematu).
+ * Bez `next` kupiec wraca do katalogu (strona główna), nie do swojego konta.
+ */
+export function safeNext(next: string | null, fallback = "/"): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
 }

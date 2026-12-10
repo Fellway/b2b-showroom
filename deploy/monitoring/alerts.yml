@@ -102,3 +102,12 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Zapytania czekają na wolne połączenie z bazą od 5 minut"
+
+      # --------------------------------------------------------------- e-maile
+      - alert: BledyWysylkiEmaili
+        # wiadomości do kupców (potwierdzenie adresu, reset hasła…) nie przeszły przez SMTP (Brevo)
+        expr: sum by (instance) (increase(showroom_mail_sent_total{outcome="failed"}[15m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Nie udało się wysłać e-maili do kupców w ostatnich 15 minutach"
+          description: "Sprawdź logi backendu (Sending transactional e-mail failed) i konto Brevo (limit, klucz SMTP)."

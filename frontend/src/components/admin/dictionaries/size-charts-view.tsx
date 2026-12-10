@@ -62,7 +62,7 @@ export function SizeChartsView() {
       <PageHeader title="Tabele rozmiarów" />
       <PageBody>
         <p className="mb-6 max-w-[72ch] text-ink-2">
-          Wymiary ciała, dla których przeznaczony jest każdy rozmiar — kupcy widzą tabelę na karcie produktu. Podkategoria
+          Wymiary ciała, dla których przeznaczony jest każdy rozmiar. Kupcy widzą tabelę na karcie produktu. Podkategoria
           bez własnej tabeli korzysta z tabeli kategorii nadrzędnej. Wymiary konkretnego modelu wpisujesz w jego edytorze
           (krok Specyfikacja).
         </p>
@@ -100,7 +100,7 @@ export function SizeChartsView() {
                           ? `z kategorii: ${categoryName(categories.data!.find((c) => c.id === effective.fromCategoryId))}`
                           : "własna"}
                     </Td>
-                    <Td className="text-ink-2">{effective ? effective.chart.columns.map(bodyLabel).join(", ") : "—"}</Td>
+                    <Td className="text-ink-2">{effective ? effective.chart.columns.map(bodyLabel).join(", ") : "-"}</Td>
                     <Td className="text-right">
                       <button
                         type="button"
@@ -227,7 +227,7 @@ function ChartEditor({
   return (
     <>
       <PageHeader
-        title={`Tabela rozmiarów — ${categoryName(category)}`}
+        title={`Tabela rozmiarów: ${categoryName(category)}`}
         back={{ href: "/admin/size-charts", label: "Tabele rozmiarów" }}
         actions={
           <>

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Fabian's Style — wholesale catalogue",
+    "title": "Fabian's Style | wholesale catalogue",
     "description": "Fabian's Style women's wholesale catalogue. Original design, made in Poland. Wholesale prices and EAN codes for registered buyers."
   },
   "site": {
@@ -14,7 +14,7 @@
     "demoNotice": "Demo catalogue: products, prices and EAN codes are illustrative.",
     "footer": {
       "contactTitle": "Sales contact",
-      "contactLead": "Call or write — we will prepare terms, delivery dates and samples.",
+      "contactLead": "Call or write. We will prepare terms, delivery dates and samples.",
       "social": "The brand on social media",
       "rights": "© {year} Fabian's Style"
     },
@@ -52,7 +52,7 @@
     "pricesLocked": "Prices after sign-in",
     "gate": {
       "title": "Wholesale prices are for registered buyers",
-      "lead": "Create a business account — once verified you will see wholesale prices and EAN codes, and you can prepare a PDF line sheet.",
+      "lead": "Create a business account. Once verified you will see wholesale prices and EAN codes, and you can prepare a PDF line sheet.",
       "signIn": "Sign in",
       "register": "Create account"
     }
@@ -158,7 +158,7 @@
   "consent": {
     "title": "Privacy in the catalogue",
     "body": "With your consent we store a random identifier in your browser to count visits and see which styles are popular. Without consent the catalogue works the same and statistics stay fully anonymous.",
-    "necessary": "We always remember your line sheet and this choice — on your device only.",
+    "necessary": "We always remember your line sheet and this choice, on your device only.",
     "grant": "Accept",
     "deny": "Decline",
     "settings": "Privacy settings",
@@ -178,7 +178,7 @@
     },
     "email": "E-mail",
     "password": "Password",
-    "passwordHint": "At least 12 characters — a few easy-to-remember words work best.",
+    "passwordHint": "At least 12 characters, a few easy-to-remember words work best.",
     "backToCatalog": "Back to the catalogue",
     "login": {
       "title": "Sign in",
@@ -190,7 +190,7 @@
       "register": "Create a business account",
       "invalid": "Incorrect e-mail or password.",
       "status": {
-        "PENDING_EMAIL": "Please confirm your e-mail address — we have sent a link to your inbox.",
+        "PENDING_EMAIL": "Please confirm your e-mail address. We have sent a link to your inbox.",
         "PENDING_APPROVAL": "Your application is awaiting approval. We will e-mail you once your account is active.",
         "REJECTED": "We cannot activate this account. Please contact your sales representative.",
         "SUSPENDED": "This account is suspended. Please contact your sales representative.",
@@ -201,7 +201,7 @@
     },
     "register": {
       "title": "Create a business account",
-      "lead": "The wholesale catalogue is for shops and businesses. Once you confirm your e-mail address, we will review your application and activate the account — then you will see wholesale prices and EAN codes.",
+      "lead": "The wholesale catalogue is for shops and businesses. Once you confirm your e-mail address, we will review your application and activate the account. Then you will see wholesale prices and EAN codes.",
       "company": "Company",
       "contact": "Contact person",
       "access": "Sign-in details",
@@ -222,7 +222,7 @@
       "doneLead": "We have sent a confirmation link to {email}. Once you confirm it, your application goes to our team.",
       "doneHint": "Can't see the message? Check your spam folder or send the link again.",
       "errors": {
-        "taxId": "Invalid number — check the VAT / tax number and the country.",
+        "taxId": "Invalid number. Check the VAT / tax number and the country.",
         "phone": "Enter a valid phone number for the selected country.",
         "password": "The password must have 12 to 128 characters.",
         "email": "Enter a valid e-mail address.",
@@ -242,7 +242,7 @@
     },
     "reset": {
       "requestTitle": "Forgot your password?",
-      "requestLead": "Enter your account e-mail — we will send a link to set a new password.",
+      "requestLead": "Enter your account e-mail. We will send a link to set a new password.",
       "requestSubmit": "Send link",
       "sent": "If an account with this address exists, we have sent a link. It is valid for one hour.",
       "newTitle": "Set a new password",
@@ -263,7 +263,7 @@
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
-      "concurrent": "The data has changed in the meantime — please reload the page.",
+      "concurrent": "The data has changed in the meantime. Please reload the page.",
       "logout": "Sign out",
       "password": {
         "title": "Change password",
@@ -321,7 +321,7 @@
     "versionMeta": "Version {number} · effective from {date}",
     "archived": "This is an archived version of the document.",
     "seeCurrent": "See the current version",
-    "notTranslated": "This version has not been translated yet — the Polish text is shown.",
+    "notTranslated": "This version has not been translated yet. The Polish text is shown.",
     "history": "Document versions",
     "versionLabel": "Version {number}",
     "currentBadge": "current",
@@ -331,7 +331,7 @@
       "lead": "To keep seeing wholesale prices and preparing line sheets, please review the changes and accept the new version.",
       "leadFirst": "To see wholesale prices and prepare line sheets, please read and accept the terms of service.",
       "noticeTitle": "We have updated our privacy policy",
-      "noticeLead": "Please read the new version — you do not need to accept anything.",
+      "noticeLead": "Please read the new version. You do not need to accept anything.",
       "terms": "Terms of service",
       "privacy": "Privacy policy",
       "version": "version {number}",
@@ -340,7 +340,7 @@
       "accept": "Accept",
       "acknowledge": "Got it",
       "accepting": "Saving…",
-      "outdated": "A newer version has just been published — please review it and accept again.",
+      "outdated": "A newer version has just been published. Please review it and accept again.",
       "error": "We could not save your acceptance. Please try again.",
       "alternatives": "Don't want to accept? You can <logout>sign out</logout> or, in <account>My account</account>, download your data or delete your account."
     },
@@ -349,7 +349,7 @@
       "text": "We have updated our privacy policy (version {number}).",
       "read": "Read it",
       "dismiss": "Got it",
-      "error": "Could not save — please try again."
+      "error": "Could not save. Please try again."
     }
   },
   "specs": {
@@ -358,7 +358,7 @@
     "measurements": "Garment measurements",
     "measurementsHint": "Finished garment measurements in cm, measured flat (circumference is about twice the width).",
     "sizeChart": "Size chart",
-    "sizeChartHint": "Body measurements in cm each size is made for — {category}.",
+    "sizeChartHint": "Body measurements in cm each size is made for: {category}.",
     "size": "Size",
     "fiber": {
       "COTTON": "cotton",

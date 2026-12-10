@@ -70,14 +70,14 @@ export const publishDraft = (id: string, version: number, requireAcceptance: boo
 export const deleteDraft = (id: string) => adminApi.delete(`/legal/versions/${id}`);
 
 const MESSAGES: Record<string, string> = {
-  "legal.document.translation-missing": "Uzupełnij tytuł i treść we wszystkich językach — dopiero wtedy można opublikować wersję.",
-  "legal.document.draft-exists": "Szkic tego dokumentu już istnieje — odśwież stronę.",
-  "legal.document.published-immutable": "Opublikowanej wersji nie można zmienić — przygotuj nową wersję.",
+  "legal.document.translation-missing": "Uzupełnij tytuł i treść we wszystkich językach. Dopiero wtedy można opublikować wersję.",
+  "legal.document.draft-exists": "Szkic tego dokumentu już istnieje. Odśwież stronę.",
+  "legal.document.published-immutable": "Opublikowanej wersji nie można zmienić. Przygotuj nową wersję.",
   "legal.document.not-found": "Ta wersja dokumentu już nie istnieje.",
   "legal.text.title": "Tytuł jest wymagany (do 200 znaków) w każdym uzupełnionym języku.",
   "legal.text.body": "Treść jest wymagana (do 100 000 znaków) w każdym uzupełnionym języku.",
   "legal.text.change-summary": "Opis zmian może mieć do 1000 znaków.",
-  "data.concurrent-modification": "Ktoś inny zmienił ten szkic — odśwież stronę, aby zobaczyć aktualną treść.",
+  "data.concurrent-modification": "Ktoś inny zmienił ten szkic. Odśwież stronę, aby zobaczyć aktualną treść.",
 };
 
 export function legalError(error: unknown) {
