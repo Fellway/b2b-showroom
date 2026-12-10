@@ -14,7 +14,7 @@ export const MAX_PACKS = 9999;
  * nie wybieramy — backend sam rozwija pozycję na wszystkie aktywne rozmiary koloru, każdy w ilości = liczba paczek.
  * `sizes` to migawka rozmiarówki z chwili dodania (do podglądu); PDF składa backend z aktualnego katalogu.
  *
- * Wybór działa także dla gościa (lookbook), dlatego pozycja nie przechowuje cen ani EAN — te zna tylko zalogowany
+ * Wybór działa także dla gościa (lookbook), dlatego pozycja nie przechowuje cen — te zna tylko zalogowany
  * kupiec (D23) i są dociągane z API przy wyświetlaniu podsumowania.
  */
 export type SelectionLine = {

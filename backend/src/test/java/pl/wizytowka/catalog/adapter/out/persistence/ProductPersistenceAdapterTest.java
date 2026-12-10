@@ -12,7 +12,6 @@ import pl.wizytowka.catalog.application.port.out.ProductRepository;
 import pl.wizytowka.catalog.application.port.out.SizeRepository;
 import pl.wizytowka.catalog.domain.CategoryId;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductImage;
 import pl.wizytowka.catalog.domain.ProductStatus;
@@ -63,8 +62,8 @@ class ProductPersistenceAdapterTest {
         shirts = fixture.category("koszule", null, true, "Koszule");
         navy = fixture.color("NAVY", "#1C2340", "Granatowy", "Navy");
         black = fixture.color("BLK", "#111111", "Czarny", null);
-        sizeS = fixture.size("S", 20);
-        sizeM = fixture.size("M", 30);
+        sizeS = fixture.size("S");
+        sizeM = fixture.size("M");
     }
 
     @Test
@@ -92,9 +91,9 @@ class ProductPersistenceAdapterTest {
         assertThat(loaded.colors()).containsExactly(black, navy);
         assertThat(loaded.variants())
                 .extracting(v -> v.id(), ProductVariant::colorId, ProductVariant::sizeId, ProductVariant::sku,
-                        ProductVariant::ean, ProductVariant::isActive)
+                        ProductVariant::isActive)
                 .containsExactlyInAnyOrderElementsOf(product.variants().stream()
-                        .map(v -> org.assertj.core.groups.Tuple.tuple(v.id(), v.colorId(), v.sizeId(), v.sku(), v.ean(), v.isActive()))
+                        .map(v -> org.assertj.core.groups.Tuple.tuple(v.id(), v.colorId(), v.sizeId(), v.sku(), v.isActive()))
                         .toList());
         assertThat(loaded.images()).extracting(ProductImage::id).containsExactlyElementsOf(
                 product.images().stream().map(ProductImage::id).toList());
@@ -128,7 +127,7 @@ class ProductPersistenceAdapterTest {
         flushAndClear();
 
         Product loaded = products.findById(product.id()).orElseThrow();
-        loaded.addVariant(navy, sizeS, Sku.of("LS003-NEW"), Gtin.of(fixture.nextEan()));
+        loaded.addVariant(navy, sizeS, Sku.of("LS003-NEW"));
         products.save(loaded);
         flushAndClear();
 
@@ -153,15 +152,14 @@ class ProductPersistenceAdapterTest {
     }
 
     @Test
-    void databaseRejectsDuplicateEanAcrossProducts() {
-        String sharedEan = fixture.nextEan();
+    void databaseRejectsDuplicateSkuAcrossProducts() {
         Product first = fixture.product(shirts, "pierwsza", "A-1").build();
-        first.addVariant(navy, sizeM, Sku.of("A1-M"), Gtin.of(sharedEan));
+        first.addVariant(navy, sizeM, Sku.of("A1-M"));
         products.save(first);
         productJpaRepository.flush();
 
         Product second = fixture.product(shirts, "druga", "B-1").build();
-        second.addVariant(navy, sizeM, Sku.of("B1-M"), Gtin.of(sharedEan));
+        second.addVariant(navy, sizeM, Sku.of("A1-M"));
         products.save(second);
 
         assertThatThrownBy(() -> productJpaRepository.flush()).isInstanceOf(DataIntegrityViolationException.class);
@@ -224,8 +222,7 @@ class ProductPersistenceAdapterTest {
     @Test
     void answersUniquenessAndUsageQuestions() {
         Product product = fixture.product(shirts, "koszula", "LS-007").build();
-        String ean = fixture.nextEan();
-        product.addVariant(navy, sizeM, Sku.of("LS007-M"), Gtin.of(ean));
+        product.addVariant(navy, sizeM, Sku.of("LS007-M"));
         products.save(product);
         flushAndClear();
         Product other = fixture.product(shirts, "inna", "LS-008").build();
@@ -237,9 +234,6 @@ class ProductPersistenceAdapterTest {
         assertThat(products.existsByStyleCode("LS-007", product.id())).isFalse();
         assertThat(products.existsBySkuInOtherProduct(Sku.of("ls007-m"), other.id())).isTrue();
         assertThat(products.existsBySkuInOtherProduct(Sku.of("LS007-M"), product.id())).isFalse();
-        assertThat(products.existsByEanInOtherProduct(Gtin.of(ean), other.id())).isTrue();
-        assertThat(products.existsByEanInOtherProduct(Gtin.of(ean), null)).isTrue();
-        assertThat(products.existsByEanInOtherProduct(Gtin.of(ean), product.id())).isFalse();
         assertThat(products.existsByCategory(shirts)).isTrue();
         assertThat(products.existsByColor(navy)).isTrue();
         assertThat(products.existsByColor(black)).isFalse();

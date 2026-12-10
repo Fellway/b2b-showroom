@@ -56,8 +56,7 @@ Na Windowsie bez Dockera: `scripts\dev-up.ps1 -Seed` / `scripts\dev-up.ps1 stop`
 
 `scripts/seed-demo.mjs` (Node 22, bez zależności) korzysta wyłącznie z REST API i jest idempotentny. Tworzy 3 kategorie,
 15 kolorów nazwanych od printów, rozmiary 36–46, 9 modeli sukienek (7 opublikowanych, 1 ukryty, 1 szkic) z wariantami
-i zdjęciami oraz przykładowego opiekuna handlowego. **Nazwy, opisy, ceny, SKU i EAN są ilustracyjne** — EAN-y leżą
-w puli GS1 „restricted circulation” (prefiks 29), więc nie kolidują z prawdziwymi produktami; opisy mówią tylko o tym,
+i zdjęciami oraz przykładowego opiekuna handlowego. **Nazwy, opisy, ceny i SKU są ilustracyjne**; opisy mówią tylko o tym,
 co widać na zdjęciach.
 
 ## Architektura heksagonalna
@@ -90,10 +89,10 @@ Kluczowe decyzje:
 
 - **Identyfikatory nadaje domena** (UUIDv7 — rosnące w czasie). Linki do PDF używają osobnego, losowego `publicId` (UUIDv4), które nie zdradza czasu utworzenia.
 - **Optymistyczne blokowanie:** każda edycja w panelu przesyła `version`; konflikt → `409 data.concurrent-modification`.
-- **Błędy:** RFC 9457 Problem Details z własnością `code` (np. `catalog.variant.ean-taken`), którą frontend tłumaczy na komunikat w języku użytkownika. Hierarchia `DomainException` jest `sealed` — mapowanie na statusy HTTP to wyczerpujący `switch`.
+- **Błędy:** RFC 9457 Problem Details z własnością `code` (np. `catalog.variant.sku-taken`), którą frontend tłumaczy na komunikat w języku użytkownika. Hierarchia `DomainException` jest `sealed` — mapowanie na statusy HTTP to wyczerpujący `switch`.
 - **i18n:** treści w tabelach `*_translation`; `pl` jest językiem bazowym i fallbackiem. Język żądania: `?lang=` → `Accept-Language` → `pl`.
-- **Zestawienia (line sheets)** zapisują migawkę pozycji (nazwy, EAN, ceny, zdjęcie) i danych kupca z jego konta — zmiana ceny, danych konta czy usunięcie produktu nie zmienia wysłanej oferty.
-- **Konta kupców (D23)** są w module `identity` obok kont panelu (wspólne hashowanie haseł, blokady, rotacja sesji), ale mają osobne tabele, ciasteczko i rolę `BUYER`. Ceny i EAN zwraca wyłącznie `GET /buyer/catalog/pricing` — publiczne odpowiedzi katalogu ich nie zawierają, więc mogą być dalej współdzielone i cache'owane.
+- **Zestawienia (line sheets)** zapisują migawkę pozycji (nazwy, SKU, ceny, zdjęcie) i danych kupca z jego konta — zmiana ceny, danych konta czy usunięcie produktu nie zmienia wysłanej oferty.
+- **Konta kupców (D23)** są w module `identity` obok kont panelu (wspólne hashowanie haseł, blokady, rotacja sesji), ale mają osobne tabele, ciasteczko i rolę `BUYER`. Ceny zwraca wyłącznie `GET /buyer/catalog/pricing` — publiczne odpowiedzi katalogu ich nie zawierają, więc mogą być dalej współdzielone i cache'owane.
 - **Pliki** zapisuje się przez port `FileStorage` (dziś dysk lokalny, docelowo S3). Klucze generuje serwer; zdjęcia są rozpoznawane po zawartości (magic bytes), nie po nagłówku klienta. Publiczny endpoint mediów serwuje wyłącznie `products/**`.
 
 ## Bezpieczeństwo
@@ -130,7 +129,7 @@ Kluczowe decyzje:
 
 Adapter `HtmlLineSheetPdfRenderer`: szablon Thymeleaf (`resources/pdf/templates/line-sheet.html`, sam rdzeń Thymeleaf — bez widoków MVC) → HTML/CSS → PDF przez OpenHTMLtoPDF (PDFBox).
 
-- A4 poziomo, kompaktowa tabela z wierszem na kolor (D28): miniatura, model z parami „rozmiar EAN”, kolor, rozmiarówka, paczki, sztuki, cena hurtowa netto, wartość; nagłówek tabeli powtarzany na każdej stronie, podsumowanie (pozycje, paczki, sztuki, wartość), stopka „strona X z Y”.
+- A4 poziomo, kompaktowa tabela z wierszem na kolor (D28): miniatura, model z parami „rozmiar SKU” (D37), kolor, rozmiarówka, paczki, sztuki, cena hurtowa netto, wartość; nagłówek tabeli powtarzany na każdej stronie, podsumowanie (pozycje, paczki, sztuki, wartość), stopka „strona X z Y”.
 - Etykiety w 4 językach (`resources/pdf/messages`), kwoty i daty według języka zestawienia, strefa czasowa marki.
 - Font Noto Sans (SIL OFL 1.1, `resources/pdf/fonts/OFL.txt`) — pełne pokrycie polskich, czeskich i ukraińskich znaków.
 - Zdjęcia: dekodowanie z subsamplingiem (JPEG/PNG/WebP, także JPEG CMYK), miniatury osadzane jako JPEG; brak lub nieobsługiwany format (AVIF) → placeholder, nigdy błąd całego dokumentu.
@@ -139,7 +138,7 @@ Adapter `HtmlLineSheetPdfRenderer`: szablon Thymeleaf (`resources/pdf/templates/
 
 ## API (`/api/v1`)
 
-Publiczne (bez cen i EAN — D23):
+Publiczne (bez cen, D23):
 
 | Metoda | Ścieżka | Opis |
 |---|---|---|
@@ -170,7 +169,7 @@ Zalogowany kupiec (rola `BUYER`):
 | POST | `/buyer/me/legal/accept?lang=` | `{versionIds}` — akceptacja obowiązujących wersji (`409` dla nieaktualnej) |
 | GET | `/buyer/me/export` | pobranie danych (JSON, `attachment`): konto, zgody, zestawienia |
 | POST | `/buyer/me/delete` | `{currentPassword}` → `204`, konto usunięte, ciasteczko wyczyszczone, e-mail z potwierdzeniem |
-| GET | `/buyer/catalog/pricing?product=…` | ceny i EAN aktywnych wariantów (maks. 100 produktów, `no-store`) |
+| GET | `/buyer/catalog/pricing?product=…` | ceny i SKU aktywnych wariantów (maks. 100 produktów, `no-store`) |
 | POST | `/buyer/line-sheets` | zestawienie PDF z danymi konta: `{items:[{productId, colorId, packs}], message?, salesRepresentativeId?, visitorId?}` — pełne rozmiarówki (D28), maks. 50 pozycji, backend rozwija je na aktywne rozmiary koloru |
 | GET | `/buyer/line-sheets` · `/buyer/line-sheets/{publicId}/pdf` | „Moje zestawienia” · PDF (tylko właściciel; żądanie z tokenem) |
 
@@ -182,7 +181,7 @@ Panel (`/admin`, JWT):
 | Produkty | `GET/POST /admin/products`, `GET/PUT/DELETE /admin/products/{id}`, `POST …/{id}/status` |
 | Warianty | `POST …/{id}/colors`, `DELETE …/{id}/colors/{colorId}`, `PUT …/{id}/colors/order`, `POST …/{id}/variants`, `PUT/DELETE …/{id}/variants/{variantId}` |
 | Zdjęcia | `POST …/{id}/images` (multipart), `DELETE …/{id}/images/{imageId}`, `PUT …/{id}/images/order`, `PUT …/{id}/images/{imageId}/color` |
-| Słowniki | `/admin/categories`, `/admin/colors`, `/admin/sizes` (GET, POST, PUT `/{id}`, DELETE `/{id}`) |
+| Słowniki | `/admin/categories`, `/admin/colors`, `/admin/sizes` (GET, POST, PUT `/{id}`, DELETE `/{id}`); rozmiary sortowane z oznaczeń (D37) |
 | Specyfikacja (D27) | `PUT /admin/products/{id}/specification` (`{version, composition:[{part, fibers:[{fiber, percent}]}], care:{washing, bleaching, drying, ironing, professional}, measurements:[{sizeId, values:{TOTAL_LENGTH: 98.5}}]}`) |
 | Tabele rozmiarów (D27) | `GET /admin/size-charts`, `PUT /admin/size-charts/{categoryId}` (`{version?, columns:[BUST…], rows:[{sizeId, values:{BUST:{min, max?}}}]}` → stan po zapisie), `DELETE /admin/size-charts/{categoryId}` |
 | Opiekunowie | `/admin/sales-representatives` (CRUD) |

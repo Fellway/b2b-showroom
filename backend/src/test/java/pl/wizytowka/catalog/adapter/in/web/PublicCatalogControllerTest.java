@@ -168,7 +168,7 @@ class PublicCatalogControllerTest {
                                 new SizeChart.Range(new BigDecimal("88"), new BigDecimal("92")))))),
                 new ProductDetailView.CategoryRef(categoryId, "shirts", "Shirts"), PRICE,
                 List.of(new ProductDetailView.ColorOption(COLOR_ID, "NAVY", "Navy", "#1C2340",
-                        List.of(new ProductDetailView.VariantOption(variantId, "M", "LS001-NAV-M", "5901234123457")))),
+                        List.of(new ProductDetailView.VariantOption(variantId, "M", "LS001-NAV-M")))),
                 List.of(new ImageView(IMAGE_ID, COLOR_ID, "products/p1/i1.webp", null, null)));
         when(catalog.product("koszula-lniana", CatalogLanguage.EN)).thenReturn(view);
 

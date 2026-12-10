@@ -44,7 +44,7 @@ class BuyerCatalogControllerTest {
         UUID variantId = UUID.randomUUID();
         given(pricing.pricing(List.of(ProductId.of(productId)))).willReturn(List.of(new ProductPricingView(productId,
                 new PriceView(new BigDecimal("149.00"), "PLN"),
-                List.of(new ProductPricingView.VariantCode(variantId, "LS001-NAV-M", "5901234123457")))));
+                List.of(new ProductPricingView.VariantCode(variantId, "LS001-NAV-M")))));
 
         mvc.perform(get("/api/v1/buyer/catalog/pricing").param("product", productId.toString()))
                 .andExpect(status().isOk())
@@ -54,7 +54,8 @@ class BuyerCatalogControllerTest {
                 .andExpect(jsonPath("$[0].price.wholesale").value(149.00))
                 .andExpect(jsonPath("$[0].price.retail").doesNotExist())
                 .andExpect(jsonPath("$[0].variants[0].variantId").value(variantId.toString()))
-                .andExpect(jsonPath("$[0].variants[0].ean").value("5901234123457"));
+                .andExpect(jsonPath("$[0].variants[0].sku").value("LS001-NAV-M"))
+                .andExpect(jsonPath("$[0].variants[0].ean").doesNotExist());
     }
 
     @Test

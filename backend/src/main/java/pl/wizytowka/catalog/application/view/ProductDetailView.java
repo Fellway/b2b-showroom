@@ -42,7 +42,7 @@ public record ProductDetailView(UUID id,
     public record ColorOption(UUID colorId, String code, String name, String hex, List<VariantOption> variants) {
     }
 
-    public record VariantOption(UUID id, String sizeCode, String sku, String ean) {
+    public record VariantOption(UUID id, String sizeCode, String sku) {
     }
 
     public record CompositionPart(GarmentPart part, List<Composition.Share> fibers) {

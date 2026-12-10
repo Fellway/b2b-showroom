@@ -23,7 +23,7 @@ class SizePersistenceAdapter implements SizeRepository {
     @Override
     public Optional<Size> findById(SizeId id) {
         return sizes.findById(id.value())
-                .map(entity -> Size.restore(SizeId.of(entity.getId()), entity.getCode(), entity.getSortOrder(), entity.getVersion()));
+                .map(entity -> Size.restore(SizeId.of(entity.getId()), entity.getCode(), entity.getVersion()));
     }
 
     @Override
@@ -31,7 +31,7 @@ class SizePersistenceAdapter implements SizeRepository {
         SizeJpaEntity entity = sizes.findById(size.id().value()).orElse(null);
         if (entity == null) {
             entity = new SizeJpaEntity(size.id().value());
-            entity.update(size.code(), size.sortOrder());
+            entity.update(size.code());
             sizes.save(entity);
             return;
         }
@@ -39,7 +39,7 @@ class SizePersistenceAdapter implements SizeRepository {
             throw new ConcurrentModificationException("catalog.concurrent-modification",
                     "Size was modified by someone else; reload and try again");
         }
-        entity.update(size.code(), size.sortOrder());
+        entity.update(size.code());
     }
 
     @Override

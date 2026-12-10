@@ -2,10 +2,9 @@
 /**
  * DANE DEMONSTRACYJNE katalogu Fabian's Style.
  *
- * Nazwy modeli, opisy, ceny, SKU i kody EAN są PRZYKŁADOWE i muszą zostać zastąpione importem prawdziwych danych
+ * Nazwy modeli, opisy, ceny i SKU są PRZYKŁADOWE i muszą zostać zastąpione importem prawdziwych danych
  * marki. Opisy mówią wyłącznie o tym, co widać na zdjęciach (krój, rękaw, długość, print) — bez deklaracji
- * o składzie, certyfikatach czy nagrodach. EAN-y leżą w puli GS1 „restricted circulation” (prefiks 29), więc nie mogą
- * kolidować z prawdziwymi produktami. Zdjęcia pochodzą z brand-assets/ (poza repozytorium).
+ * o składzie, certyfikatach czy nagrodach. Zdjęcia pochodzą z brand-assets/ (poza repozytorium).
  *
  * Skrypt rozmawia wyłącznie z publicznym REST API backendu i jest idempotentny (można go uruchamiać wielokrotnie).
  *
@@ -221,13 +220,6 @@ async function login() {
   token = (await res.json()).accessToken;
 }
 
-/** EAN-13 z puli restricted circulation (prefiks 29) z poprawną cyfrą kontrolną. */
-function ean13(styleCode, colorIndex, size) {
-  const base = `29${styleCode.replace(/\D/g, '').padStart(4, '0')}${String(colorIndex).padStart(2, '0')}${size}00`;
-  const sum = [...base].reduce((acc, d, i) => acc + Number(d) * (i % 2 === 0 ? 1 : 3), 0);
-  return base + ((10 - (sum % 10)) % 10);
-}
-
 // ---------------------------------------------------------------------------------------------- seed
 
 async function main() {
@@ -253,9 +245,9 @@ async function main() {
   }
 
   const sizes = new Map((await api('GET', '/api/v1/admin/sizes')).map((s) => [s.code, s.id]));
-  for (const [i, code] of SIZES.entries()) {
+  for (const code of SIZES) {
     if (!sizes.has(code)) {
-      const { id } = await api('POST', '/api/v1/admin/sizes', { code, sortOrder: (i + 1) * 10 });
+      const { id } = await api('POST', '/api/v1/admin/sizes', { code });
       sizes.set(code, id);
       created.sizes++;
     }
@@ -281,12 +273,11 @@ async function main() {
     const existingSkus = new Set(product.variants.map((v) => v.sku));
     for (const color of p.colors) {
       const colorDef = COLORS.find((c) => c.code === color.code);
-      const colorIndex = COLORS.indexOf(colorDef) + 1;
       for (const size of SIZES.filter((s) => !(p.omitSizes ?? []).includes(s))) {
         const sku = `${p.styleCode.replace('-', '')}-${colorDef.short}-${size}`;
         if (existingSkus.has(sku)) continue;
         await api('POST', `/api/v1/admin/products/${id}/variants`, {
-          colorId: colors.get(color.code), sizeId: sizes.get(size), sku, ean: ean13(p.styleCode, colorIndex, size),
+          colorId: colors.get(color.code), sizeId: sizes.get(size), sku,
         });
         created.variants++;
       }

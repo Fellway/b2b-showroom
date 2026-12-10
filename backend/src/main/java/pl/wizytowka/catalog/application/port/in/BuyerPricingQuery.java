@@ -6,7 +6,7 @@ import pl.wizytowka.catalog.domain.ProductId;
 import java.util.Collection;
 import java.util.List;
 
-/** Ceny i kody EAN dla zalogowanego kupca (D23) — dociągane do publicznych stron katalogu po stronie przeglądarki. */
+/** Ceny i kody SKU dla zalogowanego kupca (D23) — dociągane do publicznych stron katalogu po stronie przeglądarki. */
 public interface BuyerPricingQuery {
 
     int MAX_PRODUCTS = 100;

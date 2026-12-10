@@ -39,7 +39,7 @@ Logi: `backend/data/dev-backend.log`, `frontend/.next-dev.log`. Backend nie wsta
 uruchom skrypt ponownie. Wymagana Java ≥ 21 (działa też na Temurin 25).
 
 **Dane demonstracyjne** (`scripts/seed-demo.mjs`, idempotentny, tylko przez REST API): 9 modeli ze zdjęć
-w `brand-assets/` (7 opublikowanych, 1 szkic, 1 ukryty), 15 kolorów, rozmiary 36–46, EAN z prefiksem 29
+w `brand-assets/` (7 opublikowanych, 1 szkic, 1 ukryty), 15 kolorów, rozmiary 36–46, SKU z kodu modelu, koloru i rozmiaru
 (zakres wewnętrzny GS1 — nigdy nie koliduje z prawdziwymi kodami), przykładowy opiekun „Fabian's Style B2B”
 z `hurt@example.com`. Ceny i opisy są ilustracyjne.
 

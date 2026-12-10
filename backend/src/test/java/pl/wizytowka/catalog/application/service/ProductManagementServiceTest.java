@@ -10,7 +10,6 @@ import pl.wizytowka.catalog.domain.CategoryDetails;
 import pl.wizytowka.catalog.domain.CategoryTranslation;
 import pl.wizytowka.catalog.domain.Color;
 import pl.wizytowka.catalog.domain.ColorDetails;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductId;
@@ -32,8 +31,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_1;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_2;
 
 class ProductManagementServiceTest {
 
@@ -63,7 +60,7 @@ class ProductManagementServiceTest {
         shirts = Category.create(new CategoryDetails(null, "koszule", 0, true,
                 Translations.ofDefault(new CategoryTranslation("Koszule", null))));
         navy = Color.create(new ColorDetails("NAVY", "#1c2340", 0, Translations.ofDefault("Granatowy")));
-        sizeM = Size.create("M", 30);
+        sizeM = Size.create("M");
         repositories.categoryRepository.save(shirts);
         repositories.colorRepository.save(navy);
         repositories.sizeRepository.save(sizeM);
@@ -116,14 +113,12 @@ class ProductManagementServiceTest {
     }
 
     @Test
-    void variantCodesMustBeGloballyUnique() {
+    void skuMustBeGloballyUnique() {
         ProductId first = products.create(CatalogTestData.details(shirts.id(), "pierwsza", "A-1"));
         ProductId second = products.create(CatalogTestData.details(shirts.id(), "druga", "B-1"));
-        products.addVariant(first, navy.id(), sizeM.id(), Sku.of("A1-M"), Gtin.of(EAN_1));
+        products.addVariant(first, navy.id(), sizeM.id(), Sku.of("A1-M"));
 
-        assertThatThrownBy(() -> products.addVariant(second, navy.id(), sizeM.id(), Sku.of("A1-M"), Gtin.of(EAN_2)))
-                .isInstanceOf(ResourceConflictException.class);
-        assertThatThrownBy(() -> products.addVariant(second, navy.id(), sizeM.id(), Sku.of("B1-M"), Gtin.of(EAN_1)))
+        assertThatThrownBy(() -> products.addVariant(second, navy.id(), sizeM.id(), Sku.of("A1-M")))
                 .isInstanceOf(ResourceConflictException.class);
     }
 
@@ -132,15 +127,15 @@ class ProductManagementServiceTest {
         ProductId id = products.create(CatalogTestData.details(shirts.id(), "koszula", "LS-1"));
 
         assertCode(() -> products.addVariant(id, pl.wizytowka.catalog.domain.ColorId.newId(), sizeM.id(),
-                Sku.of("X"), Gtin.of(EAN_1)), "catalog.color.not-found");
+                Sku.of("X")), "catalog.color.not-found");
         assertCode(() -> products.addVariant(id, navy.id(), pl.wizytowka.catalog.domain.SizeId.newId(),
-                Sku.of("X"), Gtin.of(EAN_1)), "catalog.size.not-found");
+                Sku.of("X")), "catalog.size.not-found");
     }
 
     @Test
     void publishesWithClockTime() {
         ProductId id = products.create(CatalogTestData.details(shirts.id(), "koszula", "LS-1"));
-        products.addVariant(id, navy.id(), sizeM.id(), Sku.of("LS1-M"), Gtin.of(EAN_1));
+        products.addVariant(id, navy.id(), sizeM.id(), Sku.of("LS1-M"));
 
         products.changeStatus(id, 0, StatusTransition.PUBLISH);
 
@@ -191,7 +186,7 @@ class ProductManagementServiceTest {
     @Test
     void removingVariantKeepsColor() {
         ProductId id = products.create(CatalogTestData.details(shirts.id(), "koszula", "LS-1"));
-        VariantId variantId = products.addVariant(id, navy.id(), sizeM.id(), Sku.of("LS1-M"), Gtin.of(EAN_1));
+        VariantId variantId = products.addVariant(id, navy.id(), sizeM.id(), Sku.of("LS1-M"));
 
         products.removeVariant(id, variantId);
 

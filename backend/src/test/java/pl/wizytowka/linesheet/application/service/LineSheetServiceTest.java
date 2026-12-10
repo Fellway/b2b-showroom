@@ -10,7 +10,6 @@ import pl.wizytowka.catalog.application.port.in.VariantSnapshotQuery;
 import pl.wizytowka.catalog.application.view.SizeRun;
 import pl.wizytowka.catalog.application.view.VariantSnapshot;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.Sku;
 import pl.wizytowka.catalog.domain.VariantId;
@@ -220,11 +219,10 @@ class LineSheetServiceTest {
     private SizeRun run(String... skus) {
         SizeRun.Key key = new SizeRun.Key(ProductId.newId(), ColorId.newId());
         List<String> sizes = List.of("M", "L", "XL", "XXL");
-        List<String> eans = List.of("5901234123457", "4006381333931", "9780201379624", "5012345678900");
         List<VariantSnapshot> variants = new ArrayList<>();
         for (int i = 0; i < skus.length; i++) {
             variants.add(new VariantSnapshot(VariantId.newId(), key.productId(), "LS-100", "Linen shirt", "Navy",
-                    sizes.get(i), Sku.of(skus[i]), Gtin.of(eans.get(i)), Pricing.pln("149.00"), null));
+                    sizes.get(i), Sku.of(skus[i]), Pricing.pln("149.00"), null));
         }
         SizeRun run = new SizeRun(key, variants);
         catalog.put(key, run);

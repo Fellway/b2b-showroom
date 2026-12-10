@@ -42,7 +42,6 @@ export function ProductView({
 
   const pricingState = usePricing([product.id]);
   const pricing = pricingState.status === "ready" ? pricingState.byProduct.get(product.id) : undefined;
-  const eanByVariant = new Map(pricing?.variants.map((v) => [v.variantId, v.ean]) ?? []);
 
   const lines = useSelection((s) => s.lines);
   const upsert = useSelection((s) => s.upsert);
@@ -124,7 +123,7 @@ export function ProductView({
           {t("styleCode", { code: product.styleCode })} · {product.category.name}
         </p>
 
-        {/* ceny i EAN tylko dla zalogowanego kupca (D23) — dociągane w przeglądarce */}
+        {/* ceny tylko dla zalogowanego kupca (D23), dociągane w przeglądarce */}
         {pricingState.status === "anonymous" ? (
           <PriceGate namespace="product" className="mt-6 sm:flex-col sm:items-start" />
         ) : pricing ? (
@@ -296,7 +295,6 @@ export function ProductView({
               <thead>
                 <tr className="text-left text-meta text-ink-3">
                   <th className="pb-2 font-normal">{t("codesSize")}</th>
-                  <th className="pb-2 font-normal">EAN</th>
                   <th className="pb-2 font-normal">SKU</th>
                 </tr>
               </thead>
@@ -304,10 +302,7 @@ export function ProductView({
                 {color.variants.map((variant) => (
                   <tr key={variant.id} className="border-t border-line">
                     <td className="py-1.5">{variant.size}</td>
-                    <td className={cn("py-1.5", eanByVariant.has(variant.id) ? "select-all" : "text-ink-3")}>
-                      {eanByVariant.get(variant.id) ?? (pricingState.status === "anonymous" ? t("eanLocked") : "-")}
-                    </td>
-                    <td className="py-1.5 text-ink-2">{variant.sku}</td>
+                    <td className="select-all py-1.5 text-ink-2">{variant.sku}</td>
                   </tr>
                 ))}
               </tbody>

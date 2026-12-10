@@ -2,7 +2,6 @@ package pl.wizytowka.catalog.application.port.out;
 
 import pl.wizytowka.catalog.domain.CategoryId;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.SizeId;
@@ -28,8 +27,6 @@ public interface ProductRepository {
 
     /** Czy SKU jest użyte w INNYM produkcie niż {@code excluded} (unikalność w produkcie pilnuje agregat). */
     boolean existsBySkuInOtherProduct(Sku sku, ProductId excluded);
-
-    boolean existsByEanInOtherProduct(Gtin ean, ProductId excluded);
 
     boolean existsByCategory(CategoryId categoryId);
 

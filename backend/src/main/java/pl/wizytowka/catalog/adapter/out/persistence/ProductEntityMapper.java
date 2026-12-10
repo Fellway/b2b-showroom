@@ -2,7 +2,6 @@ package pl.wizytowka.catalog.adapter.out.persistence;
 
 import pl.wizytowka.catalog.domain.CategoryId;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductDetails;
@@ -47,7 +46,7 @@ final class ProductEntityMapper {
                 .toList();
         List<ProductVariant> variants = entity.getVariants().stream()
                 .map(v -> ProductVariant.restore(VariantId.of(v.getId()), ColorId.of(v.getColorId()), SizeId.of(v.getSizeId()),
-                        Sku.of(v.getSku()), Gtin.of(v.getEan()), v.isActive()))
+                        Sku.of(v.getSku()), v.isActive()))
                 .toList();
         List<ProductImage> images = entity.getImages().stream()
                 .sorted(Comparator.comparingInt(ProductImageJpaEntity::getSortOrder))
@@ -139,16 +138,15 @@ final class ProductEntityMapper {
         for (ProductVariantJpaEntity variant : variants) {
             ProductVariant source = desiredById.get(variant.getId());
             existingIds.add(variant.getId());
-            if (!source.sku().value().equals(variant.getSku()) || !source.ean().value().equals(variant.getEan())
-                    || source.isActive() != variant.isActive()) {
-                variant.update(source.sku().value(), source.ean().value(), source.isActive());
+            if (!source.sku().value().equals(variant.getSku()) || source.isActive() != variant.isActive()) {
+                variant.update(source.sku().value(), source.isActive());
             }
         }
         for (ProductVariant source : desired) {
             if (!existingIds.contains(source.id().value())) {
                 ProductVariantJpaEntity variant = new ProductVariantJpaEntity(source.id().value(), entity,
                         source.colorId().value(), source.sizeId().value());
-                variant.update(source.sku().value(), source.ean().value(), source.isActive());
+                variant.update(source.sku().value(), source.isActive());
                 variants.add(variant);
             }
         }

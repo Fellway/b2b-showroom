@@ -12,9 +12,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_1;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_2;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_3;
 import static pl.wizytowka.catalog.domain.CatalogTestData.image;
 
 class ProductTest {
@@ -38,21 +35,20 @@ class ProductTest {
     void addingVariantAddsItsColorOnce() {
         Product product = CatalogTestData.product();
 
-        product.addVariant(navy, sizeS, Sku.of("ls1-nav-s"), Gtin.of(EAN_1));
-        product.addVariant(navy, sizeM, Sku.of("LS1-NAV-M"), Gtin.of(EAN_2));
+        product.addVariant(navy, sizeS, Sku.of("ls1-nav-s"));
+        product.addVariant(navy, sizeM, Sku.of("LS1-NAV-M"));
 
         assertThat(product.colors()).containsExactly(navy);
         assertThat(product.variants()).extracting(v -> v.sku().value()).containsExactly("LS1-NAV-S", "LS1-NAV-M");
     }
 
     @Test
-    void rejectsDuplicateSizeSkuAndEanWithinProduct() {
+    void rejectsDuplicateSizeAndSkuWithinProduct() {
         Product product = CatalogTestData.product();
-        product.addVariant(navy, sizeS, Sku.of("A"), Gtin.of(EAN_1));
+        product.addVariant(navy, sizeS, Sku.of("A"));
 
-        assertCode(() -> product.addVariant(navy, sizeS, Sku.of("B"), Gtin.of(EAN_2)), "catalog.variant.size-duplicate");
-        assertCode(() -> product.addVariant(black, sizeS, Sku.of("A"), Gtin.of(EAN_2)), "catalog.variant.sku-taken");
-        assertCode(() -> product.addVariant(black, sizeS, Sku.of("B"), Gtin.of(EAN_1)), "catalog.variant.ean-taken");
+        assertCode(() -> product.addVariant(navy, sizeS, Sku.of("B")), "catalog.variant.size-duplicate");
+        assertCode(() -> product.addVariant(black, sizeS, Sku.of("A")), "catalog.variant.sku-taken");
     }
 
     @Test
@@ -60,7 +56,7 @@ class ProductTest {
         Product product = CatalogTestData.product();
         assertCode(() -> product.publish(NOW), "catalog.product.publish-without-variants");
 
-        product.addVariant(navy, sizeS, Sku.of("A"), Gtin.of(EAN_1));
+        product.addVariant(navy, sizeS, Sku.of("A"));
         product.publish(NOW);
         product.hide();
         product.publish(NOW.plusSeconds(60));
@@ -72,7 +68,7 @@ class ProductTest {
     @Test
     void archivedProductMustBeRestoredBeforePublishing() {
         Product product = CatalogTestData.product();
-        product.addVariant(navy, sizeS, Sku.of("A"), Gtin.of(EAN_1));
+        product.addVariant(navy, sizeS, Sku.of("A"));
         product.archive();
 
         assertCode(() -> product.publish(NOW), "catalog.product.publish-archived");
@@ -84,14 +80,14 @@ class ProductTest {
     @Test
     void publishedProductKeepsAtLeastOneActiveVariant() {
         Product product = CatalogTestData.product();
-        VariantId only = product.addVariant(navy, sizeS, Sku.of("A"), Gtin.of(EAN_1));
+        VariantId only = product.addVariant(navy, sizeS, Sku.of("A"));
         product.publish(NOW);
 
-        assertCode(() -> product.updateVariant(only, Sku.of("A"), Gtin.of(EAN_1), false), "catalog.product.last-active-variant");
+        assertCode(() -> product.updateVariant(only, Sku.of("A"), false), "catalog.product.last-active-variant");
         assertCode(() -> product.removeVariant(only), "catalog.product.last-active-variant");
         assertCode(() -> product.removeColor(navy), "catalog.product.last-active-variant");
 
-        product.addVariant(black, sizeS, Sku.of("B"), Gtin.of(EAN_2));
+        product.addVariant(black, sizeS, Sku.of("B"));
         product.removeColor(navy);
         assertThat(product.variants()).extracting(v -> v.sku().value()).containsExactly("B");
     }
@@ -99,8 +95,8 @@ class ProductTest {
     @Test
     void removingColorRemovesItsVariantsAndImagesAndReturnsFiles() {
         Product product = CatalogTestData.product();
-        product.addVariant(navy, sizeS, Sku.of("A"), Gtin.of(EAN_1));
-        product.addVariant(black, sizeS, Sku.of("B"), Gtin.of(EAN_2));
+        product.addVariant(navy, sizeS, Sku.of("A"));
+        product.addVariant(black, sizeS, Sku.of("B"));
         product.addImage(ImageId.newId(), image("products/p/general.webp"), null);
         product.addImage(ImageId.newId(), image("products/p/navy.webp"), navy);
 
@@ -162,7 +158,7 @@ class ProductTest {
 
     @Test
     void restoreRejectsChildrenReferencingUnknownColor() {
-        ProductVariant orphan = ProductVariant.restore(VariantId.newId(), navy, sizeS, Sku.of("A"), Gtin.of(EAN_3), true);
+        ProductVariant orphan = ProductVariant.restore(VariantId.newId(), navy, sizeS, Sku.of("A"), true);
         Product template = CatalogTestData.product();
 
         assertThatThrownBy(() -> Product.restore(template.id(), template.details(), ProductStatus.DRAFT, null,

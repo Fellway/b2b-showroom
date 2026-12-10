@@ -11,7 +11,6 @@ import pl.wizytowka.catalog.domain.CategoryTranslation;
 import pl.wizytowka.catalog.domain.Color;
 import pl.wizytowka.catalog.domain.ColorDetails;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductDetails;
@@ -63,29 +62,14 @@ final class CatalogFixture {
         return color.id();
     }
 
-    SizeId size(String code, int sortOrder) {
-        Size size = Size.create(code, sortOrder);
+    SizeId size(String code) {
+        Size size = Size.create(code);
         sizes.save(size);
         return size.id();
     }
 
     ProductBuilder product(CategoryId categoryId, String slug, String styleCode) {
         return new ProductBuilder(categoryId, slug, styleCode);
-    }
-
-    /** Kolejny poprawny EAN-13 (z cyfrą kontrolną). */
-    String nextEan() {
-        return ean(++sequence);
-    }
-
-    static String ean(int n) {
-        String body = "590%09d".formatted(n);
-        int sum = 0;
-        for (int i = body.length() - 1, weight = 0; i >= 0; i--, weight++) {
-            int digit = body.charAt(i) - '0';
-            sum += weight % 2 == 0 ? digit * 3 : digit;
-        }
-        return body + (10 - sum % 10) % 10;
     }
 
     final class ProductBuilder {
@@ -135,7 +119,7 @@ final class CatalogFixture {
         }
 
         VariantId addVariant(ColorId colorId, SizeId sizeId) {
-            return product.addVariant(colorId, sizeId, Sku.of(base.styleCode() + "-" + (++sequence)), Gtin.of(nextEan()));
+            return product.addVariant(colorId, sizeId, Sku.of(base.styleCode() + "-" + (++sequence)));
         }
 
         ProductBuilder variant(ColorId colorId, SizeId sizeId) {
@@ -146,7 +130,7 @@ final class CatalogFixture {
         ProductBuilder inactiveVariant(ColorId colorId, SizeId sizeId) {
             VariantId id = addVariant(colorId, sizeId);
             var variant = product.variant(id);
-            product.updateVariant(id, variant.sku(), variant.ean(), false);
+            product.updateVariant(id, variant.sku(), false);
             return this;
         }
 

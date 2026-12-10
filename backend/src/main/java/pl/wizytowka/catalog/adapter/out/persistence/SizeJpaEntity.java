@@ -21,9 +21,6 @@ class SizeJpaEntity {
     @Column(name = "code", nullable = false, length = 16)
     private String code;
 
-    @Column(name = "sort_order", nullable = false)
-    private int sortOrder;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -43,9 +40,8 @@ class SizeJpaEntity {
         this.id = id;
     }
 
-    void update(String code, int sortOrder) {
+    void update(String code) {
         this.code = code;
-        this.sortOrder = sortOrder;
     }
 
     UUID getId() {
@@ -54,10 +50,6 @@ class SizeJpaEntity {
 
     String getCode() {
         return code;
-    }
-
-    int getSortOrder() {
-        return sortOrder;
     }
 
     Long getVersion() {

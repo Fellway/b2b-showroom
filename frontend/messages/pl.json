@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fabian's Style | katalog hurtowy",
-    "description": "Katalog hurtowy odzieży damskiej Fabian's Style. Autorski design, szyte w Polsce. Ceny hurtowe i kody EAN dla zarejestrowanych kupców."
+    "description": "Katalog hurtowy odzieży damskiej Fabian's Style. Autorski design, szyte w Polsce. Ceny hurtowe dla zarejestrowanych kupców."
   },
   "site": {
     "context": "Kolekcja hurtowa · Szyte w Polsce",
@@ -11,7 +11,7 @@
     "language": "Język",
     "selection": "Zestawienie",
     "home": "Strona główna Fabian's Style",
-    "demoNotice": "Katalog demonstracyjny: produkty, ceny i kody EAN są przykładowe.",
+    "demoNotice": "Katalog demonstracyjny: produkty i ceny są przykładowe.",
     "footer": {
       "contactTitle": "Kontakt handlowy",
       "contactLead": "Zadzwoń lub napisz. Przygotujemy warunki współpracy, terminy dostaw i próbki.",
@@ -52,7 +52,7 @@
     "pricesLocked": "Ceny po zalogowaniu",
     "gate": {
       "title": "Ceny hurtowe widzą zarejestrowani kupcy",
-      "lead": "Załóż konto firmowe. Po weryfikacji zobaczysz ceny hurtowe i kody EAN oraz przygotujesz zestawienie PDF.",
+      "lead": "Załóż konto firmowe. Po weryfikacji zobaczysz ceny hurtowe i przygotujesz zestawienie PDF.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     }
@@ -70,16 +70,15 @@
     "description": "Opis",
     "composition": "Skład",
     "care": "Pielęgnacja",
-    "codes": "Kody EAN i SKU",
+    "codes": "Kody SKU",
     "codesSize": "Rozmiar",
     "image": "{name}, kolor {color}, zdjęcie {index}",
     "gate": {
-      "title": "Ceny i kody EAN dla kupców hurtowych",
-      "lead": "Zaloguj się na konto firmowe, aby zobaczyć cenę hurtową i kody EAN.",
+      "title": "Ceny dla kupców hurtowych",
+      "lead": "Zaloguj się na konto firmowe, aby zobaczyć cenę hurtową.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
-    },
-    "eanLocked": "po zalogowaniu",
+    },
     "sizeRunNote": "Zamawiasz pełne rozmiarówki: paczka to po jednej sztuce każdego rozmiaru.",
     "packs": "Liczba paczek",
     "packInfo": "{count, plural, one {# rozmiar} few {# rozmiary} many {# rozmiarów} other {# rozmiaru}} × {packs} = {pieces} szt.",
@@ -89,7 +88,7 @@
     "title": "Zestawienie",
     "open": "Otwórz zestawienie",
     "close": "Zamknij",
-    "empty": "Zestawienie jest puste. Na karcie produktu dodaj pełną rozmiarówkę koloru, aby przygotować arkusz z cenami i kodami EAN.",
+    "empty": "Zestawienie jest puste. Na karcie produktu dodaj pełną rozmiarówkę koloru, aby przygotować arkusz z cenami.",
     "browse": "Przeglądaj kolekcję",
     "summary": {
       "lines": "Pozycje",
@@ -119,7 +118,7 @@
       "submitting": "Tworzę zestawienie…",
       "editProfile": "Zmień dane kontaktowe",
       "signInTitle": "Zaloguj się, aby utworzyć PDF",
-      "signInLead": "Zestawienie z cenami hurtowymi i kodami EAN przygotują zarejestrowani kupcy. Twój wybór zostanie zapamiętany.",
+      "signInLead": "Zestawienie z cenami hurtowymi przygotują zarejestrowani kupcy. Twój wybór zostanie zapamiętany.",
       "signIn": "Zaloguj się",
       "register": "Załóż konto"
     },
@@ -201,7 +200,7 @@
     },
     "register": {
       "title": "Załóż konto firmowe",
-      "lead": "Katalog hurtowy jest dla sklepów i firm. Po potwierdzeniu adresu e-mail sprawdzimy wniosek i aktywujemy konto. Wtedy zobaczysz ceny hurtowe i kody EAN.",
+      "lead": "Katalog hurtowy jest dla sklepów i firm. Po potwierdzeniu adresu e-mail sprawdzimy wniosek i aktywujemy konto. Wtedy zobaczysz ceny hurtowe.",
       "company": "Firma",
       "contact": "Osoba kontaktowa",
       "access": "Dane logowania",

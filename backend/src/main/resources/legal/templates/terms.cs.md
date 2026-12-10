@@ -11,8 +11,8 @@
 
 ## 2. Služby
 
-1. Bez účtu lze procházet katalog (bez velkoobchodních cen a kódů EAN) a kontaktovat obchodního zástupce.
-2. Účet odběratele zpřístupňuje velkoobchodní ceny bez DPH, kódy EAN, PDF přehledy a jejich historii.
+1. Bez účtu lze procházet katalog (bez velkoobchodních cen) a kontaktovat obchodního zástupce.
+2. Účet odběratele zpřístupňuje velkoobchodní ceny bez DPH, PDF přehledy a jejich historii.
 3. Služby Showroomu jsou bezplatné.
 
 ## 3. Účet odběratele

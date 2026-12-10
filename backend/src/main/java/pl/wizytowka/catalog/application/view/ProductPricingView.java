@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Dane handlowe produktu widoczne wyłącznie dla zalogowanego kupca (D23): ceny i kody EAN aktywnych wariantów.
+ * Dane handlowe produktu widoczne wyłącznie dla zalogowanego kupca (D23): ceny i kody SKU aktywnych wariantów.
  * Publiczny katalog ({@link ProductCardView}, {@link ProductDetailView}) ich nie udostępnia.
  */
 public record ProductPricingView(UUID productId, PriceView price, List<VariantCode> variants) {
@@ -13,6 +13,6 @@ public record ProductPricingView(UUID productId, PriceView price, List<VariantCo
         variants = List.copyOf(variants);
     }
 
-    public record VariantCode(UUID variantId, String sku, String ean) {
+    public record VariantCode(UUID variantId, String sku) {
     }
 }

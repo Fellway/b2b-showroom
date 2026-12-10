@@ -127,7 +127,6 @@ export function LineSheetDetailView({ id }: { id: string }) {
                   <Th>Model</Th>
                   <Th>Kolor</Th>
                   <Th>Rozmiar</Th>
-                  <Th>EAN</Th>
                   <Th>SKU</Th>
                   <Th numeric>Ilość</Th>
                   <Th numeric>Hurt netto</Th>
@@ -159,8 +158,7 @@ export function LineSheetDetailView({ id }: { id: string }) {
                       </Td>
                       <Td className="whitespace-nowrap text-ink-2">{item.colorName}</Td>
                       <Td className="tabular">{item.sizeCode}</Td>
-                      <Td className="tabular select-all">{item.ean}</Td>
-                      <Td className="tabular whitespace-nowrap text-ink-2">{item.sku}</Td>
+                      <Td className="tabular select-all whitespace-nowrap text-ink-2">{item.sku}</Td>
                       <Td numeric>{item.quantity ?? <span className="text-ink-3">-</span>}</Td>
                       <Td numeric>{money(item.wholesalePrice)}</Td>
                       <Td numeric>

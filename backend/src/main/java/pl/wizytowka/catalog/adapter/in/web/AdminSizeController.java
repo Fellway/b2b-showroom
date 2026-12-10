@@ -41,13 +41,13 @@ class AdminSizeController {
 
     @PostMapping
     ResponseEntity<IdResponse> create(@Valid @RequestBody SizeRequest request) {
-        return Created.at(sizes.create(request.code(), request.sortOrder()).value());
+        return Created.at(sizes.create(request.code()).value());
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void update(@PathVariable UUID id, @Valid @RequestBody SizeRequest request) {
-        sizes.update(SizeId.of(id), request.requiredVersion(), request.code(), request.sortOrder());
+        sizes.update(SizeId.of(id), request.requiredVersion(), request.code());
     }
 
     @DeleteMapping("/{id}")

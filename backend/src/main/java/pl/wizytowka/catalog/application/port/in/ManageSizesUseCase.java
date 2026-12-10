@@ -4,9 +4,9 @@ import pl.wizytowka.catalog.domain.SizeId;
 
 public interface ManageSizesUseCase {
 
-    SizeId create(String code, int sortOrder);
+    SizeId create(String code);
 
-    void update(SizeId id, long expectedVersion, String code, int sortOrder);
+    void update(SizeId id, long expectedVersion, String code);
 
     /** Dozwolone tylko dla rozmiaru nieużywanego w żadnym wariancie. */
     void delete(SizeId id);

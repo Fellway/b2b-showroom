@@ -1,6 +1,6 @@
 import type { BodyMeasurement, CareLabel, CompositionPart, GarmentMeasurement, Range } from "./specs";
 
-/** Kształty odpowiedzi publicznego API `/api/v1` (zob. backend/README.md). Ceny i EAN — tylko w API kupca (D23). */
+/** Kształty odpowiedzi publicznego API `/api/v1` (zob. backend/README.md). Ceny tylko w API kupca (D23). */
 
 /** Cena hurtowa netto (D33: bez sugerowanej ceny detalicznej). */
 export type Price = { wholesale: number; currency: string };
@@ -71,8 +71,8 @@ export type CatalogSort = "RECOMMENDED" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC";
 
 export type CreatedLineSheet = { id: string; referenceNumber: string; pdfUrl: string };
 
-/** Ceny i EAN produktu — `GET /api/v1/buyer/catalog/pricing`, tylko dla zalogowanego kupca. */
-export type ProductPricing = { productId: string; price: Price; variants: { variantId: string; sku: string; ean: string }[] };
+/** Ceny produktu: `GET /api/v1/buyer/catalog/pricing`, tylko dla zalogowanego kupca. */
+export type ProductPricing = { productId: string; price: Price; variants: { variantId: string; sku: string }[] };
 
 export type BuyerStatus = "PENDING_EMAIL" | "PENDING_APPROVAL" | "ACTIVE" | "REJECTED" | "SUSPENDED";
 

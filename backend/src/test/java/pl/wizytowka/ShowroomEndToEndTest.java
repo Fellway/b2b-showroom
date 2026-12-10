@@ -74,14 +74,14 @@ class ShowroomEndToEndTest {
         String colorId = id(admin(post("/api/v1/admin/colors"), token, """
                 {"code":"NAVY","hex":"#1c2340","sortOrder":0,"names":{"pl":"Granatowy","en":"Navy"}}"""));
         String sizeId = id(admin(post("/api/v1/admin/sizes"), token, """
-                {"code":"M","sortOrder":30}"""));
+                {"code":"M"}"""));
         String productId = id(admin(post("/api/v1/admin/products"), token, """
                 {"categoryId":"%s","slug":"koszula-lniana","styleCode":"LS-001",
                  "wholesalePrice":149.00,"featured":true,"sortOrder":0,
                  "translations":{"pl":{"name":"Koszula lniana","materialComposition":"100%% len"},
                                  "en":{"name":"Linen shirt"}}}""".formatted(categoryId)));
         id(admin(post("/api/v1/admin/products/" + productId + "/variants"), token, """
-                {"colorId":"%s","sizeId":"%s","sku":"ls1-nav-m","ean":"5901234123457"}""".formatted(colorId, sizeId)));
+                {"colorId":"%s","sizeId":"%s","sku":"ls1-nav-m"}""".formatted(colorId, sizeId)));
         mvc.perform(multipart("/api/v1/admin/products/" + productId + "/images")
                         .file(new MockMultipartFile("file", "photo.png", "image/png", png()))
                         .param("colorId", colorId)
@@ -185,7 +185,7 @@ class ShowroomEndToEndTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + buyerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].price.wholesale").value(149.00))
-                .andExpect(jsonPath("$[0].variants[0].ean").value("5901234123457"));
+                .andExpect(jsonPath("$[0].variants[0].ean").doesNotExist());
         mvc.perform(get("/api/v1/admin/products").header(HttpHeaders.AUTHORIZATION, "Bearer " + buyerToken))
                 .andExpect(status().isForbidden());
         // token panelu nie daje dostępu do API kupca

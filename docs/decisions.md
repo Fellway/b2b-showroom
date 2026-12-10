@@ -115,6 +115,8 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   zmienne repozytorium (Settings → Variables → Actions), zmiana wymaga ponownego zbudowania obrazu.
 
 ## D23. Konta kupców: ceny i EAN tylko po zalogowaniu, rejestracja z akceptacją marki *(użytkownik, 2026-11-24)*
+> **Zmienione przez D37 (2026-12-10):** EAN usunięty z aplikacji; po zalogowaniu chronione są ceny i zestawienia.
+
 - **Dlaczego:** wymaganie biznesu — ceny hurtowe nie mogą być publiczne (konkurencja, klienci detaliczni).
 - **Bez logowania:** katalog dalej publiczny jako wizytówka (zdjęcia, opisy, kolory, rozmiary, kontakt, widoczny
   w wyszukiwarkach), ale **bez cen, bez EAN i bez zestawień PDF**. Ukrywa to **API** (anonimowa
@@ -241,7 +243,7 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Zapis bez zmian schematu:** zestawienie nadal przechowuje migawkę każdego wariantu z ilością = liczba paczek, więc
   panel, statystyki i historyczne zestawienia działają jak dotąd.
 - **PDF (użytkownik):** wiersz na kolor — rozmiarówka (np. 36–46), paczki, sztuki, cena hurtowa i sugerowana, wartość;
-  pod nazwą modelu pary „rozmiar EAN”. SKU zniknęło z PDF (jest na karcie produktu i w panelu). Podsumowanie: pozycje,
+  pod nazwą modelu pary „rozmiar EAN” (od D37: „rozmiar SKU”). SKU zniknęło z PDF (jest na karcie produktu i w panelu). Podsumowanie: pozycje,
   paczki, sztuki, wartość.
 - **Frontend:** karta produktu pokazuje rozmiarówkę do wglądu i licznik paczek; szuflada — jedna pozycja na kolor.
   Wybór w przeglądarce w wersji 3 magazynu: stare pozycje (pojedyncze rozmiary) łączone w rozmiarówki koloru,
@@ -366,3 +368,16 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Odłożone:** automatyczne tłumaczenia (wymagają zewnętrznej usługi, np. DeepL API Free, decyzja użytkownika).
   Nadawca e-maili z domeny marki wymaga własnej domeny uwierzytelnionej w Brevo (SPF/DKIM); do tego czasu Brevo
   podmienia adres nadawcy z darmowej skrzynki na swój (`…@…brevosend.com`), a wiadomości trafiają do spamu.
+
+## D37. Bez kodów EAN; kolejność rozmiarów z ich oznaczeń *(użytkownik, 2026-12-10)*
+- **Bez EAN (zmienia D23 i D28 w części o EAN):** marka nie używa kodów EAN, wariant identyfikuje wyłącznie SKU
+  (globalnie unikalne). Migracja V8 usuwa kolumnę `ean` z `product_variant` (z unikalnością i kontrolą GTIN)
+  i z migawek `line_sheet_item`; znika walidacja GTIN w domenie i w panelu, kod `catalog.variant.ean-taken`
+  i pole `ean` z API (panel, `/buyer/catalog/pricing`). Karta produktu pokazuje pary „rozmiar SKU” wszystkim,
+  PDF zestawienia zamiast par „rozmiar EAN” ma pary „rozmiar SKU”. Wcześniej wygenerowane pliki PDF zostają bez zmian.
+  Ceny i zestawienia nadal tylko dla zalogowanych kupców (D23).
+- **Automatyczna kolejność rozmiarów (zamiast ręcznego numeru):** użytkownik nie rozumiał kolumny „Kolejność”
+  w słowniku rozmiarów. Porządek wyznacza `SizeOrder` w domenie z samego oznaczenia: rozmiary liczbowe rosnąco
+  (34, 36, 36,5…), potem literowe (XXS, XS, S, M, L, XL, XXL/2XL, 3XL…), na końcu pozostałe alfabetycznie.
+  Obowiązuje w panelu, katalogu, filtrach i PDF; API zwraca listę rozmiarów już posortowaną. Migracja V8 usuwa
+  `size.sort_order`.

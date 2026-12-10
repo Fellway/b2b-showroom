@@ -23,7 +23,7 @@ Server Components Next.js czytają katalog bezpośrednio z `API_INTERNAL_URL`; p
 
 | Moduł | Odpowiada za |
 |---|---|
-| `catalog` | produkty (agregat: produkt → kolory → warianty SKU/EAN → zdjęcia), kategorie, kolory, rozmiary; widoki katalogu publicznego i panelu |
+| `catalog` | produkty (agregat: produkt → kolory → warianty SKU → zdjęcia), kategorie, kolory, rozmiary; widoki katalogu publicznego i panelu |
 | `linesheet` | zestawienia (line sheets): migawki pozycji, numeracja `LS-RRRR-NNNNNN`, generowanie i przechowywanie PDF |
 | `analytics` | zdarzenia (append-only) i podsumowania/rankingi |
 | `contact` | opiekunowie handlowi |
@@ -43,8 +43,8 @@ dzieci agregatu usuwa sam agregat.
 ## Model danych (skrót)
 
 - `category` (+`_translation`, drzewo przez `parent_id`), `color` (+`_translation`), `size`
-- `product` (+`_translation`) → `product_color` (PK produkt+kolor) → `product_variant` (SKU, EAN unikalne globalnie), `product_image` (opcjonalnie przypięte do koloru złożonym FK)
-- `line_sheet` (migawka danych kupca, właściciel `buyer_account_id` → NULL po usunięciu konta, `public_id` UUIDv4, ścieżka PDF) → `line_sheet_item` (migawka: nazwy, EAN, ceny, zdjęcie; po usunięciu produktu id → NULL, dane zostają)
+- `product` (+`_translation`) → `product_color` (PK produkt+kolor) → `product_variant` (SKU unikalne globalnie), `product_image` (opcjonalnie przypięte do koloru złożonym FK)
+- `line_sheet` (migawka danych kupca, właściciel `buyer_account_id` → NULL po usunięciu konta, `public_id` UUIDv4, ścieżka PDF) → `line_sheet_item` (migawka: nazwy, SKU, ceny, zdjęcie; po usunięciu produktu id → NULL, dane zostają)
 - `sales_representative`, `analytics_event` (bez FK do katalogu, bez IP), `admin_user`, `admin_refresh_token`
 - `buyer_account` (firma, kraj + numer podatkowy, kontakt, język, status, daty zgód, decyzja marki) → `buyer_refresh_token`, `buyer_action_token` (jednorazowe tokeny z e-maili; oba usuwane kaskadowo z kontem)
 
@@ -58,7 +58,7 @@ dzieci agregatu usuwa sam agregat.
 5. Reset hasła: `password-reset/request` (zawsze `202`) → e-mail z linkiem (1 h) → `password-reset/confirm` kończy wszystkie sesje (i potwierdza adres, jeśli nie był potwierdzony).
 
 ### Ceny w katalogu (D23)
-Publiczne endpointy katalogu nie zwracają cen ani EAN, więc strony katalogu Next.js zostają współdzielone i cache'owane
+Publiczne endpointy katalogu nie zwracają cen, więc strony katalogu Next.js zostają współdzielone i cache'owane
 (Server Components, 60 s). Przeglądarka zalogowanego kupca dociąga je osobno: `GET /api/v1/buyer/catalog/pricing?product=…`
 (maks. 100 produktów, `Cache-Control: private, no-store`) i scala z widokiem po `productId` / `variantId`.
 

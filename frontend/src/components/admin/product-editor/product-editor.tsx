@@ -387,7 +387,7 @@ function NewProductEditor() {
           <section id="warianty-info" className="border-t border-line py-10">
             <h2 className="text-body font-medium">Kolory, rozmiary i zdjęcia</h2>
             <p className="mt-1 max-w-[70ch] text-ink-3">
-              Dostępne po utworzeniu modelu. Najpierw zapisz dane, potem dodasz warianty z kodami EAN i wgrasz zdjęcia.
+              Dostępne po utworzeniu modelu. Najpierw zapisz dane, potem dodasz warianty z kodami SKU i wgrasz zdjęcia.
             </p>
           </section>
         </div>

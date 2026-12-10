@@ -11,8 +11,8 @@
 
 ## 2. Usługi
 
-1. Bez konta można przeglądać katalog (bez cen hurtowych i kodów EAN) i kontaktować się z opiekunem handlowym.
-2. Konto kupca daje dostęp do cen hurtowych netto, kodów EAN, zestawień PDF i ich historii.
+1. Bez konta można przeglądać katalog (bez cen hurtowych) i kontaktować się z opiekunem handlowym.
+2. Konto kupca daje dostęp do cen hurtowych netto, zestawień PDF i ich historii.
 3. Usługi Showroomu są bezpłatne.
 
 ## 3. Konto kupca

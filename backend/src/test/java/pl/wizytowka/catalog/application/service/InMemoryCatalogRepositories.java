@@ -8,7 +8,6 @@ import pl.wizytowka.catalog.domain.Category;
 import pl.wizytowka.catalog.domain.CategoryId;
 import pl.wizytowka.catalog.domain.Color;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.Size;
@@ -57,11 +56,6 @@ final class InMemoryCatalogRepositories {
         @Override
         public boolean existsBySkuInOtherProduct(Sku sku, ProductId excluded) {
             return others(excluded).flatMap(p -> p.variants().stream()).anyMatch(v -> v.sku().equals(sku));
-        }
-
-        @Override
-        public boolean existsByEanInOtherProduct(Gtin ean, ProductId excluded) {
-            return others(excluded).flatMap(p -> p.variants().stream()).anyMatch(v -> v.ean().equals(ean));
         }
 
         @Override

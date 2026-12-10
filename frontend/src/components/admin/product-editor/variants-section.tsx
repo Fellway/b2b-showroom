@@ -11,7 +11,7 @@ import { Table, Td, Th, Tr } from "@/components/admin/ui/table";
 import { adminApi } from "@/lib/admin/api";
 import { colorName, useColors, useSizes, type AdminSize } from "@/lib/admin/dictionaries";
 import { errorMessage } from "@/lib/admin/errors";
-import { gtinProblem, suggestSku, useProductRefresh, type AdminProduct } from "@/lib/admin/product-editor";
+import { suggestSku, useProductRefresh, type AdminProduct } from "@/lib/admin/product-editor";
 import { cn } from "@/lib/utils";
 import { Section } from "./section";
 
@@ -30,7 +30,8 @@ export function VariantsSection({ product }: { product: AdminProduct }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sizeOrder = useMemo(() => new Map((sizes.data ?? []).map((s) => [s.id, s.sortOrder])), [sizes.data]);
+  // API zwraca rozmiary w kolejności rozmiarówki (D37)
+  const sizeOrder = useMemo(() => new Map((sizes.data ?? []).map((s, i) => [s.id, i])), [sizes.data]);
   const available = (colors.data ?? []).filter((c) => !product.colors.some((pc) => pc.id === c.id));
   const activeCount = product.variants.filter((v) => v.active).length;
 
@@ -178,7 +179,6 @@ function ColorBlock({
             <tr>
               <Th className="w-20">Rozmiar</Th>
               <Th>SKU</Th>
-              <Th>EAN</Th>
               <Th className="w-24">Aktywny</Th>
               <Th className="w-28">
                 <span className="sr-only">Akcje</span>
@@ -187,7 +187,7 @@ function ColorBlock({
           </thead>
           <tbody>
             {variants.map((variant) => (
-              <VariantRow key={`${variant.id}:${variant.sku}:${variant.ean}:${variant.active}`} product={product} variant={variant} />
+              <VariantRow key={`${variant.id}:${variant.sku}:${variant.active}`} product={product} variant={variant} />
             ))}
           </tbody>
         </Table>
@@ -238,18 +238,16 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
   const refresh = useProductRefresh(product.id);
   const flash = useFlash();
   const [sku, setSku] = useState(variant.sku);
-  const [ean, setEan] = useState(variant.ean);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const changed = sku.trim().toUpperCase() !== variant.sku || ean.trim() !== variant.ean;
-  const eanError = changed ? gtinProblem(ean) : null;
+  const changed = sku.trim().toUpperCase() !== variant.sku;
 
   async function save(active = variant.active, message = "Zapisano wariant") {
     setPending(true);
     setError(null);
     try {
-      await adminApi.put(`/products/${product.id}/variants/${variant.id}`, { sku: sku.trim(), ean: ean.trim(), active });
+      await adminApi.put(`/products/${product.id}/variants/${variant.id}`, { sku: sku.trim(), active });
       await refresh();
       flash(message);
     } catch (e) {
@@ -277,20 +275,9 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
       <Td className="tabular font-medium">{variant.size}</Td>
       <Td>
         <input aria-label={`SKU rozmiaru ${variant.size}`} className={cellInput} value={sku} maxLength={64} onChange={(e) => setSku(e.target.value)} />
-      </Td>
-      <Td>
-        <input
-          aria-label={`EAN rozmiaru ${variant.size}`}
-          className={cellInput}
-          value={ean}
-          inputMode="numeric"
-          maxLength={14}
-          aria-invalid={Boolean(eanError) || undefined}
-          onChange={(e) => setEan(e.target.value.replace(/\D/g, ""))}
-        />
-        {(eanError || error) && (
+        {error && (
           <p role="alert" className="mt-1 text-meta text-danger">
-            {eanError ?? error}
+            {error}
           </p>
         )}
       </Td>
@@ -310,10 +297,10 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
       <Td className="text-right">
         {changed ? (
           <span className="inline-flex items-center gap-1">
-            <Button variant="text" size="sm" onClick={() => { setSku(variant.sku); setEan(variant.ean); }} disabled={pending}>
+            <Button variant="text" size="sm" onClick={() => setSku(variant.sku)} disabled={pending}>
               Cofnij
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => save()} disabled={pending || Boolean(eanError) || !sku.trim()}>
+            <Button variant="secondary" size="sm" onClick={() => save()} disabled={pending || !sku.trim()}>
               Zapisz
             </Button>
           </span>
@@ -327,7 +314,7 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
   );
 }
 
-type NewRow = { sizeId: string; size: string; sku: string; ean: string; error?: string };
+type NewRow = { sizeId: string; size: string; sku: string; error?: string };
 
 function AddSizes({
   product,
@@ -344,13 +331,14 @@ function AddSizes({
   const flash = useFlash();
   const [rows, setRows] = useState<NewRow[]>([]);
   const [pending, setPending] = useState(false);
-  const ordered = [...sizes].sort((a, b) => a.sortOrder - b.sortOrder);
+  // API zwraca rozmiary w kolejności rozmiarówki (D37)
+  const ordered = sizes;
 
   const toggle = (size: AdminSize) =>
     setRows((current) =>
       current.some((r) => r.sizeId === size.id)
         ? current.filter((r) => r.sizeId !== size.id)
-        : [...current, { sizeId: size.id, size: size.code, sku: suggestSku(product.styleCode, color.code, size.code), ean: "" }].sort(
+        : [...current, { sizeId: size.id, size: size.code, sku: suggestSku(product.styleCode, color.code, size.code) }].sort(
             (a, b) => ordered.findIndex((s) => s.id === a.sizeId) - ordered.findIndex((s) => s.id === b.sizeId),
           ),
     );
@@ -358,7 +346,7 @@ function AddSizes({
   const update = (sizeId: string, patch: Partial<NewRow>) =>
     setRows((current) => current.map((r) => (r.sizeId === sizeId ? { ...r, ...patch, error: undefined } : r)));
 
-  const invalid = rows.some((r) => !r.sku.trim() || gtinProblem(r.ean));
+  const invalid = rows.some((r) => !r.sku.trim());
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -368,7 +356,7 @@ function AddSizes({
     // po kolei: każdy wariant to osobna operacja na agregacie (wersja modelu rośnie przy każdej)
     for (const row of rows) {
       try {
-        await adminApi.post(`/products/${product.id}/variants`, { colorId: color.id, sizeId: row.sizeId, sku: row.sku.trim(), ean: row.ean.trim() });
+        await adminApi.post(`/products/${product.id}/variants`, { colorId: color.id, sizeId: row.sizeId, sku: row.sku.trim() });
         added++;
       } catch (e) {
         failed.push({ ...row, error: errorMessage(e) });
@@ -384,7 +372,7 @@ function AddSizes({
   return (
     <form onSubmit={submit} className="mt-4 bg-well p-5">
       <div className="flex items-baseline justify-between">
-        <p className="text-meta text-ink-3">Wybierz rozmiary, a potem wpisz lub wklej kody EAN</p>
+        <p className="text-meta text-ink-3">Wybierz rozmiary i sprawdź podpowiedziane SKU</p>
         <Button variant="text" size="sm" onClick={onDone}>
           Anuluj
         </Button>
@@ -420,38 +408,29 @@ function AddSizes({
               <tr>
                 <Th className="w-20">Rozmiar</Th>
                 <Th>SKU</Th>
-                <Th>EAN</Th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
-                const eanError = row.ean ? gtinProblem(row.ean) : null;
-                return (
-                  <Tr key={row.sizeId}>
-                    <Td className="tabular font-medium">{row.size}</Td>
-                    <Td>
-                      <input aria-label={`SKU rozmiaru ${row.size}`} className={cellInput} value={row.sku} maxLength={64} onChange={(e) => update(row.sizeId, { sku: e.target.value })} />
-                    </Td>
-                    <Td>
-                      <input
-                        aria-label={`EAN rozmiaru ${row.size}`}
-                        className={cellInput}
-                        value={row.ean}
-                        inputMode="numeric"
-                        maxLength={14}
-                        placeholder="13 cyfr"
-                        aria-invalid={Boolean(eanError) || undefined}
-                        onChange={(e) => update(row.sizeId, { ean: e.target.value.replace(/\D/g, "") })}
-                      />
-                      {(eanError || row.error) && (
-                        <p role="alert" className="mt-1 text-meta text-danger">
-                          {row.error ?? eanError}
-                        </p>
-                      )}
-                    </Td>
-                  </Tr>
-                );
-              })}
+              {rows.map((row) => (
+                <Tr key={row.sizeId}>
+                  <Td className="tabular font-medium">{row.size}</Td>
+                  <Td>
+                    <input
+                      aria-label={`SKU rozmiaru ${row.size}`}
+                      className={cellInput}
+                      value={row.sku}
+                      maxLength={64}
+                      aria-invalid={Boolean(row.error) || undefined}
+                      onChange={(e) => update(row.sizeId, { sku: e.target.value })}
+                    />
+                    {row.error && (
+                      <p role="alert" className="mt-1 text-meta text-danger">
+                        {row.error}
+                      </p>
+                    )}
+                  </Td>
+                </Tr>
+              ))}
             </tbody>
           </Table>
           <Button type="submit" variant="secondary" className="mt-4" disabled={pending || invalid}>

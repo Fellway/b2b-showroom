@@ -35,7 +35,7 @@ export function ProductFilters({
           onChange={(e) => setSearch(e.target.value)}
           onBlur={() => (search.trim() || undefined) !== filter.q && onChange({ q: search.trim() || undefined })}
           maxLength={100}
-          placeholder="Szukaj: nazwa, kod modelu, SKU lub EAN"
+          placeholder="Szukaj: nazwa, kod modelu lub SKU"
           aria-label="Szukaj modelu"
           className="h-10 w-full border border-edge bg-background pl-9 pr-3 text-small outline-none transition-colors placeholder:text-ink-3 hover:border-foreground focus-visible:border-foreground focus-visible:outline-none"
         />

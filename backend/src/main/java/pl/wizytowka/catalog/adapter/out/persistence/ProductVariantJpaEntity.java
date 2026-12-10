@@ -33,9 +33,6 @@ class ProductVariantJpaEntity {
     @Column(name = "sku", nullable = false, length = 64)
     private String sku;
 
-    @Column(name = "ean", nullable = false, length = 14)
-    private String ean;
-
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -57,9 +54,8 @@ class ProductVariantJpaEntity {
         this.sizeId = sizeId;
     }
 
-    void update(String sku, String ean, boolean active) {
+    void update(String sku, boolean active) {
         this.sku = sku;
-        this.ean = ean;
         this.active = active;
     }
 
@@ -81,10 +77,6 @@ class ProductVariantJpaEntity {
 
     String getSku() {
         return sku;
-    }
-
-    String getEan() {
-        return ean;
     }
 
     boolean isActive() {

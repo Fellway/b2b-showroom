@@ -78,7 +78,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(ERROR, FORWARD).permitAll()
                         .requestMatchers("/error").permitAll()
-                        // katalog publiczny bez cen i EAN (D23) — te są tylko pod /api/v1/buyer/**
+                        // katalog publiczny bez cen (D23) — te są tylko pod /api/v1/buyer/**
                         .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**", "/api/v1/media/**", "/api/v1/contact/**", "/api/v1/legal/**",
                                 "/actuator/health", "/actuator/health/**").permitAll()
                         // metryki dla Grafana Alloy w sieci Dockera; z internetu nieosiągalne — Caddy przekazuje

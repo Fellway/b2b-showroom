@@ -130,7 +130,7 @@
 }
 
 @layer utilities {
-  /* kwoty, EAN, rozmiary i ilości: cyfry tej samej szerokości, wyrównane w kolumnach */
+  /* kwoty, SKU, rozmiary i ilości: cyfry tej samej szerokości, wyrównane w kolumnach */
   .tabular {
     font-variant-numeric: tabular-nums lining-nums;
   }
