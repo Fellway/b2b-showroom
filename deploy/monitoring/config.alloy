@@ -13,14 +13,21 @@ prometheus.scrape "backend" {
   forward_to      = [prometheus.relabel.instance.receiver]
 }
 
-// Serwer: CPU, pamięć, dysk, sieć. Na Mikrusie (LXC) część metryk sprzętowych może być niedostępna — to nie błąd.
+// Serwer: CPU, dysk, sieć. Pamięć i obciążenie (node_memory_*, node_load*) zapisuje na serwerze
+// deploy/monitoring/host-metrics.sh (cron) do katalogu czytanego kolektorem textfile: na Mikrusie (LXC) lxcfs
+// pokazuje kontenerowi Alloy jego własny limit pamięci zamiast pamięci serwera. diskstats z tego samego powodu
+// pominięte (i nieużywane w dashboardzie).
 prometheus.exporter.unix "host" {
   procfs_path = "/host/proc"
   sysfs_path  = "/host/sys"
   rootfs_path = "/host/root"
 
   // tylko to, czego używają dashboardy i alerty — mniej serii w darmowym limicie
-  set_collectors = ["cpu", "loadavg", "meminfo", "filesystem", "diskstats", "netdev", "uname"]
+  set_collectors = ["cpu", "filesystem", "netdev", "uname", "textfile"]
+
+  textfile {
+    directory = "/host/textfile"
+  }
 
   filesystem {
     fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|tmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"

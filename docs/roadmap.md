@@ -18,7 +18,7 @@
 | — | Wersja mobilna: katalog na telefonie, kluczowe akcje panelu (kupcy, zestawienia, szybkie zmiany modeli), PWA (D26) | ✅ 2026-11-26 |
 | — | Tabele rozmiarów marki, wymiary modeli, skład (włókna + %) i symbole pielęgnacji (D27) | ✅ 2026-11-29 |
 | — | Zestawienia tylko z pełnych rozmiarówek (model × kolor × paczki), PDF z wierszem na kolor (D28) | ✅ 2026-11-29 |
-| — | Monitoring: Grafana Cloud (Free) przez Alloy — metryki, logi z maskowaniem IP, dashboard, alerty (D29) | 🟡 przygotowane 2026-11-29, włączenie przy wdrożeniu |
+| — | Monitoring: Grafana Cloud (Free) przez Alloy — metryki, logi z maskowaniem IP, dashboard, alerty (D29) | ✅ włączone 2026-12-10 (stack UE, dashboard, 11 alertów → e-mail, test dostępności z 3 lokalizacji) |
 | — | E-maile kont kupców: wygląd marki (HTML + tekst), edycja treści per język i podgląd w panelu, wysyłka testowa (D34) | ✅ 2026-12-08 |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
@@ -82,7 +82,7 @@ i zapisz decyzje w `decisions.md`.
 ### Technika
 - **Testy end-to-end frontendu w CI**, automatyczny audyt dostępności (axe) i wydajności (Lighthouse).
 - **SEO dla nowych kupców** — sitemap, hreflang, podglądy linków (Open Graph) przy udostępnianiu w social media.
-- ~~Monitoring i alerty~~ — przygotowane (D29, [monitoring.md](monitoring.md)); włączenie razem z wdrożeniem.
+- ~~Monitoring i alerty~~ — włączone 2026-12-10 (D29, [monitoring.md](monitoring.md)); po podpięciu domeny zmienić adres testu dostępności.
 
 ### Marka i prawo
 - **Strona „O marce”** — szyte w Polsce, autorski design, warunki współpracy (ważne dla nowych kupców z Instagrama).
@@ -103,7 +103,7 @@ zestawienia jako mini-CRM.
 - [x] `SHOWROOM_RATE_LIMIT_ENABLED` nie wyłączony — wymuszone w `deploy/compose.yml`
 - [ ] Kopie zapasowe bazy i magazynu plików — `deploy/backup.sh` w cronie + kopia poza serwerem
 - [ ] Odtworzenie z kopii przećwiczone
-- [ ] Monitoring: konto Grafana Cloud (region UE), `COMPOSE_PROFILES=monitoring` i klucze w `deploy/.env`, import
+- [x] Monitoring: konto Grafana Cloud (region UE), `COMPOSE_PROFILES=monitoring` i klucze w `deploy/.env`, import
   dashboardu i alertów, kontakt e-mail, test dostępności z zewnątrz (`docs/monitoring.md`)
 - [ ] SMTP dla e-maili kont kupców (`SMTP_*`, `SHOWROOM_MAIL_FROM`), SPF i DKIM na domenie nadawcy; test: rejestracja → e-mail dochodzi.
   Konto Brevo założone, wysyłka sprawdzona lokalnie (2026-11-25, nadawca tymczasowo z hotmail) — zostało: własna

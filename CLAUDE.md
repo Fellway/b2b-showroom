@@ -31,7 +31,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Wersja mobilna: katalog na telefonie, panel (kupcy, zestawienia, szybkie zmiany modeli) z dolnym paskiem, PWA (D26) | ✅ |
 | — | Tabele rozmiarów marki (na kategorię), wymiary modeli, skład strukturalny i symbole pielęgnacji (D27, migracja V5) | ✅ |
 | — | Zestawienia tylko z pełnych rozmiarówek: model × kolor × paczki, PDF z wierszem na kolor (D28) | ✅ |
-| — | Monitoring: Grafana Cloud (Free) przez Alloy, metryki Micrometer, logi z maskowaniem IP/e-mail, alerty (D29, `docs/monitoring.md`) | 🟡 przygotowane, włączenie przy wdrożeniu |
+| — | Monitoring: Grafana Cloud (Free) przez Alloy, metryki Micrometer, logi z maskowaniem IP/e-mail, alerty (D29, `docs/monitoring.md`); pamięć serwera z crona (`host-metrics.sh`, LXC) | ✅ włączone 2026-12-10 |
 | — | E-maile kont kupców: wygląd marki (HTML + tekst), treść edytowalna per język w panelu „E-maile” z podglądem i testem (D34, migracja V7) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,

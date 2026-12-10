@@ -111,6 +111,8 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host/root:ro,rslave
+      # pamięć i obciążenie serwera z deploy/monitoring/host-metrics.sh (cron) — na LXC /proc jest „per kontener”
+      - /var/lib/showroom/textfile:/host/textfile:ro
     mem_limit: 256m
     depends_on:
       backend:
