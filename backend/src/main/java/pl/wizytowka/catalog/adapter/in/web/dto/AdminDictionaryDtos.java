@@ -103,7 +103,6 @@ public final class AdminDictionaryDtos {
     // ------------------------------------------------------------------ rozmiary
 
     public record SizeRequest(@NotBlank @Size(max = 16) String code,
-                              @PositiveOrZero int sortOrder,
                               @PositiveOrZero Long version) {
 
         public long requiredVersion() {
@@ -111,10 +110,10 @@ public final class AdminDictionaryDtos {
         }
     }
 
-    public record SizeResponse(UUID id, String code, int sortOrder, long variantCount, long version) {
+    public record SizeResponse(UUID id, String code, long variantCount, long version) {
 
         public static SizeResponse of(AdminSizeView view) {
-            return new SizeResponse(view.id(), view.code(), view.sortOrder(), view.variantCount(), view.version());
+            return new SizeResponse(view.id(), view.code(), view.variantCount(), view.version());
         }
     }
 }

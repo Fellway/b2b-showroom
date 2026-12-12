@@ -95,7 +95,7 @@ class HtmlLineSheetPdfRendererTest {
             assertThat(squash(text)).contains("ZESTAWIENIEOFERTOWE", "KLIENT", "OPIEKUNHANDLOWY", "ROZMIARÓWKA", "PACZKI");
             assertThat(text).contains("LS-2026-000042", "Koszula lniana z kołnierzykiem",
                     "Butik Żółć s.c.", "Jadwiga Łęcka", "PL5213000000", "Anna Nowak", "anna@atelier.example",
-                    "terminach dostaw", "5901234123457", "S–XXL", "Pozycje (model × kolor)", "Łączna ilość",
+                    "terminach dostaw", "LS001-S", "S–XXL", "Pozycje (model × kolor)", "Łączna ilość",
                     "Wartość hurtowa netto", "Ceny hurtowe są cenami netto", "Atelier Północ sp. z o.o.", "Strona 1 z");
             assertThat(text).doesNotContain("dotyczy pozycji z podaną ilością");
             assertThat(text).contains("6 października 2026");
@@ -229,10 +229,9 @@ class HtmlLineSheetPdfRendererTest {
 
     private static LineSheetItem item(int position, String styleCode, String name, String color, String size,
                                       String imageKey, String wholesale, Integer quantity) {
-        String ean = position == 1 ? "5901234123457" : String.format("%013d", 5_900_000_000_000L + position);
         UUID productId = UUID.nameUUIDFromBytes(styleCode.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return new LineSheetItem(position, productId, UUID.randomUUID(), styleCode, name, color, size,
-                styleCode.replace("-", "") + "-" + size, ean, new BigDecimal(wholesale),
+                styleCode.replace("-", "") + "-" + size, new BigDecimal(wholesale),
                 imageKey, quantity);
     }
 

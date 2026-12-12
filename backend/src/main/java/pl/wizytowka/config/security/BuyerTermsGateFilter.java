@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Brama regulaminu (D25): kupiec, który nie zaakceptował obowiązującej (wymagającej akceptacji) wersji regulaminu,
- * nie dostaje cen, EAN ani zestawień — dopóki jej nie zaakceptuje w „Moim koncie”. Działa na poziomie API, nie
+ * nie dostaje cen ani zestawień — dopóki jej nie zaakceptuje w „Moim koncie”. Działa na poziomie API, nie
  * tylko interfejsu. Stan sprawdzany przy każdym żądaniu (nowa wersja obowiązuje od razu, nie po wygaśnięciu tokenu).
  */
 class BuyerTermsGateFilter extends OncePerRequestFilter {

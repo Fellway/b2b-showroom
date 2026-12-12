@@ -27,7 +27,7 @@ niedostępnych modeli, podgląd zestawień i statystyk.
 ## Product Purpose
 
 Interaktywna wizytówka i katalog B2B marki **Fabian's Style**. Kupiec przegląda kolekcję (lookbook), zaznacza
-interesujące warianty (model × kolor × rozmiar) i pobiera spersonalizowane zestawienie PDF z kodami EAN, zdjęciami,
+interesujące warianty (model × kolor × rozmiar) i pobiera spersonalizowane zestawienie PDF z kodami SKU, zdjęciami,
 cenami hurtowymi, a potem kontaktuje się z opiekunem handlowym.
 
 To nie jest sklep: bez koszyka, płatności i stanów magazynowych. Sukces = kupiec szybko rozumie ofertę, buduje
@@ -46,7 +46,7 @@ Potwierdzone wyróżniki marki — tylko te, bez dopowiadania szczegółów:
 - Ton wobec kupców: **profesjonalny, bezpośredni**.
 - Języki interfejsu i treści: pl (bazowy, fallback), en, cs, uk.
 - Ceny w PLN: wyłącznie hurtowa netto, na poziomie modelu (bez sugerowanej ceny detalicznej — D33).
-- Struktura oferty: model → kolor → rozmiar → SKU/EAN.
+- Struktura oferty: model → kolor → rozmiar → SKU (marka nie używa EAN).
 - Zestawienie (line sheet) to dokument PDF do pobrania: kompaktowa tabela, wiersz na wariant z miniaturą.
 - Kontakt z opiekunem handlowym przez widoczny e-mail i telefon. Aplikacja nie wysyła e-maili.
 - Urządzenia: laptop (link), tablet (spotkanie), telefon (nowi kupcy z social media).
@@ -102,7 +102,7 @@ Dostarczone do `brand-assets/` (katalog poza gitem — zdjęcia i dane marki nie
 - `modelki-ai/` — 10 zdjęć **wygenerowanych przez AI** (modelki w miejskim, jesiennym plenerze, 688–896 px szerokości).
   **Decyzja marki (2026-10-06):** zdjęcia AI są używane na równi ze zdjęciami z sesji, także przy produktach.
 
-Zapowiedziane, ale jeszcze niedostarczone: packshoty produktów, dane produktów (nazwy, składy, rozmiarówki, EAN, ceny)
+Zapowiedziane, ale jeszcze niedostarczone: packshoty produktów, dane produktów (nazwy, składy, rozmiarówki, SKU, ceny)
 — do czasu ich dostarczenia katalog działa na danych demonstracyjnych oznaczonych jako przykładowe.
 
 Brak: opinii klientów, case studies, danych o sprzedaży, liczby sklepów partnerskich, nagród, certyfikatów materiałowych.
@@ -110,11 +110,11 @@ Niczego z tej listy nie wolno wymyślać w treściach.
 
 ## Product Principles
 
-1. **Kupiec decyduje szybko.** Model, cena hurtowa, rozmiary i EAN są zawsze o jeden krok — bez logowania,
+1. **Kupiec decyduje szybko.** Model, cena hurtowa, rozmiary i SKU są zawsze o jeden krok — bez logowania,
    bez barier, bez marketingowego szumu między kupcem a ofertą.
 2. **Kolekcja prowadzi, interfejs służy.** Autorski design i zdjęcia lookbookowe są głównym argumentem; interfejs
    nie konkuruje z produktem.
-3. **Liczby to fakty handlowe.** Ceny, EAN, rozmiary i kolory są dokładne i identyczne na ekranie i w PDF.
+3. **Liczby to fakty handlowe.** Ceny, SKU, rozmiary i kolory są dokładne i identyczne na ekranie i w PDF.
 4. **Jeden katalog, cztery sytuacje.** Ten sam katalog działa przy spokojnym przeglądaniu linku, na spotkaniu
    z handlowcem, dla nowego kupca z Instagrama i dla stałego klienta, który wraca po nowy sezon.
 5. **Polska najpierw, gotowość na eksport.** Polski jest językiem bazowym; czeski, ukraiński i angielski są pełnoprawne,

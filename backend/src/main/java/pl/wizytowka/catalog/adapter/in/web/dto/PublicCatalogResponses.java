@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Odpowiedzi publicznego katalogu (treści w języku żądania). Celowo bez cen i kodów EAN (D23) — te dostaje
+ * Odpowiedzi publicznego katalogu (treści w języku żądania). Celowo bez cen (D23) — te dostaje
  * wyłącznie zalogowany kupiec z {@code /api/v1/buyer/catalog/pricing}.
  */
 public final class PublicCatalogResponses {

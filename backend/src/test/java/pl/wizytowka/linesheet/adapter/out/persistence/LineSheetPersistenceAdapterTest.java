@@ -66,18 +66,18 @@ class LineSheetPersistenceAdapterTest {
         variantA = UUID.randomUUID();
         productB = UUID.randomUUID();
         variantB = UUID.randomUUID();
-        insertProduct(productA, variantA, category, color, size, "A", "5901234123457");
-        insertProduct(productB, variantB, category, color, size, "B", "4006381333931");
+        insertProduct(productA, variantA, category, color, size, "A");
+        insertProduct(productB, variantB, category, color, size, "B");
     }
 
-    private void insertProduct(UUID product, UUID variant, UUID category, UUID color, UUID size, String code, String ean) {
+    private void insertProduct(UUID product, UUID variant, UUID category, UUID color, UUID size, String code) {
         jdbc.update("""
                 insert into product (id, category_id, slug, style_code, wholesale_price, created_at, updated_at)
                 values (?, ?, ?, ?, 100, now(), now())""", product, category, "p-" + code.toLowerCase(), code);
         jdbc.update("insert into product_color (product_id, color_id) values (?, ?)", product, color);
         jdbc.update("""
-                insert into product_variant (id, product_id, color_id, size_id, sku, ean, created_at, updated_at)
-                values (?, ?, ?, ?, ?, ?, now(), now())""", variant, product, color, size, code + "-NAV-M", ean);
+                insert into product_variant (id, product_id, color_id, size_id, sku, created_at, updated_at)
+                values (?, ?, ?, ?, ?, now(), now())""", variant, product, color, size, code + "-NAV-M");
     }
 
     @Test
@@ -167,7 +167,7 @@ class LineSheetPersistenceAdapterTest {
     }
 
     private static SelectedVariant item(UUID product, UUID variant, String sku, Integer quantity) {
-        return new SelectedVariant(product, variant, "LS-100", "Linen shirt", "Navy", "M", sku, "5901234123457",
+        return new SelectedVariant(product, variant, "LS-100", "Linen shirt", "Navy", "M", sku,
                 Pricing.pln("149.00"), null, quantity);
     }
 }

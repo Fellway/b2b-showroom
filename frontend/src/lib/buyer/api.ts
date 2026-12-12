@@ -150,7 +150,7 @@ export type PricingState =
   | { status: "error" };
 
 /**
- * Ceny i EAN wskazanych produktów dla zalogowanego kupca. Publiczne strony katalogu są współdzielone i cache'owane,
+ * Ceny wskazanych produktów dla zalogowanego kupca. Publiczne strony katalogu są współdzielone i cache'owane,
  * dlatego dane handlowe dociąga dopiero przeglądarka — jednym żądaniem na stronę.
  */
 export function usePricing(productIds: string[]): PricingState {

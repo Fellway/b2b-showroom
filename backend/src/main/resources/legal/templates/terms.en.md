@@ -11,8 +11,8 @@
 
 ## 2. Services
 
-1. Without an account you can browse the catalogue (without wholesale prices and EAN codes) and contact a sales representative.
-2. A buyer account gives access to net wholesale prices, EAN codes, PDF line sheets and their history.
+1. Without an account you can browse the catalogue (without wholesale prices) and contact a sales representative.
+2. A buyer account gives access to net wholesale prices, PDF line sheets and their history.
 3. The Showroom services are free of charge.
 
 ## 3. Buyer account

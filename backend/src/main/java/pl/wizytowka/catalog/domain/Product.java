@@ -19,11 +19,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Korzeń agregatu katalogu: Produkt -> Kolor -> Wariant (rozmiar + SKU/EAN), plus zdjęcia.
+ * Korzeń agregatu katalogu: Produkt -> Kolor -> Wariant (rozmiar + SKU), plus zdjęcia.
  * Wszystkie zmiany dzieci przechodzą przez ten obiekt, który pilnuje niezmienników:
  * <ul>
  *   <li>kolor występuje w produkcie najwyżej raz, a para kolor x rozmiar — najwyżej raz,</li>
- *   <li>SKU i EAN są unikalne w obrębie produktu (unikalność globalną sprawdza warstwa aplikacji),</li>
+ *   <li>SKU jest unikalne w obrębie produktu (unikalność globalną sprawdza warstwa aplikacji),</li>
  *   <li>zdjęcie koloru może wskazywać tylko kolor obecny w produkcie,</li>
  *   <li>opublikowany produkt ma zawsze co najmniej jeden aktywny wariant.</li>
  * </ul>
@@ -193,7 +193,7 @@ public final class Product {
     // ------------------------------------------------------------------ warianty
 
     /** Dodaje wariant; kolor zostaje dołączony do produktu automatycznie, jeśli go jeszcze nie ma. */
-    public VariantId addVariant(ColorId colorId, SizeId sizeId, Sku sku, Gtin ean) {
+    public VariantId addVariant(ColorId colorId, SizeId sizeId, Sku sku) {
         Objects.requireNonNull(sizeId, "sizeId");
         if (!colors.contains(colorId)) {
             addColor(colorId);
@@ -202,19 +202,19 @@ public final class Product {
         if (sizeTaken) {
             throw new ResourceConflictException("catalog.variant.size-duplicate", "This color already has a variant in this size");
         }
-        requireUniqueCodes(sku, ean, null);
-        ProductVariant variant = ProductVariant.create(colorId, sizeId, sku, ean);
+        requireUniqueSku(sku, null);
+        ProductVariant variant = ProductVariant.create(colorId, sizeId, sku);
         variants.add(variant);
         return variant.id();
     }
 
-    public void updateVariant(VariantId variantId, Sku sku, Gtin ean, boolean active) {
+    public void updateVariant(VariantId variantId, Sku sku, boolean active) {
         ProductVariant variant = variant(variantId);
-        requireUniqueCodes(sku, ean, variantId);
+        requireUniqueSku(sku, variantId);
         if (!active && status == ProductStatus.PUBLISHED && isOnlyActiveVariant(variant)) {
             throw lastActiveVariantViolation();
         }
-        variant.update(sku, ean, active);
+        variant.update(sku, active);
     }
 
     public void removeVariant(VariantId variantId) {
@@ -236,16 +236,10 @@ public final class Product {
         return variant.isActive() && variants.stream().filter(ProductVariant::isActive).count() == 1;
     }
 
-    private void requireUniqueCodes(Sku sku, Gtin ean, VariantId excluded) {
+    private void requireUniqueSku(Sku sku, VariantId excluded) {
         for (ProductVariant other : variants) {
-            if (other.id().equals(excluded)) {
-                continue;
-            }
-            if (other.sku().equals(sku)) {
+            if (!other.id().equals(excluded) && other.sku().equals(sku)) {
                 throw new ResourceConflictException("catalog.variant.sku-taken", "SKU already used: " + sku);
-            }
-            if (other.ean().equals(ean)) {
-                throw new ResourceConflictException("catalog.variant.ean-taken", "EAN already used: " + ean);
             }
         }
     }

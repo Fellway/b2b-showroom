@@ -29,7 +29,8 @@ export type AdminColor = {
   version: number;
 };
 
-export type AdminSize = { id: string; code: string; sortOrder: number; variantCount: number; version: number };
+/** Rozmiar; lista z API jest w kolejności rozmiarówki (D37). */
+export type AdminSize = { id: string; code: string; variantCount: number; version: number };
 
 /** Klucze zapytań — mutacje słowników unieważniają je, a edytor modelu z nich czyta. */
 export const dictionaryKeys = {

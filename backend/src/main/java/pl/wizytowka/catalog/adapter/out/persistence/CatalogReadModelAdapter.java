@@ -19,7 +19,6 @@ import pl.wizytowka.catalog.application.view.VariantSnapshot;
 import pl.wizytowka.catalog.domain.BodyMeasurement;
 import pl.wizytowka.catalog.domain.ColorId;
 import pl.wizytowka.catalog.domain.GarmentMeasurement;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.ProductStatus;
 import pl.wizytowka.catalog.domain.SizeChart;
@@ -195,7 +194,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                     List<ProductDetailView.VariantOption> variants = activeByColor.get(colorId).stream()
                             .sorted(dictionary.variantsBySize())
                             .map(v -> new ProductDetailView.VariantOption(v.getId(), dictionary.sizeCode(v.getSizeId()),
-                                    v.getSku(), v.getEan()))
+                                    v.getSku()))
                             .toList();
                     return new ProductDetailView.ColorOption(colorId, swatch.code(), swatch.name(), swatch.hex(), variants);
                 })
@@ -352,7 +351,7 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                                     .filter(ProductVariantJpaEntity::isActive)
                                     .sorted(Comparator.comparingInt((ProductVariantJpaEntity v) -> colorOrder.indexOf(v.getColorId()))
                                             .thenComparing(dictionary.variantsBySize()))
-                                    .map(v -> new ProductPricingView.VariantCode(v.getId(), v.getSku(), v.getEan()))
+                                    .map(v -> new ProductPricingView.VariantCode(v.getId(), v.getSku()))
                                     .toList());
                 })
                 .toList();
@@ -406,7 +405,6 @@ class CatalogReadModelAdapter implements CatalogReadModel {
                 dictionary.colorName(variant.getColorId(), language),
                 dictionary.sizeCode(variant.getSizeId()),
                 Sku.of(variant.getSku()),
-                Gtin.of(variant.getEan()),
                 ProductEntityMapper.pricing(product),
                 CatalogDictionary.coverImage(product, variant.getColorId())
                         .map(ProductImageJpaEntity::getStorageKey)

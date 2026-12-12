@@ -178,26 +178,6 @@ export function toPayload(draft: ProductDraft, version?: number) {
 // ------------------------------------------------------------------ pomocnicze
 
 
-/** GTIN-8/12/13/14 z cyfrą kontrolną GS1 (ta sama reguła co w domenie backendu). */
-export function isValidGtin(value: string) {
-  const digits = value.trim();
-  if (!/^(\d{8}|\d{12,14})$/.test(digits)) return false;
-  let sum = 0;
-  const last = digits.length - 1;
-  for (let i = last - 1, position = 0; i >= 0; i--, position++) {
-    const digit = digits.charCodeAt(i) - 48;
-    sum += position % 2 === 0 ? digit * 3 : digit;
-  }
-  return (10 - (sum % 10)) % 10 === digits.charCodeAt(last) - 48;
-}
-
-export function gtinProblem(value: string): string | null {
-  const digits = value.trim();
-  if (!digits) return "Podaj EAN.";
-  if (!/^(\d{8}|\d{12,14})$/.test(digits)) return "EAN: 8, 12, 13 lub 14 cyfr.";
-  return isValidGtin(digits) ? null : "Nieprawidłowa cyfra kontrolna.";
-}
-
 /** Proponowany SKU: kod modelu bez myślników, kod koloru, rozmiar — np. FS2601-NAVY-38. */
 export const suggestSku = (styleCode: string, colorCode: string, size: string) =>
   [styleCode.replace(/-/g, ""), colorCode, size].join("-").toUpperCase().replace(/[^A-Z0-9._/-]/g, "");

@@ -89,9 +89,9 @@ class CatalogReadModelAdapterTest {
         navy = fixture.color("NAVY", "#1C2340", "Granatowy", "Navy");
         black = fixture.color("BLK", "#111111", "Czarny", null);
         red = fixture.color("RED", "#FF0000", "Czerwony", null);
-        sizeL = fixture.size("L", 40);
-        sizeS = fixture.size("S", 20);
-        sizeM = fixture.size("M", 30);
+        sizeL = fixture.size("L");
+        sizeS = fixture.size("S");
+        sizeM = fixture.size("M");
 
         shirt = fixture.product(shirts, "koszula-lniana", "LS-001")
                 .name(CatalogLanguage.EN, "Linen shirt")
@@ -286,9 +286,7 @@ class CatalogReadModelAdapterTest {
         assertThat(shirtItem.cover().storageKey()).isEqualTo("products/ls-001/hero.webp");
 
         String sku = skuOf(trousers);
-        String ean = trousers.variants().getFirst().ean().value();
         assertThat(adminSlugs(new AdminProductFilter(sku.toLowerCase(), null, null))).containsExactly("spodnie-100");
-        assertThat(adminSlugs(new AdminProductFilter(ean, null, null))).containsExactly("spodnie-100");
         assertThat(adminSlugs(new AdminProductFilter("linen", null, null))).containsExactly("koszula-lniana");
         assertThat(adminSlugs(new AdminProductFilter(null, ProductStatus.HIDDEN, null))).containsExactly("ukryty");
         assertThat(adminSlugs(new AdminProductFilter(null, null, shirts.value())))

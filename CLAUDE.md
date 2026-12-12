@@ -25,7 +25,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | 4a | Frontend: publiczny katalog, karta produktu, zestawienie PDF, kontakt (Impeccable: kanon na poziomie COS / Arket) | ✅ |
 | 4b | Frontend: panel administracyjny (`/admin`: modele, słowniki, zestawienia, statystyki, opiekunowie, konta) | ✅ |
 | 5 | Wdrożenie: Dockerfile'e, `deploy/` (VPS + Compose + Caddy, kopie), GitHub Actions + obrazy w GHCR (`docs/deployment.md`), wariant Mikrus za Cloudflare (D30), automatyczne wdrożenie przez SSH (D31) | 🟡 serwer gotowy, czeka na domenę, Cloudflare i `.env` |
-| 6a | Konta kupców — backend (D23): rejestracja + akceptacja, ceny/EAN/PDF tylko po zalogowaniu, e-maile transakcyjne (migracja V3) | ✅ |
+| 6a | Konta kupców — backend (D23): rejestracja + akceptacja, ceny/PDF tylko po zalogowaniu, e-maile transakcyjne (migracja V3) | ✅ |
 | 6b | Konta kupców — frontend: logowanie/rejestracja, ceny z `/api/v1/buyer/catalog/pricing`, „Moje zestawienia”, panel „Kupcy” | ✅ |
 | — | Regulamin i polityka prywatności z wersjami (moduł `legal`, migracja V4), rejestr zgód, brama regulaminu, eksport danych i usunięcie konta (D25) | ✅ — treść do weryfikacji prawnej |
 | — | Wersja mobilna: katalog na telefonie, panel (kupcy, zestawienia, szybkie zmiany modeli) z dolnym paskiem, PWA (D26) | ✅ |
@@ -33,22 +33,23 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Zestawienia tylko z pełnych rozmiarówek: model × kolor × paczki, PDF z wierszem na kolor (D28) | ✅ |
 | — | Monitoring: Grafana Cloud (Free) przez Alloy, metryki Micrometer, logi z maskowaniem IP/e-mail, alerty (D29, `docs/monitoring.md`); pamięć serwera z crona (`host-metrics.sh`, LXC) | ✅ włączone 2026-12-10 |
 | — | E-maile kont kupców: wygląd marki (HTML + tekst), treść edytowalna per język w panelu „E-maile” z podglądem i testem (D34, migracja V7) | ✅ |
+| — | Bez kodów EAN (tylko SKU) i automatyczna kolejność rozmiarów (D37, migracja V8) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.
 
 ## Założenia biznesowe (decyzje użytkownika)
 
-- **Dostęp klientów (D23, zmienia D1):** katalog publiczny jako wizytówka, ale **ceny, EAN i zestawienia PDF tylko dla zalogowanych kupców**. Rejestracja (firma, NIP/VAT UE, kontakt, zgody) → akceptacja przez markę w panelu. Ukrywa API, nie tylko UI. Konta kupców osobno od kont panelu.
+- **Dostęp klientów (D23, zmienia D1):** katalog publiczny jako wizytówka, ale **ceny i zestawienia PDF tylko dla zalogowanych kupców**. Rejestracja (firma, NIP/VAT UE, kontakt, zgody) → akceptacja przez markę w panelu. Ukrywa API, nie tylko UI. Konta kupców osobno od kont panelu.
 - **E-maile (D23, zmienia D12; D34):** wyłącznie transakcyjne dla kont kupców (potwierdzenie adresu, akceptacja, reset hasła, powiadomienie marki) — bez treści od kupca; zestawienia nadal tylko do pobrania. Treść (pola strukturalne, bez HTML-a, zmienne tylko `{brand}`/`{validity}`) edytuje ADMIN w panelu, EDITOR ma podgląd; brak własnej treści = wzór z kodu.
 - **Panel administracyjny:** zabezpieczony; role `ADMIN` (wszystko + konta) i `EDITOR` (katalog, treści, zestawienia, analityka).
-- **Struktura produktu:** Produkt → Kolor → Rozmiar → wariant z SKU i EAN (GTIN-8/12/13/14, walidowana cyfra kontrolna). SKU i EAN globalnie unikalne.
+- **Struktura produktu (D37):** Produkt → Kolor → Rozmiar → wariant z SKU (globalnie unikalne). Marka nie używa kodów EAN. Kolejność rozmiarów wynika z oznaczeń (`SizeOrder`: liczby rosnąco, potem XS…XXL, reszta alfabetycznie), bez ręcznego numeru.
 - **Ceny tylko na poziomie produktu (D33):** wyłącznie hurtowa netto — bez sugerowanej ceny detalicznej i mnożnika (usunięte z bazy migracją V6). Waluta PLN na start (model wspiera ISO 4217).
 - **Cykl życia produktu:** `DRAFT` → `PUBLISHED` ⇄ `HIDDEN`, `ARCHIVED` (przywracany do `DRAFT`). Publikacja wymaga ≥1 aktywnego wariantu i opublikowany produkt zawsze go zachowuje. Usunięcie jest trwałe — historyczne zestawienia zachowują migawki.
 - **Specyfikacja modelu (D27):** skład = włókna (nazwy wg rozporządzenia UE 1007/2011) z % per część wyrobu, suma 100%; po jednym symbolu pielęgnacji z 5 rodzajów + tekstowa uwaga; wymiary gotowego wyrobu (cm) tylko dla rozmiarów z wariantem; tabela rozmiarów marki (wymiary ciała) na kategorię, dziedziczona przez podkategorie. W API kody, nazwy w 4 językach z komunikatów `specs.*`. Publiczne na karcie produktu.
 - **Brak śledzenia stanów magazynowych.**
 - **Języki:** `pl` (bazowy i fallback), `en`, `cs`, `uk` — interfejs i treści produktów. Język żądania: `?lang=` → `Accept-Language` → `pl`.
-- **Zestawienie PDF (D28, zmienia D21):** wyłącznie pełne rozmiarówki — pozycja = model × kolor × liczba paczek (obowiązkowa, 1–9999), backend rozwija ją na wszystkie aktywne rozmiary koloru (wymuszone w API); 1–50 pozycji, do 600 wariantów. PDF: wiersz na kolor z rozmiarówką, paczkami, sztukami, wartością i parami „rozmiar EAN”; zdjęcia, ceny hurtowe i sugerowane. Pozycje to **migawki** z chwili generowania. Klient tylko pobiera PDF (bez wysyłki e-mail). Podanie jakichkolwiek danych kontaktowych wymaga zgody RODO.
+- **Zestawienie PDF (D28, zmienia D21):** wyłącznie pełne rozmiarówki — pozycja = model × kolor × liczba paczek (obowiązkowa, 1–9999), backend rozwija ją na wszystkie aktywne rozmiary koloru (wymuszone w API); 1–50 pozycji, do 600 wariantów. PDF: wiersz na kolor z rozmiarówką, paczkami, sztukami, wartością i parami „rozmiar SKU” (D37); zdjęcia, ceny hurtowe i sugerowane. Pozycje to **migawki** z chwili generowania. Klient tylko pobiera PDF (bez wysyłki e-mail). Podanie jakichkolwiek danych kontaktowych wymaga zgody RODO.
   Układ PDF: kompaktowa tabela (wiersz na wariant z miniaturą); dane marki to placeholdery w `showroom.brand.*` do dopracowania w Etapie 4. Domyślnie przypisywany pierwszy aktywny opiekun handlowy.
 - **Dokumenty prawne (D25):** regulamin i polityka prywatności wersjonowane w panelu (4 języki, opublikowana wersja niezmienna, publikuje ADMIN). Rejestr `buyer_consent` — kto, który dokument, wersja, kiedy, język (bez IP). Nowa istotna wersja regulaminu blokuje ceny i zestawienia do akceptacji (w API); nowa polityka = tylko informacja. Kupiec sam pobiera dane (JSON) i usuwa konto — z jego zestawień znikają dane osoby kontaktowej i PDF. Wzory treści wymagają weryfikacji prawnej.
 - **Analityka:** odwiedziny (unikalni odwiedzający — tylko po zgodzie z banera prywatności; bez zgody zdarzenia w pełni anonimowe, nic nie zapisujemy w przeglądarce), najczęściej oglądane produkty, najczęściej dodawane do wyboru, najczęściej występujące w zestawieniach, liczba zestawień. Bez IP i User-Agenta. Zdarzenia z przeglądarki: paczki ≤50, czas nadaje serwer; typy `LINE_SHEET_*` tylko z serwera. Dashboard: domyślnie 30 dni, max 366.
@@ -109,7 +110,7 @@ Pełna wersja z przykładami i listą kontrolną: [`docs/coding-guidelines.md`](
 ## Bezpieczeństwo (decyzje)
 
 - **Panel: bezstanowy JWT** (HS256, 15 min, tylko w pamięci frontendu) + **rotowany refresh token** w ciasteczku `showroom_refresh` (HttpOnly, Secure, SameSite=Strict, Path=`/api/v1/admin/auth`, 14 dni), w bazie tylko hash SHA-256; ponowne użycie zużytego tokenu unieważnia całą rodzinę.
-- **Kupcy (D23):** ta sama mechanika z rolą `BUYER` — ciasteczko `showroom_buyer_refresh` (Path=`/api/v1/buyer/auth`, 30 dni), tabele `buyer_*`. Token kupca nie wchodzi do panelu i odwrotnie. Ceny/EAN wyłącznie `GET /api/v1/buyer/catalog/pricing`; publiczny katalog ich nie zwraca. PDF zestawień tylko z tokenem (właściciel albo panel). Odpowiedzi rejestracji/resetu nie zdradzają istnienia konta; tokeny z e-maili jednorazowe, tylko hash.
+- **Kupcy (D23):** ta sama mechanika z rolą `BUYER` — ciasteczko `showroom_buyer_refresh` (Path=`/api/v1/buyer/auth`, 30 dni), tabele `buyer_*`. Token kupca nie wchodzi do panelu i odwrotnie. Ceny wyłącznie `GET /api/v1/buyer/catalog/pricing`; publiczny katalog ich nie zwraca. PDF zestawień tylko z tokenem (właściciel albo panel). Odpowiedzi rejestracji/resetu nie zdradzają istnienia konta; tokeny z e-maili jednorazowe, tylko hash.
 - `POST /api/v1/admin/auth/*` i `/api/v1/buyer/auth/*` wymagają nagłówka `X-Requested-With: XMLHttpRequest` (CSRF). Frontend nie może odświeżać tokenu równolegle (dwa refresh-e = wykrycie kradzieży = wylogowanie).
 - Hasła: PBKDF2-HMAC-SHA256 600k iteracji, 12–128 znaków; blokada po 5 nieudanych logowaniach na 15 min; logowanie nie zdradza istnienia konta.
 - Ścieżki spoza listy → `denyAll`. Publiczny endpoint mediów serwuje wyłącznie `products/**` (PDF-y z danymi klientów nigdy).

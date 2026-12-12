@@ -68,8 +68,8 @@ class SpecificationPersistenceTest {
         dresses = fixture.category("sukienki", null, true, "Sukienki");
         midi = fixture.category("sukienki-midi", dresses, true, "Sukienki midi");
         navy = fixture.color("NAVY", "#1C2340", "Granatowy", "Navy");
-        s36 = fixture.size("36", 10);
-        s38 = fixture.size("38", 20);
+        s36 = fixture.size("36");
+        s38 = fixture.size("38");
     }
 
     @Test

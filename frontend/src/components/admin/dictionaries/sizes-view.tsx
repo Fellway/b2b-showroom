@@ -12,23 +12,21 @@ import { Table, Td, Th, Tr } from "@/components/admin/ui/table";
 import { adminApi, ApiError } from "@/lib/admin/api";
 import { dictionaryKeys, useSizes, type AdminSize } from "@/lib/admin/dictionaries";
 import { errorMessage } from "@/lib/admin/errors";
-import { parseOrder } from "./helpers";
 
 const cellInput =
   "tabular h-9 w-full border border-edge bg-background px-2 text-small outline-none transition-colors hover:border-foreground focus-visible:border-foreground focus-visible:outline-none aria-invalid:border-danger";
 
-/** Rozmiarówka: krótka lista edytowana w wierszach — kolejność wyznacza porządek rozmiarów w katalogu i PDF. */
+/** Rozmiarówka: krótka lista edytowana w wierszach. Kolejność wynika z oznaczeń (D37) i przychodzi gotowa z API. */
 export function SizesView() {
   const sizes = useSizes();
-  const sorted = [...(sizes.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
-  const nextOrder = sorted.length ? sorted[sorted.length - 1].sortOrder + 10 : 10;
+  const sorted = sizes.data ?? [];
 
   return (
     <>
       <PageHeader title="Rozmiary" meta={sizes.data ? <span className="tabular">{sizes.data.length}</span> : undefined} />
       <PageBody narrow>
         <p className="mb-6 max-w-[60ch] text-ink-2">
-          Kolejność ustala porządek rozmiarów na karcie produktu, w filtrach i w zestawieniu PDF. Rozmiaru użytego w wariantach nie można usunąć.
+          Kolejność ustawia się sama: najpierw rozmiary liczbowe rosnąco (34, 36, 38…), potem literowe (XS, S, M, L, XL…), na końcu pozostałe alfabetycznie. Obowiązuje na karcie produktu, w filtrach i w zestawieniu PDF. Rozmiaru użytego w wariantach nie można usunąć.
         </p>
         {sizes.isPending ? (
           <LoadingRows rows={6} />
@@ -39,7 +37,6 @@ export function SizesView() {
             <thead>
               <tr>
                 <Th className="w-40">Rozmiar</Th>
-                <Th className="w-32">Kolejność</Th>
                 <Th numeric>Warianty</Th>
                 <Th>
                   <span className="sr-only">Akcje</span>
@@ -50,7 +47,7 @@ export function SizesView() {
               {sorted.map((size) => (
                 <SizeRow key={`${size.id}:${size.version}`} size={size} />
               ))}
-              <NewSizeRow key={sorted.length} suggestedOrder={nextOrder} />
+              <NewSizeRow key={sorted.length} />
             </tbody>
           </Table>
         )}
@@ -63,10 +60,9 @@ function SizeRow({ size }: { size: AdminSize }) {
   const client = useQueryClient();
   const flash = useFlash();
   const [code, setCode] = useState(size.code);
-  const [order, setOrder] = useState(String(size.sortOrder));
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const dirty = code !== size.code || order !== String(size.sortOrder);
+  const dirty = code !== size.code;
 
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) => adminApi.put(`/sizes/${size.id}`, body),
@@ -91,13 +87,12 @@ function SizeRow({ size }: { size: AdminSize }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const sortOrder = parseOrder(order);
-    if (!code.trim() || sortOrder === null) {
-      setError(!code.trim() ? "Podaj oznaczenie rozmiaru." : "Kolejność: liczba całkowita ≥ 0.");
+    if (!code.trim()) {
+      setError("Podaj oznaczenie rozmiaru.");
       return;
     }
     setError(null);
-    save.mutate({ code: code.trim(), sortOrder, version: size.version });
+    save.mutate({ code: code.trim(), version: size.version });
   };
 
   const formId = `size-${size.id}`;
@@ -112,16 +107,6 @@ function SizeRow({ size }: { size: AdminSize }) {
           maxLength={16}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           className={cellInput}
-        />
-      </Td>
-      <Td>
-        <input
-          form={formId}
-          inputMode="numeric"
-          aria-label={`Kolejność rozmiaru ${size.code}`}
-          value={order}
-          onChange={(e) => setOrder(e.target.value)}
-          className={`${cellInput} text-right`}
         />
       </Td>
       <Td numeric className="text-ink-2">
@@ -170,11 +155,10 @@ function SizeRow({ size }: { size: AdminSize }) {
   );
 }
 
-function NewSizeRow({ suggestedOrder }: { suggestedOrder: number }) {
+function NewSizeRow() {
   const client = useQueryClient();
   const flash = useFlash();
   const [code, setCode] = useState("");
-  const [order, setOrder] = useState(String(suggestedOrder));
   const [error, setError] = useState<string | null>(null);
 
   const create = useMutation({
@@ -188,13 +172,12 @@ function NewSizeRow({ suggestedOrder }: { suggestedOrder: number }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const sortOrder = parseOrder(order);
-    if (!code.trim() || sortOrder === null) {
-      setError(!code.trim() ? "Podaj oznaczenie rozmiaru, np. 48 lub XL." : "Kolejność: liczba całkowita ≥ 0.");
+    if (!code.trim()) {
+      setError("Podaj oznaczenie rozmiaru, np. 48 lub XL.");
       return;
     }
     setError(null);
-    create.mutate({ code: code.trim().toUpperCase(), sortOrder });
+    create.mutate({ code: code.trim().toUpperCase() });
   };
 
   return (
@@ -209,16 +192,6 @@ function NewSizeRow({ suggestedOrder }: { suggestedOrder: number }) {
           maxLength={16}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           className={cellInput}
-        />
-      </Td>
-      <Td>
-        <input
-          form="size-new"
-          inputMode="numeric"
-          aria-label="Kolejność nowego rozmiaru"
-          value={order}
-          onChange={(e) => setOrder(e.target.value)}
-          className={`${cellInput} text-right`}
         />
       </Td>
       <Td />

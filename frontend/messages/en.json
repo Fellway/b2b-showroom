@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fabian's Style | wholesale catalogue",
-    "description": "Fabian's Style women's wholesale catalogue. Original design, made in Poland. Wholesale prices and EAN codes for registered buyers."
+    "description": "Fabian's Style women's wholesale catalogue. Original design, made in Poland. Wholesale prices for registered buyers."
   },
   "site": {
     "context": "Wholesale collection · Made in Poland",
@@ -11,7 +11,7 @@
     "language": "Language",
     "selection": "Line sheet",
     "home": "Fabian's Style home",
-    "demoNotice": "Demo catalogue: products, prices and EAN codes are illustrative.",
+    "demoNotice": "Demo catalogue: products and prices are illustrative.",
     "footer": {
       "contactTitle": "Sales contact",
       "contactLead": "Call or write. We will prepare terms, delivery dates and samples.",
@@ -52,7 +52,7 @@
     "pricesLocked": "Prices after sign-in",
     "gate": {
       "title": "Wholesale prices are for registered buyers",
-      "lead": "Create a business account. Once verified you will see wholesale prices and EAN codes, and you can prepare a PDF line sheet.",
+      "lead": "Create a business account. Once verified you will see wholesale prices and can prepare a PDF line sheet.",
       "signIn": "Sign in",
       "register": "Create account"
     }
@@ -70,16 +70,15 @@
     "description": "Description",
     "composition": "Composition",
     "care": "Care",
-    "codes": "EAN and SKU codes",
+    "codes": "SKU codes",
     "codesSize": "Size",
     "image": "{name}, colour {color}, photo {index}",
     "gate": {
-      "title": "Prices and EAN codes for wholesale buyers",
-      "lead": "Sign in to your business account to see the wholesale price and EAN codes.",
+      "title": "Prices for wholesale buyers",
+      "lead": "Sign in to your business account to see the wholesale price.",
       "signIn": "Sign in",
       "register": "Create account"
-    },
-    "eanLocked": "after sign-in",
+    },
     "sizeRunNote": "You order full size runs: one pack holds one piece of every size.",
     "packs": "Number of packs",
     "packInfo": "{count, plural, one {# size} other {# sizes}} × {packs} = {pieces} pcs",
@@ -89,7 +88,7 @@
     "title": "Line sheet",
     "open": "Open line sheet",
     "close": "Close",
-    "empty": "Your line sheet is empty. Add a full size run of a colour on the product page to prepare a sheet with prices and EAN codes.",
+    "empty": "Your line sheet is empty. Add a full size run of a colour on the product page to prepare a sheet with prices.",
     "browse": "Browse the collection",
     "summary": {
       "lines": "Lines",
@@ -119,7 +118,7 @@
       "submitting": "Creating line sheet…",
       "editProfile": "Change contact details",
       "signInTitle": "Sign in to create the PDF",
-      "signInLead": "Line sheets with wholesale prices and EAN codes are available to registered buyers. Your selection will be kept.",
+      "signInLead": "Line sheets with wholesale prices are available to registered buyers. Your selection will be kept.",
       "signIn": "Sign in",
       "register": "Create account"
     },
@@ -201,7 +200,7 @@
     },
     "register": {
       "title": "Create a business account",
-      "lead": "The wholesale catalogue is for shops and businesses. Once you confirm your e-mail address, we will review your application and activate the account. Then you will see wholesale prices and EAN codes.",
+      "lead": "The wholesale catalogue is for shops and businesses. Once you confirm your e-mail address, we will review your application and activate the account. Then you will see wholesale prices.",
       "company": "Company",
       "contact": "Contact person",
       "access": "Sign-in details",

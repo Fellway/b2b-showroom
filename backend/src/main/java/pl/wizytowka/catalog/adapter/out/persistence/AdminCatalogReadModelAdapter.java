@@ -59,7 +59,7 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
                     + " or exists (select 1 from ProductJpaEntity p2 join p2.translations t"
                     + " where p2 = p and lower(t.name) like :search escape '!')"
                     + " or exists (select 1 from ProductVariantJpaEntity v where v.product = p"
-                    + " and (lower(v.sku) like :search escape '!' or v.ean like :search escape '!')))");
+                    + " and lower(v.sku) like :search escape '!'))");
             parameters.put("search", CatalogDictionary.containsPattern(filter.search()));
         }
         String where = predicates.isEmpty() ? "" : " where " + String.join(" and ", predicates);
@@ -115,7 +115,7 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
         List<AdminProductView.Variant> variants = product.getVariants().stream()
                 .sorted(variantOrder)
                 .map(v -> new AdminProductView.Variant(v.getId(), v.getColorId(), v.getSizeId(),
-                        dictionary.sizeCode(v.getSizeId()), v.getSku(), v.getEan(), v.isActive()))
+                        dictionary.sizeCode(v.getSizeId()), v.getSku(), v.isActive()))
                 .toList();
         return Optional.of(new AdminProductView(
                 product.getId(),
@@ -174,7 +174,7 @@ class AdminCatalogReadModelAdapter implements AdminCatalogReadModel {
         Map<UUID, Long> variantCounts = CatalogDictionary.counts(entityManager.createQuery(
                 "select v.sizeId, count(v) from ProductVariantJpaEntity v group by v.sizeId", Object[].class).getResultList());
         return dictionaryLoader.load().sizesSorted().stream()
-                .map(size -> new AdminSizeView(size.getId(), size.getCode(), size.getSortOrder(),
+                .map(size -> new AdminSizeView(size.getId(), size.getCode(),
                         variantCounts.getOrDefault(size.getId(), 0L), size.getVersion()))
                 .toList();
     }

@@ -76,7 +76,7 @@ export function ProductsView() {
                 </Link>
               }
             >
-              Model zaczyna się od danych podstawowych; kolory, rozmiary z EAN i zdjęcia dodasz w kolejnych krokach.
+              Model zaczyna się od danych podstawowych; kolory, rozmiary z SKU i zdjęcia dodasz w kolejnych krokach.
             </EmptyState>
           )
         ) : (

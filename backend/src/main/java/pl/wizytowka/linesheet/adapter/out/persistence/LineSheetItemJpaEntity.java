@@ -51,9 +51,6 @@ class LineSheetItemJpaEntity {
     @Column(name = "sku", nullable = false, length = 64)
     private String sku;
 
-    @Column(name = "ean", nullable = false, length = 14)
-    private String ean;
-
     @Column(name = "wholesale_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal wholesalePrice;
 
@@ -78,7 +75,6 @@ class LineSheetItemJpaEntity {
         entity.colorName = item.colorName();
         entity.sizeCode = item.sizeCode();
         entity.sku = item.sku();
-        entity.ean = item.ean();
         entity.wholesalePrice = item.wholesalePrice();
         entity.imageStorageKey = item.imageStorageKey();
         entity.quantity = item.quantity();
@@ -86,7 +82,7 @@ class LineSheetItemJpaEntity {
     }
 
     LineSheetItem toDomain() {
-        return new LineSheetItem(position, productId, variantId, styleCode, productName, colorName, sizeCode, sku, ean,
+        return new LineSheetItem(position, productId, variantId, styleCode, productName, colorName, sizeCode, sku,
                 wholesalePrice, imageStorageKey, quantity);
     }
 }

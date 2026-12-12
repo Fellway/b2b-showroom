@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Ceny i kody EAN dla zalogowanego kupca (rola BUYER — reguła w SecurityConfig, D23). Publiczne strony katalogu
+ * Ceny i kody SKU dla zalogowanego kupca (rola BUYER — reguła w SecurityConfig, D23). Publiczne strony katalogu
  * zostają współdzielone i cache'owane, a przeglądarka kupca dociąga te dane osobnym żądaniem — dlatego odpowiedź
  * nigdy nie trafia do współdzielonego cache.
  */
@@ -43,10 +43,10 @@ class BuyerCatalogController {
 
         static ProductPricingResponse of(ProductPricingView view) {
             return new ProductPricingResponse(view.productId(), PriceResponse.of(view.price()),
-                    view.variants().stream().map(v -> new VariantCodeResponse(v.variantId(), v.sku(), v.ean())).toList());
+                    view.variants().stream().map(v -> new VariantCodeResponse(v.variantId(), v.sku())).toList());
         }
     }
 
-    record VariantCodeResponse(UUID variantId, String sku, String ean) {
+    record VariantCodeResponse(UUID variantId, String sku) {
     }
 }

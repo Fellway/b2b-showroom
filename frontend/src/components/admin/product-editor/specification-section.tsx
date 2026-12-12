@@ -76,7 +76,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
 
   /** Rozmiary, w których model występuje (warianty), w kolejności rozmiarówki. */
   const sizes = useMemo(() => {
-    const order = new Map((sizesQuery.data ?? []).map((s) => [s.id, s.sortOrder]));
+    const order = new Map((sizesQuery.data ?? []).map((s, i) => [s.id, i]));
     const unique = new Map(product.variants.map((v) => [v.sizeId, v.size]));
     return [...unique.entries()]
       .map(([id, code]) => ({ id, code }))

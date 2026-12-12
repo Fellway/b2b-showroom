@@ -35,7 +35,6 @@ import pl.wizytowka.catalog.application.port.in.ManageProductImagesUseCase;
 import pl.wizytowka.catalog.application.port.in.ManageProductsUseCase;
 import pl.wizytowka.catalog.application.view.AdminProductFilter;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.ProductStatus;
@@ -137,7 +136,7 @@ class AdminProductController {
     @PostMapping("/{id}/variants")
     ResponseEntity<IdResponse> addVariant(@PathVariable UUID id, @Valid @RequestBody VariantRequest request) {
         VariantId variantId = products.addVariant(ProductId.of(id), ColorId.of(request.colorId()),
-                SizeId.of(request.sizeId()), Sku.of(request.sku()), Gtin.of(request.ean()));
+                SizeId.of(request.sizeId()), Sku.of(request.sku()));
         return Created.at(variantId.value());
     }
 
@@ -146,7 +145,7 @@ class AdminProductController {
     void updateVariant(@PathVariable UUID id, @PathVariable UUID variantId,
                        @Valid @RequestBody VariantUpdateRequest request) {
         products.updateVariant(ProductId.of(id), VariantId.of(variantId), Sku.of(request.sku()),
-                Gtin.of(request.ean()), request.active());
+                request.active());
     }
 
     @DeleteMapping("/{id}/variants/{variantId}")

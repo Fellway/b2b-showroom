@@ -183,7 +183,7 @@
         <div class="product-name" th:text="${row.productName}">Product</div>
         <div class="style-code" th:text="${row.styleCode}">LS-001</div>
         <div class="codes mono">
-          <span class="code" th:each="code : ${row.codes}"><span class="code-size" th:text="${code.size}">36</span> <span th:text="${code.ean}">5901234123457</span></span>
+          <span class="code" th:each="code : ${row.codes}"><span class="code-size" th:text="${code.size}">36</span> <span th:text="${code.sku}">LS001-NAVY-36</span></span>
         </div>
       </td>
       <td th:text="${row.color}">Color</td>

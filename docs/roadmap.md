@@ -118,7 +118,7 @@ zestawienia jako mini-CRM.
 
 - Dane administratora danych osobowych, okresy przechowywania i akceptacja treści regulaminu / polityki przez prawnika.
 - Tabela rozmiarów marki i dla każdego modelu: skład, symbole pielęgnacji i wymiary gotowego wyrobu (D27).
-- Prawdziwe dane produktów (nazwy, składy, rozmiarówki, EAN, ceny) i packshoty.
+- Prawdziwe dane produktów (nazwy, składy, rozmiarówki, SKU, ceny) i packshoty.
 - Adres grupy „Klienci hurtowi Fabian's Style” na Facebooku (do stopki).
 - Logo w wersji wektorowej (SVG).
 - Dane opiekunów handlowych i dane firmy do stopki PDF.

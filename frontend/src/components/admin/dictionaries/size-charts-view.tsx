@@ -50,7 +50,7 @@ export function SizeChartsView() {
           key={`${editing}-${charts.data.find((c) => c.categoryId === editing)?.version ?? "new"}`}
           category={category}
           chart={charts.data.find((c) => c.categoryId === editing) ?? null}
-          sizes={[...sizes.data].sort((a, b) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code, "pl"))}
+          sizes={sizes.data}
           onClose={() => router.push("/admin/size-charts")}
         />
       );

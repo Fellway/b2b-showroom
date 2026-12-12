@@ -19,7 +19,6 @@ public record LineSheetItem(int position,
                             String colorName,
                             String sizeCode,
                             String sku,
-                            String ean,
                             BigDecimal wholesalePrice,
                             String imageStorageKey,
                             Integer quantity) {
@@ -33,7 +32,6 @@ public record LineSheetItem(int position,
         colorName = Guard.requiredText(colorName, 80, "linesheet.item.color-name");
         sizeCode = Guard.requiredText(sizeCode, 16, "linesheet.item.size-code");
         sku = Guard.requiredText(sku, 64, "linesheet.item.sku");
-        ean = Guard.requiredText(ean, 14, "linesheet.item.ean");
         Objects.requireNonNull(wholesalePrice, "wholesalePrice");
         imageStorageKey = Guard.optionalText(imageStorageKey, 512, "linesheet.item.image");
         if (quantity != null && quantity <= 0) {

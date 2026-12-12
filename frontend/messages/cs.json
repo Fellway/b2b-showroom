@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fabian's Style | velkoobchodní katalog",
-    "description": "Velkoobchodní katalog dámské módy Fabian's Style. Autorský design, šito v Polsku. Velkoobchodní ceny a kódy EAN pro registrované odběratele."
+    "description": "Velkoobchodní katalog dámské módy Fabian's Style. Autorský design, šito v Polsku. Velkoobchodní ceny pro registrované odběratele."
   },
   "site": {
     "context": "Velkoobchodní kolekce · Šito v Polsku",
@@ -11,7 +11,7 @@
     "language": "Jazyk",
     "selection": "Výběr",
     "home": "Úvodní stránka Fabian's Style",
-    "demoNotice": "Ukázkový katalog: produkty, ceny a kódy EAN jsou ilustrativní.",
+    "demoNotice": "Ukázkový katalog: produkty a ceny jsou ilustrativní.",
     "footer": {
       "contactTitle": "Obchodní kontakt",
       "contactLead": "Zavolejte nebo napište. Připravíme podmínky spolupráce, termíny dodání a vzorky.",
@@ -52,7 +52,7 @@
     "pricesLocked": "Ceny po přihlášení",
     "gate": {
       "title": "Velkoobchodní ceny vidí registrovaní odběratelé",
-      "lead": "Založte si firemní účet. Po ověření uvidíte velkoobchodní ceny a kódy EAN a připravíte si PDF přehled.",
+      "lead": "Založte si firemní účet. Po ověření uvidíte velkoobchodní ceny a připravíte si PDF přehled.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     }
@@ -70,16 +70,15 @@
     "description": "Popis",
     "composition": "Složení",
     "care": "Údržba",
-    "codes": "Kódy EAN a SKU",
+    "codes": "Kódy SKU",
     "codesSize": "Velikost",
     "image": "{name}, barva {color}, fotografie {index}",
     "gate": {
-      "title": "Ceny a kódy EAN pro velkoobchodní odběratele",
-      "lead": "Přihlaste se k firemnímu účtu a uvidíte velkoobchodní cenu a kódy EAN.",
+      "title": "Ceny pro velkoobchodní odběratele",
+      "lead": "Přihlaste se k firemnímu účtu a uvidíte velkoobchodní cenu.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
-    },
-    "eanLocked": "po přihlášení",
+    },
     "sizeRunNote": "Objednáváte celé velikostní řady: balíček obsahuje jeden kus od každé velikosti.",
     "packs": "Počet balíčků",
     "packInfo": "{count, plural, one {# velikost} few {# velikosti} many {# velikosti} other {# velikostí}} × {packs} = {pieces} ks",
@@ -89,7 +88,7 @@
     "title": "Výběr",
     "open": "Otevřít výběr",
     "close": "Zavřít",
-    "empty": "Přehled je prázdný. Na kartě produktu přidejte celou velikostní řadu barvy a připravte přehled s cenami a kódy EAN.",
+    "empty": "Přehled je prázdný. Na kartě produktu přidejte celou velikostní řadu barvy a připravte přehled s cenami.",
     "browse": "Prohlížet kolekci",
     "summary": {
       "lines": "Položky",
@@ -119,7 +118,7 @@
       "submitting": "Vytvářím přehled…",
       "editProfile": "Změnit kontaktní údaje",
       "signInTitle": "Pro vytvoření PDF se přihlaste",
-      "signInLead": "Přehled s velkoobchodními cenami a kódy EAN si připraví registrovaní odběratelé. Váš výběr zůstane uložený.",
+      "signInLead": "Přehled s velkoobchodními cenami si připraví registrovaní odběratelé. Váš výběr zůstane uložený.",
       "signIn": "Přihlásit se",
       "register": "Založit účet"
     },
@@ -201,7 +200,7 @@
     },
     "register": {
       "title": "Založit firemní účet",
-      "lead": "Velkoobchodní katalog je určen obchodům a firmám. Po potvrzení e-mailové adresy žádost posoudíme a účet aktivujeme. Pak uvidíte velkoobchodní ceny a kódy EAN.",
+      "lead": "Velkoobchodní katalog je určen obchodům a firmám. Po potvrzení e-mailové adresy žádost posoudíme a účet aktivujeme. Pak uvidíte velkoobchodní ceny.",
       "company": "Firma",
       "contact": "Kontaktní osoba",
       "access": "Přihlašovací údaje",

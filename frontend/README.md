@@ -3,7 +3,7 @@
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · shadcn/ui (Radix) · next-intl 4 · zustand
 
 Publiczny katalog hurtowy: lista kolekcji z filtrami, karta produktu z wyborem wariantów, zestawienie (line sheet)
-z generowaniem PDF i kontakt z opiekunem handlowym, konta kupców (ceny i EAN po zalogowaniu, D23) oraz panel
+z generowaniem PDF i kontakt z opiekunem handlowym, konta kupców (ceny po zalogowaniu, D23) oraz panel
 administracyjny pod `/admin`.
 
 ## Konta kupców (D23)
@@ -14,7 +14,7 @@ administracyjny pod `/admin`.
 - Sesja (`src/lib/buyer/session.ts`): ta sama mechanika co w panelu (token w pamięci, refresh z ciasteczka
   `showroom_buyer_refresh`, single-flight). Znacznik w localStorage (bez danych) mówi, że w tej przeglądarce ktoś
   był zalogowany — tylko wtedy po przeładowaniu odtwarzamy sesję (gość nie wysyła prób odświeżenia).
-- Ceny i EAN (`usePricing` w `src/lib/buyer/api.ts`): strony katalogu są wspólne i cache'owane, a przeglądarka
+- Ceny (`usePricing` w `src/lib/buyer/api.ts`): strony katalogu są wspólne i cache'owane, a przeglądarka
   zalogowanego kupca dociąga `GET /api/v1/buyer/catalog/pricing` — jedno żądanie na stronę (`PricingScope`).
   Pamięć cen czyszczona przy wylogowaniu. Gość widzi „Ceny po zalogowaniu” i pasek z logowaniem/rejestracją.
 - Zestawienie: wybór działa także dla gościa (bez cen w localStorage), utworzenie PDF wymaga logowania — logowanie
@@ -60,7 +60,7 @@ administracyjny pod `/admin`.
   odświeżanie jest single-flight (dwa równoległe refresh-e backend traktuje jak kradzież sesji). Klient API
   (`src/lib/admin/api.ts`) ponawia żądanie raz po 401. Dane: TanStack Query; błędy po kodach (`src/lib/admin/errors.ts`).
 - Ekrany: Modele (lista z szybką ceną i ukrywaniem, kolumna „Braki”), edytor modelu w krokach (dane, tłumaczenia
-  wklejane obok polskiego wzorca, kolory × rozmiary z SKU/EAN, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia
+  wklejane obok polskiego wzorca, kolory × rozmiary z SKU, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia
   (leady z kontaktem i PDF), Kupcy (wnioski do akceptacji z licznikiem w nawigacji, akceptacja / odrzucenie /
   zawieszenie / usunięcie konta, rejestr zgód), Statystyki, Opiekunowie, Dokumenty prawne (szkic w 4 językach
   z podglądem → publikacja wersji, tylko ADMIN; `?edit=<id>`), E-maile (D34: 7 e-maili kont kupców — pola treści

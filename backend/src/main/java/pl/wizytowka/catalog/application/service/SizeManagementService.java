@@ -24,18 +24,18 @@ class SizeManagementService implements ManageSizesUseCase {
     }
 
     @Override
-    public SizeId create(String code, int sortOrder) {
-        Size size = Size.create(code, sortOrder);
+    public SizeId create(String code) {
+        Size size = Size.create(code);
         requireCodeFree(size.code(), null);
         sizes.save(size);
         return size.id();
     }
 
     @Override
-    public void update(SizeId id, long expectedVersion, String code, int sortOrder) {
+    public void update(SizeId id, long expectedVersion, String code) {
         Size size = load(id);
         Versions.require(expectedVersion, size.version());
-        size.update(code, sortOrder);
+        size.update(code);
         requireCodeFree(size.code(), id);
         sizes.save(size);
     }

@@ -27,7 +27,6 @@ import pl.wizytowka.catalog.domain.Fiber;
 import pl.wizytowka.catalog.domain.GarmentMeasurement;
 import pl.wizytowka.catalog.domain.GarmentPart;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ImageId;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
@@ -205,7 +204,7 @@ class AdminProductControllerTest {
     @Test
     void managesColorsAndVariants() throws Exception {
         UUID variant = UUID.randomUUID();
-        when(products.addVariant(any(), any(), any(), any(), any())).thenReturn(VariantId.of(variant));
+        when(products.addVariant(any(), any(), any(), any())).thenReturn(VariantId.of(variant));
 
         mvc.perform(post("/api/v1/admin/products/{id}/colors", PRODUCT).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"colorId\":\"%s\"}".formatted(COLOR)))
@@ -219,20 +218,19 @@ class AdminProductControllerTest {
 
         mvc.perform(post("/api/v1/admin/products/{id}/variants", PRODUCT).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"colorId":"%s","sizeId":"%s","sku":"ls001-nav-m","ean":"5901234123457"}"""
+                                {"colorId":"%s","sizeId":"%s","sku":"ls001-nav-m"}"""
                                 .formatted(COLOR, SIZE)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location",
                         "http://localhost/api/v1/admin/products/%s/variants/%s".formatted(PRODUCT, variant)))
                 .andExpect(jsonPath("$.id").value(variant.toString()));
         verify(products).addVariant(ProductId.of(PRODUCT), ColorId.of(COLOR), SizeId.of(SIZE),
-                Sku.of("LS001-NAV-M"), Gtin.of("5901234123457"));
+                Sku.of("LS001-NAV-M"));
 
         mvc.perform(put("/api/v1/admin/products/{id}/variants/{v}", PRODUCT, variant).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"sku\":\"LS001-NAV-M\",\"ean\":\"5901234123457\",\"active\":false}"))
+                        .content("{\"sku\":\"LS001-NAV-M\",\"active\":false}"))
                 .andExpect(status().isNoContent());
-        verify(products).updateVariant(ProductId.of(PRODUCT), VariantId.of(variant), Sku.of("LS001-NAV-M"),
-                Gtin.of("5901234123457"), false);
+        verify(products).updateVariant(ProductId.of(PRODUCT), VariantId.of(variant), Sku.of("LS001-NAV-M"), false);
 
         mvc.perform(delete("/api/v1/admin/products/{id}/variants/{v}", PRODUCT, variant))
                 .andExpect(status().isNoContent());
@@ -243,18 +241,18 @@ class AdminProductControllerTest {
     }
 
     @Test
-    void rejectsInvalidEanAndMapsDuplicateSkuToConflict() throws Exception {
+    void rejectsMissingSkuAndMapsDuplicateSkuToConflict() throws Exception {
         mvc.perform(post("/api/v1/admin/products/{id}/variants", PRODUCT).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"colorId":"%s","sizeId":"%s","sku":"A-1","ean":"5901234123458"}""".formatted(COLOR, SIZE)))
+                                {"colorId":"%s","sizeId":"%s","sku":""}""".formatted(COLOR, SIZE)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("catalog.ean.check-digit"));
+                .andExpect(jsonPath("$.code").value("request.invalid"));
 
-        when(products.addVariant(any(), any(), any(), any(), any()))
+        when(products.addVariant(any(), any(), any(), any()))
                 .thenThrow(new ResourceConflictException("catalog.variant.sku-taken", "SKU already used"));
         mvc.perform(post("/api/v1/admin/products/{id}/variants", PRODUCT).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"colorId":"%s","sizeId":"%s","sku":"A-1","ean":"5901234123457"}""".formatted(COLOR, SIZE)))
+                                {"colorId":"%s","sizeId":"%s","sku":"A-1"}""".formatted(COLOR, SIZE)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("catalog.variant.sku-taken"));
     }
@@ -322,7 +320,7 @@ class AdminProductControllerTest {
                 Map.of(CatalogLanguage.EN, ProductTranslation.named("Linen shirt"),
                         CatalogLanguage.PL, ProductTranslation.named("Koszula lniana")),
                 List.of(new ColorSwatchView(COLOR, "NAVY", "Granatowy", "#1C2340")),
-                List.of(new AdminProductView.Variant(variant, COLOR, SIZE, "M", "LS001-NAV-M", "5901234123457", true)),
+                List.of(new AdminProductView.Variant(variant, COLOR, SIZE, "M", "LS001-NAV-M", true)),
                 List.of(new ImageView(image, COLOR, "products/p/i.webp", 10, 20)),
                 new AdminProductView.Specification(Map.of(GarmentPart.SHELL, List.of(
                         new Composition.Share(Fiber.LINEN, 100))),

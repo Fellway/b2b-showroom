@@ -130,12 +130,10 @@ public final class AdminProductRequests {
 
     public record VariantRequest(@NotNull UUID colorId,
                                  @NotNull UUID sizeId,
-                                 @NotBlank @Size(max = 64) String sku,
-                                 @NotBlank @Size(max = 14) String ean) {
+                                 @NotBlank @Size(max = 64) String sku) {
     }
 
     public record VariantUpdateRequest(@NotBlank @Size(max = 64) String sku,
-                                       @NotBlank @Size(max = 14) String ean,
                                        @NotNull Boolean active) {
     }
 

@@ -99,11 +99,11 @@ public final class AdminProductResponses {
     public record CompositionPartResponse(GarmentPart part, List<Composition.Share> fibers) {
     }
 
-    public record VariantResponse(UUID id, UUID colorId, UUID sizeId, String size, String sku, String ean, boolean active) {
+    public record VariantResponse(UUID id, UUID colorId, UUID sizeId, String size, String sku, boolean active) {
 
         static VariantResponse of(AdminProductView.Variant variant) {
             return new VariantResponse(variant.id(), variant.colorId(), variant.sizeId(), variant.sizeCode(),
-                    variant.sku(), variant.ean(), variant.active());
+                    variant.sku(), variant.active());
         }
     }
 }

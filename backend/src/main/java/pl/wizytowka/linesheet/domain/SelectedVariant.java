@@ -14,7 +14,6 @@ public record SelectedVariant(UUID productId,
                               String colorName,
                               String sizeCode,
                               String sku,
-                              String ean,
                               Pricing pricing,
                               String imageStorageKey,
                               Integer quantity) {

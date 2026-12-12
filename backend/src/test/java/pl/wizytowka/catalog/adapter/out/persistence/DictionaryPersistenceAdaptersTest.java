@@ -76,7 +76,7 @@ class DictionaryPersistenceAdaptersTest {
         Color color = Color.create(new ColorDetails("navy", "#1c2340", 2,
                 Translations.of(Map.of(CatalogLanguage.PL, "Granatowy", CatalogLanguage.CS, "Námořnická modrá"))));
         colors.save(color);
-        Size size = Size.create("xl", 50);
+        Size size = Size.create("xl");
         sizes.save(size);
         flushAndClear();
 
@@ -87,10 +87,9 @@ class DictionaryPersistenceAdaptersTest {
 
         Size loadedSize = sizes.findById(size.id()).orElseThrow();
         assertThat(loadedSize.code()).isEqualTo("XL");
-        assertThat(loadedSize.sortOrder()).isEqualTo(50);
         assertThat(sizes.existsByCode("XL", null)).isTrue();
 
-        loadedSize.update("XL", 55);
+        loadedSize.update("XXL");
         sizes.save(loadedSize);
         flushAndClear();
         assertThat(sizes.findById(size.id()).orElseThrow().version()).isEqualTo(1);

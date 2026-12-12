@@ -23,7 +23,7 @@ import {
 import { RepresentativeContact } from "@/components/site/representative-contact";
 import { track, visitorId } from "@/lib/analytics";
 
-type Step = "lines" | "form" | "done";
+type Step = "lines" | "form";
 
 export function SelectionDrawer({ representatives }: { representatives: SalesRepresentative[] }) {
   const t = useTranslations("selection");
@@ -32,13 +32,16 @@ export function SelectionDrawer({ representatives }: { representatives: SalesRep
   const hydrated = useHydrated();
   const lines = useSelection((s) => s.lines);
   const [step, setStep] = useState<Step>("lines");
-  const [created, setCreated] = useState<CreatedLineSheet | null>(null);
+  // gotowe zestawienie razem z wyborem, z którego powstało: po każdej zmianie wyboru (paczki, kolory)
+  // PDF jest nieaktualny, więc szuflada wraca do listy i pozwala wygenerować nowe zestawienie
+  const [created, setCreated] = useState<{ sheet: CreatedLineSheet; lines: SelectionLine[] } | null>(null);
 
   const visibleLines = hydrated ? lines : [];
+  const done = created !== null && created.lines === lines;
 
   function onOpenChange(next: boolean) {
     setOpen(next);
-    if (!next && step !== "done") setStep("lines");
+    if (!next && !done) setStep("lines");
   }
 
   return (
@@ -51,21 +54,20 @@ export function SelectionDrawer({ representatives }: { representatives: SalesRep
         <div className="flex h-(--header-height) shrink-0 items-center border-b border-line px-6">
           <SheetTitle className="text-body font-medium">
             {t("title")}
-            {visibleLines.length > 0 && step !== "done" && (
+            {visibleLines.length > 0 && !done && (
               <span className="tabular ml-2 font-normal text-ink-3">{visibleLines.length}</span>
             )}
           </SheetTitle>
           <SheetDescription className="sr-only">{t("empty")}</SheetDescription>
         </div>
 
-        {step === "done" && created ? (
+        {done ? (
           <DoneStep
-            created={created}
+            created={created.sheet}
             representatives={representatives}
             onRestart={() => {
               useSelection.getState().clear();
               setCreated(null);
-              setStep("lines");
             }}
             onClose={() => onOpenChange(false)}
           />
@@ -75,9 +77,9 @@ export function SelectionDrawer({ representatives }: { representatives: SalesRep
           <FormStep
             lines={visibleLines}
             onBack={() => setStep("lines")}
-            onCreated={(result) => {
-              setCreated(result);
-              setStep("done");
+            onCreated={(sheet) => {
+              setCreated({ sheet, lines });
+              setStep("lines");
             }}
           />
         ) : (

@@ -33,7 +33,7 @@ public record AdminProductView(UUID id,
                                Instant updatedAt,
                                long version) {
 
-    public record Variant(UUID id, UUID colorId, UUID sizeId, String sizeCode, String sku, String ean, boolean active) {
+    public record Variant(UUID id, UUID colorId, UUID sizeId, String sizeCode, String sku, boolean active) {
     }
 
     /** Skład, symbole konserwacji i wymiary modelu (D27); wiersze wymiarów według rozmiarówki. */

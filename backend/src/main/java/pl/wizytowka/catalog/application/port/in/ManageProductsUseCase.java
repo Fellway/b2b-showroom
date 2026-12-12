@@ -1,7 +1,6 @@
 package pl.wizytowka.catalog.application.port.in;
 
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.ProductSpecification;
@@ -35,9 +34,9 @@ public interface ManageProductsUseCase {
 
     void reorderColors(ProductId id, List<ColorId> ordered);
 
-    VariantId addVariant(ProductId id, ColorId colorId, SizeId sizeId, Sku sku, Gtin ean);
+    VariantId addVariant(ProductId id, ColorId colorId, SizeId sizeId, Sku sku);
 
-    void updateVariant(ProductId id, VariantId variantId, Sku sku, Gtin ean, boolean active);
+    void updateVariant(ProductId id, VariantId variantId, Sku sku, boolean active);
 
     void removeVariant(ProductId id, VariantId variantId);
 }

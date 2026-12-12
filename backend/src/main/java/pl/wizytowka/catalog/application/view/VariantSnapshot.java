@@ -1,6 +1,5 @@
 package pl.wizytowka.catalog.application.view;
 
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.ProductId;
 import pl.wizytowka.catalog.domain.Sku;
 import pl.wizytowka.catalog.domain.VariantId;
@@ -17,7 +16,6 @@ public record VariantSnapshot(VariantId variantId,
                               String colorName,
                               String sizeCode,
                               Sku sku,
-                              Gtin ean,
                               Pricing pricing,
                               String imageStorageKey) {
 }

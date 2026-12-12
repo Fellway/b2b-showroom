@@ -5,10 +5,6 @@ import pl.wizytowka.shared.domain.Translations;
 
 public final class CatalogTestData {
 
-    public static final String EAN_1 = "5901234123457";
-    public static final String EAN_2 = "4006381333931";
-    public static final String EAN_3 = "96385074";
-
     private CatalogTestData() {
     }
 

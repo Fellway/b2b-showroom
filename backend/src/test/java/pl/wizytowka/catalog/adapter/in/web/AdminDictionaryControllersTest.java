@@ -172,22 +172,22 @@ class AdminDictionaryControllersTest {
     @Test
     void managesSizes() throws Exception {
         UUID id = UUID.randomUUID();
-        when(sizes.create("xl", 50)).thenReturn(SizeId.of(id));
-        when(queries.sizes()).thenReturn(List.of(new AdminSizeView(id, "XL", 50, 8, 2)));
+        when(sizes.create("xl")).thenReturn(SizeId.of(id));
+        when(queries.sizes()).thenReturn(List.of(new AdminSizeView(id, "XL", 8, 2)));
 
         mvc.perform(post("/api/v1/admin/sizes").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"xl\",\"sortOrder\":50}"))
+                        .content("{\"code\":\"xl\"}"))
                 .andExpect(status().isCreated());
 
         mvc.perform(post("/api/v1/admin/sizes").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"XL\",\"sortOrder\":-1}"))
+                        .content("{\"code\":\"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("sortOrder"));
+                .andExpect(jsonPath("$.errors[0].field").value("code"));
 
         mvc.perform(put("/api/v1/admin/sizes/{id}", id).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"XL\",\"sortOrder\":55,\"version\":2}"))
+                        .content("{\"code\":\"XL\",\"version\":2}"))
                 .andExpect(status().isNoContent());
-        verify(sizes).update(SizeId.of(id), 2L, "XL", 55);
+        verify(sizes).update(SizeId.of(id), 2L, "XL");
 
         mvc.perform(get("/api/v1/admin/sizes"))
                 .andExpect(status().isOk())

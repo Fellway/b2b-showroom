@@ -46,7 +46,7 @@ record LineSheetPdfModel(String languageTag,
                List<SizeCode> codes) {
     }
 
-    record SizeCode(String size, String ean) {
+    record SizeCode(String size, String sku) {
     }
 
     /**

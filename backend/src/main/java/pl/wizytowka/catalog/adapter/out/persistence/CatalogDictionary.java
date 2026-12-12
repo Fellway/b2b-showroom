@@ -3,6 +3,7 @@ package pl.wizytowka.catalog.adapter.out.persistence;
 import pl.wizytowka.catalog.application.view.ColorSwatchView;
 import pl.wizytowka.catalog.application.view.ImageView;
 import pl.wizytowka.catalog.domain.ProductStatus;
+import pl.wizytowka.catalog.domain.SizeOrder;
 import pl.wizytowka.shared.domain.CatalogLanguage;
 
 import java.util.ArrayList;
@@ -147,9 +148,9 @@ final class CatalogDictionary {
         return size == null ? null : size.getCode();
     }
 
+    /** Kolejność rozmiarówki z kodów rozmiarów ({@link SizeOrder}); nieznane rozmiary na końcu. */
     Comparator<UUID> sizeOrder() {
-        return Comparator.comparingInt((UUID id) -> sizes.containsKey(id) ? sizes.get(id).getSortOrder() : Integer.MAX_VALUE)
-                .thenComparing(id -> Optional.ofNullable(sizeCode(id)).orElse(""));
+        return Comparator.comparing((UUID id) -> sizeCode(id), Comparator.nullsLast(SizeOrder.BY_CODE));
     }
 
     /** Warianty w kolejności rozmiarówki (np. 36, 38, 40…). */
@@ -159,7 +160,7 @@ final class CatalogDictionary {
 
     List<SizeJpaEntity> sizesSorted() {
         return sizes.values().stream()
-                .sorted(Comparator.comparingInt(SizeJpaEntity::getSortOrder).thenComparing(SizeJpaEntity::getCode))
+                .sorted(Comparator.comparing(SizeJpaEntity::getCode, SizeOrder.BY_CODE))
                 .toList();
     }
 

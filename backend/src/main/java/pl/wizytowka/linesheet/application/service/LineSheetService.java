@@ -152,7 +152,7 @@ class LineSheetService implements CreateLineSheetUseCase, GetLineSheetPdfUseCase
     private static SelectedVariant toSelection(VariantSnapshot snapshot, Integer quantity) {
         return new SelectedVariant(snapshot.productId().value(), snapshot.variantId().value(), snapshot.styleCode(),
                 snapshot.productName(), snapshot.colorName(), snapshot.sizeCode(), snapshot.sku().value(),
-                snapshot.ean().value(), snapshot.pricing(), snapshot.imageStorageKey(), quantity);
+                snapshot.pricing(), snapshot.imageStorageKey(), quantity);
     }
 
     private SalesRepresentativeContact resolveSalesRepresentative(UUID requestedId) {

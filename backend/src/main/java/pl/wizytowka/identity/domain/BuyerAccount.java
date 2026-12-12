@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Konto kupca hurtowego (D23). Ceny, kody EAN i zestawienia PDF są dostępne wyłącznie dla konta {@link BuyerStatus#ACTIVE}.
+ * Konto kupca hurtowego (D23). Ceny i zestawienia PDF są dostępne wyłącznie dla konta {@link BuyerStatus#ACTIVE}.
  * Konto powstaje z rejestracji (z wymaganymi zgodami), po potwierdzeniu adresu e-mail czeka na decyzję marki.
  * Hasło istnieje wyłącznie jako hash.
  */

@@ -129,7 +129,7 @@ public final class LineSheet {
         for (int i = 0; i < selections.size(); i++) {
             SelectedVariant s = selections.get(i);
             items.add(new LineSheetItem(i + 1, s.productId(), s.variantId(), s.styleCode(), s.productName(),
-                    s.colorName(), s.sizeCode(), s.sku(), s.ean(), s.pricing().wholesalePrice(),
+                    s.colorName(), s.sizeCode(), s.sku(), s.pricing().wholesalePrice(),
                     s.imageStorageKey(), s.quantity()));
         }
         return items;

@@ -10,7 +10,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static pl.wizytowka.catalog.domain.CatalogTestData.EAN_1;
 
 /** Skład, wymiary i tabela rozmiarów marki (D27). */
 class ProductSpecificationTest {
@@ -57,7 +56,7 @@ class ProductSpecificationTest {
     @Test
     void measurementsOnlyForSizesTheProductIsOfferedIn() {
         Product product = CatalogTestData.product();
-        product.addVariant(navy, s36, Sku.of("X-36"), Gtin.of(EAN_1));
+        product.addVariant(navy, s36, Sku.of("X-36"));
         Composition linen = new Composition(Map.of(GarmentPart.SHELL, List.of(new Composition.Share(Fiber.LINEN, 100))));
         CareLabel care = new CareLabel(CareLabel.Washing.WASH_30, null, null, CareLabel.Ironing.IRON_LOW, null);
 

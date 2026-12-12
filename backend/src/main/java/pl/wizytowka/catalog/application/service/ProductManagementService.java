@@ -9,7 +9,6 @@ import pl.wizytowka.catalog.application.port.out.ColorRepository;
 import pl.wizytowka.catalog.application.port.out.ProductRepository;
 import pl.wizytowka.catalog.application.port.out.SizeRepository;
 import pl.wizytowka.catalog.domain.ColorId;
-import pl.wizytowka.catalog.domain.Gtin;
 import pl.wizytowka.catalog.domain.Product;
 import pl.wizytowka.catalog.domain.ProductDetails;
 import pl.wizytowka.catalog.domain.ProductId;
@@ -127,23 +126,23 @@ class ProductManagementService implements ManageProductsUseCase {
     }
 
     @Override
-    public VariantId addVariant(ProductId id, ColorId colorId, SizeId sizeId, Sku sku, Gtin ean) {
+    public VariantId addVariant(ProductId id, ColorId colorId, SizeId sizeId, Sku sku) {
         Product product = load(id);
         requireColorExists(colorId);
         if (!sizes.existsById(sizeId)) {
             throw new ResourceNotFoundException("catalog.size.not-found", "Size not found");
         }
-        requireCodesFreeInOtherProducts(id, sku, ean);
-        VariantId variantId = product.addVariant(colorId, sizeId, sku, ean);
+        requireSkuFreeInOtherProducts(id, sku);
+        VariantId variantId = product.addVariant(colorId, sizeId, sku);
         products.save(product);
         return variantId;
     }
 
     @Override
-    public void updateVariant(ProductId id, VariantId variantId, Sku sku, Gtin ean, boolean active) {
+    public void updateVariant(ProductId id, VariantId variantId, Sku sku, boolean active) {
         Product product = load(id);
-        requireCodesFreeInOtherProducts(id, sku, ean);
-        product.updateVariant(variantId, sku, ean, active);
+        requireSkuFreeInOtherProducts(id, sku);
+        product.updateVariant(variantId, sku, active);
         products.save(product);
     }
 
@@ -187,12 +186,9 @@ class ProductManagementService implements ManageProductsUseCase {
         }
     }
 
-    private void requireCodesFreeInOtherProducts(ProductId id, Sku sku, Gtin ean) {
+    private void requireSkuFreeInOtherProducts(ProductId id, Sku sku) {
         if (products.existsBySkuInOtherProduct(sku, id)) {
             throw new ResourceConflictException("catalog.variant.sku-taken", "SKU already used: " + sku);
-        }
-        if (products.existsByEanInOtherProduct(ean, id)) {
-            throw new ResourceConflictException("catalog.variant.ean-taken", "EAN already used: " + ean);
         }
     }
 
