@@ -1,15 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Golos_Text } from "next/font/google";
 import type { ReactNode } from "react";
 import { AdminProviders } from "@/components/admin/providers";
+import { golos } from "@/fonts";
 import "../globals.css";
-
-const golos = Golos_Text({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "500"],
-  variable: "--font-golos",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { default: "Panel · Fabian's Style", template: "%s · Panel · Fabian's Style" },

@@ -74,8 +74,7 @@ cd frontend && npx tsc --noEmit && npm run lint && npx next build
   `%LOCALAPPDATA%\swc`, gdy jego ACL nadaje pełne prawa obcemu SID-owi (np. piaskownicy AppContainer) —
   `next dev` kończy się błędem `ERR_SWC_NATIVE_CACHE`. Obejście bez zmiany uprawnień w profilu:
   `SWC_NATIVE_BINDING_CACHE=frontend/.swc-cache` (ustawia je `dev-up.ps1` i `.claude/launch.json`).
-- **Windows, `next build`:** Turbopack wywraca się na `next/font/google` („queries have exactly one entry”) —
-  lokalnie buduj `npx next build --webpack`. CI i obraz Dockera (Linux) używają domyślnego Turbopacka.
+- **Windows, `next build`:** działa z domyślnym Turbopackiem (font jest w repozytorium, D38).
   Testując lokalnie serwer `standalone`, ustaw `HOSTNAME=0.0.0.0` (jak w obrazie) — przy `127.0.0.1` rewrite
   middleware next-intl wskazuje na `localhost` i strona główna wpada w pętlę przekierowań.
 - **Next.js — strony statyczne i `useSearchParams`:** komponent z `useSearchParams` w layoucie bez granicy
