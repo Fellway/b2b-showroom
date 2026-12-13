@@ -21,12 +21,42 @@ type Props = {
 
 const TARGETS: Exclude<Language, "pl">[] = ["en", "cs", "uk"];
 
-export function DetailsSection({ draft, errors, onChange }: Props) {
+export function DetailsSection({
+  draft,
+  errors,
+  onChange,
+  collapseDisplayOptions = false,
+}: Props & { /** kreator: rzadko zmieniane opcje są zwinięte */ collapseDisplayOptions?: boolean }) {
   const categories = useCategories();
   const pl = draft.translations.pl;
 
   const setPl = (field: keyof TranslationDraft, value: string) =>
     onChange((d) => ({ ...d, translations: { ...d.translations, pl: { ...d.translations.pl, [field]: value } } }));
+
+  const displayOptions = (
+    <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <Field label="Kolejność" requirement="optional" error={errors.sortOrder} hint="Niższa liczba = wyżej w katalogu. Domyślnie 0.">
+        <NumberInput
+          value={draft.sortOrder}
+          className="w-28"
+          inputMode="numeric"
+          onChange={(e) => onChange((d) => ({ ...d, sortOrder: e.target.value }))}
+        />
+      </Field>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-meta text-ink-3">
+          Wyróżnienie<span className="ml-1.5">· opcjonalne</span>
+        </span>
+        <div className="flex h-10 items-center">
+          <Checkbox
+            label="Wyróżniony (pokazuj na początku katalogu)"
+            checked={draft.featured}
+            onChange={(e) => onChange((d) => ({ ...d, featured: e.target.checked }))}
+          />
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <Section id="dane" title="Dane" description="Nazwa i opis po polsku są wzorcem dla tłumaczeń i językiem zapasowym katalogu. Adres w katalogu powstaje z nazwy.">
@@ -76,28 +106,14 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
         </Field>
       </div>
 
-      <div className="mt-8 grid gap-x-4 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
-        <Field label="Kolejność" requirement="optional" error={errors.sortOrder} hint="Niższa liczba = wyżej w katalogu. Domyślnie 0.">
-          <NumberInput
-            value={draft.sortOrder}
-            className="w-28"
-            inputMode="numeric"
-            onChange={(e) => onChange((d) => ({ ...d, sortOrder: e.target.value }))}
-          />
-        </Field>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-meta text-ink-3">
-            Wyróżnienie<span className="ml-1.5">· opcjonalne</span>
-          </span>
-          <div className="flex h-10 items-center">
-            <Checkbox
-              label="Wyróżniony (pokazuj na początku katalogu)"
-              checked={draft.featured}
-              onChange={(e) => onChange((d) => ({ ...d, featured: e.target.checked }))}
-            />
-          </div>
-        </div>
-      </div>
+      {collapseDisplayOptions ? (
+        <details className="mt-8 border-t border-line pt-6">
+          <summary className="cursor-pointer text-small text-ink-2 hover:text-foreground">Kolejność i wyróżnienie w katalogu</summary>
+          <div className="mt-5">{displayOptions}</div>
+        </details>
+      ) : (
+        <div className="mt-8 border-t border-line pt-6">{displayOptions}</div>
+      )}
     </Section>
   );
 }

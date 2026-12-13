@@ -35,6 +35,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | E-maile kont kupców: wygląd marki (HTML + tekst), treść edytowalna per język w panelu „E-maile” z podglądem i testem (D34, migracja V7) | ✅ |
 | — | Bez kodów EAN (tylko SKU) i automatyczna kolejność rozmiarów (D37, migracja V8) | ✅ |
 | — | Opisy modeli ze słów kluczowych i tłumaczenia przez Claude API, zatwierdzane w formularzu (D39) | ✅ wymaga `ANTHROPIC_API_KEY` |
+| — | Dodawanie modelu krok po kroku: dane, tłumaczenia, kolory/rozmiary/zdjęcia, specyfikacja (D40) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.

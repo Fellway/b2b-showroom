@@ -59,6 +59,8 @@ administracyjny pod `/admin`.
 - Sesja (`src/lib/admin/session.ts`): access token JWT tylko w pamięci karty, refresh token w ciasteczku HttpOnly;
   odświeżanie jest single-flight (dwa równoległe refresh-e backend traktuje jak kradzież sesji). Klient API
   (`src/lib/admin/api.ts`) ponawia żądanie raz po 401. Dane: TanStack Query; błędy po kodach (`src/lib/admin/errors.ts`).
+- Nowy model: kreator krok po kroku (D40; `product-editor/new-product.tsx` i `product-wizard.tsx`, krok w `?krok=`); wspólny
+  zapis danych z edytorem w `use-product-form.ts`.
 - Ekrany: Modele (lista z szybką ceną i ukrywaniem, kolumna „Braki”), edytor modelu w krokach (dane, tłumaczenia
   obok polskiego wzorca, opis ze słów kluczowych i tłumaczenie przez AI z „Cofnij” (D39, `src/lib/admin/product-copy.ts`,
   widoczne tylko z kluczem API na serwerze), kolory × rozmiary z SKU, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia

@@ -406,3 +406,11 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Dane:** do Anthropic trafiają tylko nazwa, kategoria, słowa kluczowe, opis i uwaga o pielęgnacji, nigdy dane kupców.
 - **Architektura:** port `ProductCopywriter` w `catalog`, adapter `adapter/out/ai` (oficjalne SDK); błąd usługi to
   `ExternalServiceException` → 503. Dwie próby po 45 s, bo Cloudflare zrywa żądanie po 100 s.
+
+## D40. Nowy model krok po kroku *(użytkownik, 2026-12-13)*
+- **Decyzja:** dodawanie modelu to kreator: 1. Dane → „Utwórz model”, 2. Tłumaczenia, 3. Kolory, rozmiary i zdjęcia,
+  4. Specyfikacja i publikacja. Edycja istniejącego modelu zostaje na jednej stronie (D17).
+- **Dlaczego:** jedna długa strona przytłaczała liczbą pól; tylko dane są potrzebne, żeby model powstał.
+- **Skutki:** szkic powstaje po pierwszym kroku, więc przerwanie pracy niczego nie gubi. Krok jest w adresie (`?krok=`)
+  i działa odświeżanie oraz „Wstecz”. Przejście do innego kroku zapisuje dane i tłumaczenia, a kolejne kroki są
+  zamontowane i ukryte, więc nie przerywa to wysyłania zdjęć. Kreator działa tylko dla szkicu; bez zmian w API.
