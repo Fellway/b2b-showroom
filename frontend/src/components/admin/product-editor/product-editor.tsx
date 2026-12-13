@@ -3,7 +3,7 @@
 import { plural } from "@/lib/admin/plural";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog";
@@ -15,26 +15,23 @@ import { adminApi, ApiError } from "@/lib/admin/api";
 import { LANGUAGES } from "@/lib/admin/dictionaries";
 import { errorMessage } from "@/lib/admin/errors";
 import {
-  draftFrom,
-  emptyDraft,
-  hasErrors,
   isTranslationFilled,
   productKey,
   productListKey,
-  sameDraft,
-  toPayload,
   useProduct,
-  validateDraft,
   type AdminProduct,
-  type DraftErrors,
-  type ProductDraft,
   type StatusTransition,
 } from "@/lib/admin/product-editor";
+import { ActionBar } from "./action-bar";
 import { DetailsSection, TranslationsSection } from "./details-sections";
 import { ImagesSection } from "./images-section";
+import { NewProduct } from "./new-product";
+import { ProductWizard } from "./product-wizard";
 import { StepNav, type Step } from "./step-nav";
 import { SpecificationSection } from "./specification-section";
+import { useProductForm } from "./use-product-form";
 import { VariantsSection } from "./variants-section";
+import { wizardStepOf } from "./wizard-steps";
 import { useUnsavedWarning } from "@/lib/admin/use-unsaved-warning";
 
 const TRANSITIONS: Record<ProductStatus, { transition: StatusTransition; label: string; primary?: boolean }[]> = {
@@ -57,32 +54,13 @@ const STATUS_DONE: Record<StatusTransition, string> = {
   RESTORE_TO_DRAFT: "Model przywrócony do szkicu",
 };
 
-/** Kody błędów API, które dotyczą konkretnego pola formularza danych. */
-const FIELD_OF_CODE: Record<string, keyof DraftErrors> = {
-  "catalog.product.slug-taken": "name",
-  "catalog.product.slug": "name",
-  "catalog.product.style-code-taken": "styleCode",
-  "catalog.product.style-code": "styleCode",
-  "i18n.default-language-required": "name",
-  "catalog.product.name": "name",
-  "pricing.non-positive": "wholesale",
-  "pricing.precision": "wholesale",
-  "pricing.too-large": "wholesale",
-};
-
-function serverFieldErrors(error: unknown): DraftErrors {
-  if (error instanceof ApiError && error.code && FIELD_OF_CODE[error.code]) {
-    return { [FIELD_OF_CODE[error.code]]: errorMessage(error) } as DraftErrors;
-  }
-  return {};
-}
-
 export function ProductEditor({ productId }: { productId?: string }) {
-  if (!productId) return <NewProductEditor />;
+  if (!productId) return <NewProduct />;
   return <ExistingProductLoader productId={productId} />;
 }
 
 function ExistingProductLoader({ productId }: { productId: string }) {
+  const wizardStep = wizardStepOf(useSearchParams().get("krok"));
   const product = useProduct(productId);
   if (product.isPending) {
     return (
@@ -104,6 +82,8 @@ function ExistingProductLoader({ productId }: { productId: string }) {
       </>
     );
   }
+  // kreator prowadzi tylko przez szkic; opublikowany model otwiera się zawsze w pełnym edytorze
+  if (wizardStep && product.data.status === "DRAFT") return <ProductWizard product={product.data} step={wizardStep} />;
   return <ExistingProductEditor product={product.data} />;
 }
 
@@ -111,64 +91,17 @@ function ExistingProductEditor({ product }: { product: AdminProduct }) {
   const router = useRouter();
   const client = useQueryClient();
   const flash = useFlash();
-  const [baseline, setBaseline] = useState(() => draftFrom(product));
-  const [draft, setDraft] = useState(baseline);
-  const [syncedVersion, setSyncedVersion] = useState(product.version);
-  const [showErrors, setShowErrors] = useState(false);
-  const [serverErrors, setServerErrors] = useState<DraftErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const form = useProductForm(product);
+  const { baseline, draft, dirty, errors, formError, saving, update, refresh } = form;
   const [statusPending, setStatusPending] = useState(false);
   const [headerError, setHeaderError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const dirty = !sameDraft(draft, baseline);
-
-  // zmiany kolorów, wariantów i zdjęć podbijają wersję modelu — dane formularza pozostają, wzorzec się aktualizuje
-  if (syncedVersion !== product.version) {
-    setSyncedVersion(product.version);
-    const fresh = draftFrom(product);
-    setBaseline(fresh);
-    if (!dirty) setDraft(fresh);
-  }
-
   useUnsavedWarning(dirty);
 
-  const errors = showErrors ? { ...validateDraft(draft), ...serverErrors } : serverErrors;
-
-  const update = (change: (d: ProductDraft) => ProductDraft) => {
-    setDraft(change);
-    setServerErrors({});
-    setFormError(null);
-  };
-
-  const refresh = async () => {
-    await client.invalidateQueries({ queryKey: productKey(product.id) });
-    void client.invalidateQueries({ queryKey: productListKey });
-  };
-
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault();
-    setShowErrors(true);
-    if (hasErrors(validateDraft(draft))) {
-      setFormError("Popraw zaznaczone pola.");
-      return;
-    }
-    setSaving(true);
-    setFormError(null);
-    try {
-      await adminApi.put(`/products/${product.id}`, toPayload(draft, product.version));
-      setBaseline(draft);
-      setShowErrors(false);
-      flash("Zapisano zmiany");
-      await refresh();
-    } catch (error) {
-      setServerErrors(serverFieldErrors(error));
-      setFormError(errorMessage(error));
-      if (error instanceof ApiError && error.code === "data.concurrent-modification") await refresh();
-    } finally {
-      setSaving(false);
-    }
+    void form.save();
   }
 
   async function changeStatus(transition: StatusTransition) {
@@ -298,19 +231,14 @@ function ExistingProductEditor({ product }: { product: AdminProduct }) {
       </div>
 
       {(dirty || formError) && (
-        <SaveBar
-          form="product-form"
-          message={formError ?? "Niezapisane zmiany w danych lub tłumaczeniach."}
-          error={Boolean(formError)}
-          saving={saving}
-          primaryLabel="Zapisz zmiany"
-          onDiscard={() => {
-            setDraft(baseline);
-            setShowErrors(false);
-            setServerErrors({});
-            setFormError(null);
-          }}
-        />
+        <ActionBar message={formError ?? "Niezapisane zmiany w danych lub tłumaczeniach."} error={Boolean(formError)}>
+          <Button variant="text" onClick={form.discard} disabled={saving}>
+            Odrzuć
+          </Button>
+          <Button type="submit" form="product-form" disabled={saving}>
+            {saving ? "Zapisywanie…" : "Zapisz zmiany"}
+          </Button>
+        </ActionBar>
       )}
 
       <ConfirmDialog
@@ -325,119 +253,5 @@ function ExistingProductEditor({ product }: { product: AdminProduct }) {
         Jeśli model ma wrócić w przyszłym sezonie, lepiej go zarchiwizować.
       </ConfirmDialog>
     </>
-  );
-}
-
-function NewProductEditor() {
-  const router = useRouter();
-  const client = useQueryClient();
-  const flash = useFlash();
-  const [draft, setDraft] = useState<ProductDraft>(emptyDraft);
-  const [showErrors, setShowErrors] = useState(false);
-  const [serverErrors, setServerErrors] = useState<DraftErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useUnsavedWarning(!sameDraft(draft, emptyDraft()) && !saving);
-
-  const errors = showErrors ? { ...validateDraft(draft), ...serverErrors } : serverErrors;
-  const update = (change: (d: ProductDraft) => ProductDraft) => {
-    setDraft(change);
-    setServerErrors({});
-    setFormError(null);
-  };
-
-  async function create(event: FormEvent) {
-    event.preventDefault();
-    setShowErrors(true);
-    if (hasErrors(validateDraft(draft))) {
-      setFormError("Popraw zaznaczone pola.");
-      return;
-    }
-    setSaving(true);
-    setFormError(null);
-    try {
-      const { id } = await adminApi.post<{ id: string }>("/products", toPayload(draft));
-      void client.invalidateQueries({ queryKey: productListKey });
-      flash("Utworzono model. Dodaj kolory, rozmiary i zdjęcia");
-      router.replace(`/admin/products/${id}#warianty`);
-    } catch (error) {
-      setServerErrors(serverFieldErrors(error));
-      setFormError(errorMessage(error));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <>
-      <PageHeader back={{ href: "/admin/products", label: "Modele" }} title="Nowy model" meta="Szkic" />
-      <div className="grid max-w-[1400px] gap-12 px-8 py-8 lg:grid-cols-[180px_minmax(0,1fr)]">
-        <StepNav
-          steps={[
-            { id: "dane", label: "Dane" },
-            { id: "tlumaczenia", label: "Tłumaczenia" },
-            { id: "warianty-info", label: "Kolory, rozmiary, zdjęcia", note: "po utworzeniu" },
-          ]}
-        />
-        <div className="min-w-0">
-          <form id="product-form" onSubmit={create} noValidate>
-            <DetailsSection draft={draft} errors={errors} onChange={update} />
-            <TranslationsSection draft={draft} errors={errors} onChange={update} />
-          </form>
-          <section id="warianty-info" className="border-t border-line py-10">
-            <h2 className="text-body font-medium">Kolory, rozmiary i zdjęcia</h2>
-            <p className="mt-1 max-w-[70ch] text-ink-3">
-              Dostępne po utworzeniu modelu. Najpierw zapisz dane, potem dodasz warianty z kodami SKU i wgrasz zdjęcia.
-            </p>
-          </section>
-        </div>
-      </div>
-      <SaveBar
-        form="product-form"
-        message={formError ?? "Model powstanie jako szkic. Opublikujesz go po dodaniu rozmiarów."}
-        error={Boolean(formError)}
-        saving={saving}
-        primaryLabel="Utwórz model"
-        savingLabel="Tworzenie…"
-        onDiscard={() => router.push("/admin/products")}
-        discardLabel="Anuluj"
-      />
-    </>
-  );
-}
-
-function SaveBar({
-  form,
-  message,
-  error,
-  saving,
-  primaryLabel,
-  savingLabel = "Zapisywanie…",
-  onDiscard,
-  discardLabel = "Odrzuć",
-}: {
-  form: string;
-  message: string;
-  error: boolean;
-  saving: boolean;
-  primaryLabel: string;
-  savingLabel?: string;
-  onDiscard: () => void;
-  discardLabel?: string;
-}) {
-  return (
-    <div className="sticky bottom-0 z-20 border-t border-line bg-background animate-in slide-in-from-bottom-2 fade-in-0 duration-300">
-      <div className="flex max-w-[1400px] flex-wrap items-center gap-4 px-8 py-3 lg:pl-[calc(2rem+180px+3rem)]">
-        <p role={error ? "alert" : "status"} className={error ? "flex-1 text-small text-danger" : "flex-1 text-small text-ink-2"}>
-          {message}
-        </p>
-        <Button variant="text" onClick={onDiscard} disabled={saving}>
-          {discardLabel}
-        </Button>
-        <Button type="submit" form={form} disabled={saving}>
-          {saving ? savingLabel : primaryLabel}
-        </Button>
-      </div>
-    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useFlash } from "@/components/admin/ui/flash";
 import { Field, NumberInput, Select } from "@/components/admin/ui/field";
@@ -43,7 +43,13 @@ const parseCm = (text: string): number | null => {
  * symbole konserwacji i wymiary gotowego wyrobu dla rozmiarów, w których model występuje. Zapis osobny od danych
  * modelu (`PUT /products/{id}/specification`).
  */
-export function SpecificationSection({ product }: { product: AdminProduct }) {
+export function SpecificationSection({
+  product,
+  onDirtyChange,
+}: {
+  product: AdminProduct;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const refresh = useProductRefresh(product.id);
   const flash = useFlash();
   const sizesQuery = useSizes();
@@ -71,6 +77,7 @@ export function SpecificationSection({ product }: { product: AdminProduct }) {
     ),
   );
   const [dirty, setDirty] = useState(false);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
