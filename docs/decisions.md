@@ -399,8 +399,10 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Klucz API, nie subskrypcja:** plany Pro/Max są do osobistego użytku, aplikacja płaci za zużycie z konta Claude
   Console. `ANTHROPIC_API_KEY` tylko w `.env`; bez niego funkcja jest ukryta. Limit wydatków ustawia się w Console,
   limit zapytań to 10/min i 100/h.
-- **Model `claude-opus-5-5`:** szacunkowo ok. 0,05 USD za komplet w 4 językach, przy tej skali jakość tekstu jest ważniejsza niż
-  cena. Jedno zapytanie ze strukturą JSON (structured outputs), więc wszystkie języki mówią to samo.
+- **Model `claude-haiku-5-5`** *(użytkownik, 2026-12-13; pierwsza wersja używała Opusa 5.5)*: najtańszy, szacunkowo ok.
+  0,002 USD za komplet w 4 językach. Wysiłek `high`, żeby mały model trzymał się faktów. Zmiana modelu:
+  `showroom.ai.model` w `application.yml`. Jedno zapytanie ze strukturą JSON (structured outputs), więc wszystkie
+  języki mówią to samo. Odmowa filtra bezpieczeństwa wraca jako `catalog.copy.refused` (Haiku nie ma modelu zapasowego w API).
 - **Dane:** do Anthropic trafiają tylko nazwa, kategoria, słowa kluczowe, opis i uwaga o pielęgnacji, nigdy dane kupców.
 - **Architektura:** port `ProductCopywriter` w `catalog`, adapter `adapter/out/ai` (oficjalne SDK); błąd usługi to
   `ExternalServiceException` → 503. Dwie próby po 45 s, bo Cloudflare zrywa żądanie po 100 s.

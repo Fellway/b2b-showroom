@@ -8,11 +8,11 @@ import com.anthropic.errors.PaymentRequiredException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.EnforcedSpendLimitReachedException;
-import com.anthropic.models.beta.AnthropicBeta;
-import com.anthropic.models.beta.messages.BetaOutputConfig;
-import com.anthropic.models.beta.messages.BetaStopReason;
-import com.anthropic.models.beta.messages.MessageCreateParams;
-import com.anthropic.models.beta.messages.StructuredMessage;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.OutputConfig;
+import com.anthropic.models.messages.StopReason;
+import com.anthropic.models.messages.StructuredMessage;
+import com.anthropic.models.messages.StructuredOutputConfig;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -137,20 +137,18 @@ class ClaudeProductCopywriter implements ProductCopywriter {
                 .maxTokens(MAX_TOKENS)
                 .system(RULES)
                 .addUserMessage(request)
-                // gdy filtr bezpieczeństwa modelu odmówi, API samo powtarza zapytanie na innym modelu
-                .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
-                .fallbacksDefault()
-                .outputConfig(shape, BetaOutputConfig.Effort.MEDIUM)
+                // wyższy niż domyślny: mały model ma się trzymać podanych faktów i dobrze pisać w 4 językach
+                .outputConfig(StructuredOutputConfig.<T>builder().format(shape).effort(OutputConfig.Effort.HIGH).build())
                 .build();
         try {
-            StructuredMessage<T> message = client.beta().messages().create(params);
+            StructuredMessage<T> message = client.messages().create(params);
             log.info("Claude product copy: {} input and {} output tokens",
                     message.usage().inputTokens(), message.usage().outputTokens());
-            BetaStopReason stopReason = message.stopReason().orElse(null);
-            if (BetaStopReason.REFUSAL.equals(stopReason)) {
+            StopReason stopReason = message.stopReason().orElse(null);
+            if (StopReason.REFUSAL.equals(stopReason)) {
                 throw new BusinessRuleViolationException("catalog.copy.refused", "The model declined to write this text");
             }
-            if (!BetaStopReason.END_TURN.equals(stopReason)) {
+            if (!StopReason.END_TURN.equals(stopReason)) {
                 log.warn("Claude product copy ended early: {}", stopReason);
                 throw unavailable();
             }

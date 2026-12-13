@@ -75,11 +75,11 @@ class ClaudeProductCopywriterTest {
 
         assertThat(requests).hasSize(1);
         JsonNode request = requests.getFirst();
-        assertThat(request.path("model").asText()).isEqualTo("claude-opus-5-5");
+        assertThat(request.path("model").asText()).isEqualTo("claude-haiku-5-5");
         assertThat(request.path("messages").toString()).contains("Sukienka midi Klara", "Sukienki", "kopertowa, wiskoza");
         assertThat(request.path("output_config").path("format").path("type").asText()).isEqualTo("json_schema");
-        assertThat(request.path("fallbacks").asText()).isEqualTo("default");
-        assertThat(headers.getFirst().toString()).contains("test-key", "server-side-fallback-2026-07-01");
+        assertThat(request.path("output_config").path("effort").asText()).isEqualTo("high");
+        assertThat(headers.getFirst().toString()).contains("test-key");
     }
 
     @Test
@@ -145,7 +145,7 @@ class ClaudeProductCopywriterTest {
     }
 
     private CopywriterProperties properties(String key) {
-        return new CopywriterProperties(key, "claude-opus-5-5",
+        return new CopywriterProperties(key, "claude-haiku-5-5",
                 "http://localhost:" + server.getAddress().getPort(), Duration.ofSeconds(5));
     }
 
@@ -161,7 +161,7 @@ class ClaudeProductCopywriterTest {
 
     private static String message(String stopReason, String text) throws IOException {
         return JSON.writeValueAsString(Map.of(
-                "id", "msg_test", "type", "message", "role", "assistant", "model", "claude-opus-5-5",
+                "id", "msg_test", "type", "message", "role", "assistant", "model", "claude-haiku-5-5",
                 "content", text.isEmpty() ? List.of() : List.of(Map.of("type", "text", "text", text)),
                 "stop_reason", stopReason,
                 "usage", Map.of("input_tokens", 500, "output_tokens", 700)));
