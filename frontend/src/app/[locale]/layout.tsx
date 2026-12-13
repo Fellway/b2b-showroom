@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Golos_Text } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -13,14 +12,8 @@ import { ConsentBanner } from "@/components/site/consent-banner";
 import { SelectionDrawer } from "@/components/selection/selection-drawer";
 import { BuyerSessionBootstrap } from "@/components/account/session-bootstrap";
 import { LegalNotices } from "@/components/account/legal-notices";
+import { golos } from "@/fonts";
 import "../globals.css";
-
-const golos = Golos_Text({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "500"],
-  variable: "--font-golos",
-  display: "swap",
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

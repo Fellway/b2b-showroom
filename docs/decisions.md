@@ -381,3 +381,10 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   (34, 36, 36,5…), potem literowe (XXS, XS, S, M, L, XL, XXL/2XL, 3XL…), na końcu pozostałe alfabetycznie.
   Obowiązuje w panelu, katalogu, filtrach i PDF; API zwraca listę rozmiarów już posortowaną. Migracja V8 usuwa
   `size.sort_order`.
+
+## D38. Font interfejsu w repozytorium *(użytkownik, 2026-12-13)*
+- **Decyzja:** Golos Text (licencja OFL) leży w `frontend/src/fonts/` i ładuje go `next/font/local`, jedna definicja
+  dla katalogu i panelu. Wcześniej `next/font/google` pobierał pliki z Google przy każdym buildzie i 2026-12-12 dwa razy
+  przerwał przez to CI (w tym wdrożenie).
+- **Jeden plik zmienny TTF zamiast czterech podzbiorów woff2:** po kompresji przez Caddy ok. 94 KB wobec 97 KB
+  wcześniej, więc konwersja i dzielenie na podzbiory nic by nie dały.
