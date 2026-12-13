@@ -9,7 +9,7 @@ import java.util.Objects;
  */
 public abstract sealed class DomainException extends RuntimeException
         permits InvalidValueException, BusinessRuleViolationException, ResourceNotFoundException,
-                ResourceConflictException, ConcurrentModificationException {
+                ResourceConflictException, ConcurrentModificationException, ExternalServiceException {
 
     private final String code;
 

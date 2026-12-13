@@ -10,6 +10,7 @@ import {
   type TranslationDraft,
 } from "@/lib/admin/product-editor";
 import { cn } from "@/lib/utils";
+import { DescriptionAssistant, TranslationAssistant } from "./copy-assistant";
 import { Section } from "./section";
 
 type Props = {
@@ -61,6 +62,7 @@ export function DetailsSection({ draft, errors, onChange }: Props) {
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-5 border-t border-line pt-6 md:grid-cols-2">
+        <DescriptionAssistant draft={draft} onChange={onChange} />
         <Field label="Opis (polski)" requirement="optional" className="md:col-span-2">
           <TextArea value={pl.description} maxLength={10000} rows={4} onChange={(e) => setPl("description", e.target.value)} />
         </Field>
@@ -127,6 +129,7 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
           : `Opcjonalne. Brak: ${missing.map((l) => LANGUAGE_LABEL[l].toLowerCase()).join(", ")}. Bez tłumaczenia katalog pokazuje tekst polski.`
       }
     >
+      <TranslationAssistant draft={draft} onChange={onChange} />
       <div role="tablist" aria-label="Język tłumaczenia" className="flex gap-1 border-b border-line">
         {TARGETS.map((language) => {
           const filled = isTranslationFilled(draft.translations[language]);
@@ -163,7 +166,7 @@ export function TranslationsSection({ draft, errors, onChange }: Props) {
       <div role="tabpanel" className="mt-2">
         <div className="hidden grid-cols-2 gap-6 pt-4 text-meta text-ink-3 md:grid">
           <span>Polski: wzorzec</span>
-          <span lang={target}>{LANGUAGE_LABEL[target]}: wklej tłumaczenie</span>
+          <span lang={target}>{LANGUAGE_LABEL[target]}</span>
         </div>
         {rows.map((row) => (
           <div key={row.field} className="grid gap-x-6 gap-y-2 border-b border-line py-4 md:grid-cols-2">

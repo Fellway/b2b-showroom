@@ -388,3 +388,19 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
   przerwał przez to CI (w tym wdrożenie).
 - **Jeden plik zmienny TTF zamiast czterech podzbiorów woff2:** po kompresji przez Caddy ok. 94 KB wobec 97 KB
   wcześniej, więc konwersja i dzielenie na podzbiory nic by nie dały.
+
+## D39. Opisy i tłumaczenia modeli przez Claude API *(użytkownik, 2026-12-13)*
+- **Decyzja:** w edytorze modelu „Wygeneruj opis” pisze opis ze słów kluczowych po polsku i od razu tłumaczy go
+  z nazwą na en/cs/uk, a „Przetłumacz z polskiego” tłumaczy teksty napisane ręcznie. Zastępuje odłożony pomysł
+  z DeepL (D36).
+- **Człowiek zatwierdza:** API niczego nie zapisuje, teksty trafiają do formularza, można je poprawić albo cofnąć.
+  Polecenie zabrania dopisywania faktów (skład, certyfikaty, wymiary) i myślników (D36); myślniki dodatkowo usuwa
+  `ProductCopyService`.
+- **Klucz API, nie subskrypcja:** plany Pro/Max są do osobistego użytku, aplikacja płaci za zużycie z konta Claude
+  Console. `ANTHROPIC_API_KEY` tylko w `.env`; bez niego funkcja jest ukryta. Limit wydatków ustawia się w Console,
+  limit zapytań to 10/min i 100/h.
+- **Model `claude-opus-5-5`:** szacunkowo ok. 0,05 USD za komplet w 4 językach, przy tej skali jakość tekstu jest ważniejsza niż
+  cena. Jedno zapytanie ze strukturą JSON (structured outputs), więc wszystkie języki mówią to samo.
+- **Dane:** do Anthropic trafiają tylko nazwa, kategoria, słowa kluczowe, opis i uwaga o pielęgnacji, nigdy dane kupców.
+- **Architektura:** port `ProductCopywriter` w `catalog`, adapter `adapter/out/ai` (oficjalne SDK); błąd usługi to
+  `ExternalServiceException` → 503. Dwie próby po 45 s, bo Cloudflare zrywa żądanie po 100 s.

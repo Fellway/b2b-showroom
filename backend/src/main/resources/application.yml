@@ -172,6 +172,15 @@ showroom:
         path: /api/v1/admin/email-templates/*/preview
         limits:
           - { capacity: 120, period: 1m }
+      - name: admin-product-copy      # każde zapytanie do Claude API kosztuje (D39)
+        method: POST
+        path: /api/v1/admin/product-copy/*
+        limits:
+          - { capacity: 10, period: 1m }
+          - { capacity: 100, period: 1h }
+  ai:                                 # opisy i tłumaczenia modeli przez Claude API (D39)
+    api-key: ${ANTHROPIC_API_KEY:}    # klucz z platform.claude.com; pusty = funkcja ukryta w panelu
+    model: claude-opus-5-5
   legal:                              # dokumenty prawne (D25)
     # pusta baza → wzory regulaminu i polityki prywatności (classpath:legal/templates) jako wersja 1;
     # wzory mają pola do uzupełnienia i wymagają weryfikacji prawnej przed produkcją

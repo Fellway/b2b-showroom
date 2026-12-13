@@ -49,6 +49,13 @@ Ograniczenia — **nie do pracy z prawdziwymi kupcami:**
 Przejście na domenę: wpisy z [Mikrus za Cloudflare](#mikrus-za-cloudflare-d30) w `.env`, certyfikaty w `certs/`,
 `docker compose up -d` (dane zostają).
 
+## Opisy modeli od AI (D39)
+
+Opcjonalne. Na [platform.claude.com](https://platform.claude.com): środki na koncie, miesięczny limit wydatków i klucz
+w *API keys*. Na serwerze wpisz go do `/opt/showroom/deploy/.env` jako `ANTHROPIC_API_KEY=` i uruchom
+`docker compose up -d backend`. Bez klucza panel nie pokazuje przycisków AI. Zużycie: Console → *Usage*; błędy
+i liczba tokenów są w logu backendu („Claude product copy”, „Claude API”).
+
 ## Mikrus za Cloudflare (D30)
 
 Mikrus to kontener LXC bez własnego IPv4: ma adres IPv6 (porty bez ograniczeń) i kilka przekierowanych portów na

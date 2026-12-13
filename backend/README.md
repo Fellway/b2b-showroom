@@ -41,6 +41,7 @@ pobiera Maven 3.9.16. Polecenia Maven uruchamiaj z katalogu `backend/`.
 | `SHOWROOM_PUBLIC_BASE_URL` | przy e-mailach | publiczny adres showroomu — z niego linki w e-mailach (domyślnie `http://localhost:3000`) |
 | `SHOWROOM_MAIL_LOGO_URL` | nie | publiczny adres (https) logo w nagłówku e-maili; brak = nazwa marki jako wordmark (D34) |
 | `SPRING_MAIL_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD` | przy e-mailach | serwer SMTP (port 587, STARTTLS wymagany); brak hosta przy włączonych e-mailach = błąd startu |
+| `ANTHROPIC_API_KEY` | nie | opisy i tłumaczenia modeli przez Claude API (D39); brak = funkcja wyłączona, panel ukrywa przyciski |
 
 ## Dane demonstracyjne
 
@@ -122,6 +123,7 @@ Kluczowe decyzje:
   | `POST /api/v1/admin/auth/refresh` | 30/min |
   | `POST /api/v1/admin/email-templates/*/test` | 5/min i 20/h (D34) |
   | `POST /api/v1/admin/email-templates/*/preview` | 120/min |
+  | `POST /api/v1/admin/product-copy/*` | 10/min i 100/h (D39) |
 
   Adres klienta za reverse proxy: `server.forward-headers-strategy=native` — `X-Forwarded-For` jest honorowany wyłącznie od zaufanych (wewnętrznych) adresów proxy, więc proxy musi go ustawiać. Limity są w pamięci jednej instancji; przy skalowaniu poziomym potrzebny wspólny backend (Bucket4j JCache/Redis).
 
@@ -183,6 +185,7 @@ Panel (`/admin`, JWT):
 | Zdjęcia | `POST …/{id}/images` (multipart), `DELETE …/{id}/images/{imageId}`, `PUT …/{id}/images/order`, `PUT …/{id}/images/{imageId}/color` |
 | Słowniki | `/admin/categories`, `/admin/colors`, `/admin/sizes` (GET, POST, PUT `/{id}`, DELETE `/{id}`); rozmiary sortowane z oznaczeń (D37) |
 | Specyfikacja (D27) | `PUT /admin/products/{id}/specification` (`{version, composition:[{part, fibers:[{fiber, percent}]}], care:{washing, bleaching, drying, ironing, professional}, measurements:[{sizeId, values:{TOTAL_LENGTH: 98.5}}]}`) |
+| Teksty od AI (D39) | `GET /admin/product-copy` (`{available}`) · `POST /admin/product-copy/describe` (`{name, categoryId?, keywords, careInstructions?}`) · `POST /admin/product-copy/translate` (`{name, description?, careInstructions?}`) → `{translations:{pl?, en, cs, uk}}`; niczego nie zapisuje. Błędy `catalog.copy.*`: `not-configured`, `account`, `unavailable` (503), `refused` (422) |
 | Tabele rozmiarów (D27) | `GET /admin/size-charts`, `PUT /admin/size-charts/{categoryId}` (`{version?, columns:[BUST…], rows:[{sizeId, values:{BUST:{min, max?}}}]}` → stan po zapisie), `DELETE /admin/size-charts/{categoryId}` |
 | Opiekunowie | `/admin/sales-representatives` (CRUD) |
 | Zestawienia | `GET /admin/line-sheets`, `GET /admin/line-sheets/{id}`, `GET /admin/line-sheets/{id}/pdf` |
