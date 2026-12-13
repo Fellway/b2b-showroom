@@ -79,7 +79,7 @@ public final class AdminProductResponses {
     /** @param careInstructions dodatkowa uwaga o pielęgnacji (symbole są w specyfikacji, D27) */
     public record TranslationResponse(String name, String description, String careInstructions) {
 
-        static TranslationResponse of(ProductTranslation translation) {
+        public static TranslationResponse of(ProductTranslation translation) {
             return new TranslationResponse(translation.name(), translation.description(), translation.careInstructions());
         }
     }

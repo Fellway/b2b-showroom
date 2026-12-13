@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }];
   },
+  // tylko lokalnie (w produkcji /api kieruje Caddy): opisy od AI trwają dłużej niż domyślne 30 s (D39)
+  experimental: { proxyTimeout: 100_000 },
   images: {
     // zdjęcia produktów serwuje backend pod /api/v1/media/products/** (klucze są niezmienne)
     localPatterns: [

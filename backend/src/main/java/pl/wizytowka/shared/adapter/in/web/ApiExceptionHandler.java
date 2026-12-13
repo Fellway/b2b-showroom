@@ -19,6 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import pl.wizytowka.shared.domain.BusinessRuleViolationException;
 import pl.wizytowka.shared.domain.ConcurrentModificationException;
 import pl.wizytowka.shared.domain.DomainException;
+import pl.wizytowka.shared.domain.ExternalServiceException;
 import pl.wizytowka.shared.domain.InvalidValueException;
 import pl.wizytowka.shared.domain.ResourceConflictException;
 import pl.wizytowka.shared.domain.ResourceNotFoundException;
@@ -43,6 +44,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case ResourceNotFoundException ignored -> HttpStatus.NOT_FOUND;
             case ResourceConflictException ignored -> HttpStatus.CONFLICT;
             case ConcurrentModificationException ignored -> HttpStatus.CONFLICT;
+            case ExternalServiceException ignored -> HttpStatus.SERVICE_UNAVAILABLE;
         };
         return problem(status, e.code(), e.getMessage());
     }

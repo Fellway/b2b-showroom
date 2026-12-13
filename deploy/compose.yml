@@ -74,6 +74,8 @@ services:
       SPRING_MAIL_PORT: ${SMTP_PORT:-587}
       SPRING_MAIL_USERNAME: ${SMTP_USERNAME:-}
       SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      # opisy i tłumaczenia modeli przez Claude API (D39); pusty = przyciski ukryte w panelu
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # bezpieczne wartości produkcyjne — nie nadpisywać w .env
       SHOWROOM_REFRESH_COOKIE_SECURE: "true"
       SHOWROOM_RATE_LIMIT_ENABLED: "true"

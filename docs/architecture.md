@@ -13,6 +13,7 @@ przeglądarka kupca / admina
                                    │
                                    ├── PostgreSQL 18 (Flyway V1–V3)
                                    ├── SMTP (tylko e-maile transakcyjne kont kupców, D23)
+                                   ├── Claude API (opisy i tłumaczenia modeli na żądanie z panelu, D39)
                                    └── FileStorage: dysk lokalny (docelowo S3) — zdjęcia, PDF-y
 ```
 

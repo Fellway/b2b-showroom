@@ -25,6 +25,7 @@
         <openhtmltopdf.version>1.1.87</openhtmltopdf.version>
         <twelvemonkeys.version>3.15.2</twelvemonkeys.version>
         <bucket4j.version>8.21.0</bucket4j.version>
+        <anthropic.version>3.21.0</anthropic.version>
     </properties>
 
     <dependencies>
@@ -102,6 +103,12 @@
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
+        </dependency>
+        <!-- opisy i tłumaczenia modeli (D39): oficjalny klient Claude API -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>${anthropic.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>

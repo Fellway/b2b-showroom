@@ -60,7 +60,8 @@ administracyjny pod `/admin`.
   odświeżanie jest single-flight (dwa równoległe refresh-e backend traktuje jak kradzież sesji). Klient API
   (`src/lib/admin/api.ts`) ponawia żądanie raz po 401. Dane: TanStack Query; błędy po kodach (`src/lib/admin/errors.ts`).
 - Ekrany: Modele (lista z szybką ceną i ukrywaniem, kolumna „Braki”), edytor modelu w krokach (dane, tłumaczenia
-  wklejane obok polskiego wzorca, kolory × rozmiary z SKU, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia
+  obok polskiego wzorca, opis ze słów kluczowych i tłumaczenie przez AI z „Cofnij” (D39, `src/lib/admin/product-copy.ts`,
+  widoczne tylko z kluczem API na serwerze), kolory × rozmiary z SKU, zdjęcia), Kategorie / Kolory / Rozmiary, Zestawienia
   (leady z kontaktem i PDF), Kupcy (wnioski do akceptacji z licznikiem w nawigacji, akceptacja / odrzucenie /
   zawieszenie / usunięcie konta, rejestr zgód), Statystyki, Opiekunowie, Dokumenty prawne (szkic w 4 językach
   z podglądem → publikacja wersji, tylko ADMIN; `?edit=<id>`), E-maile (D34: 7 e-maili kont kupców — pola treści
