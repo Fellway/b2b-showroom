@@ -144,7 +144,7 @@ function LinesStep({ lines, onContinue }: { lines: SelectionLine[]; onContinue: 
                   <p className="mt-0.5 flex items-center gap-1.5 text-meta text-ink-3">
                     <span
                       aria-hidden
-                      className="inline-block size-2.5 border border-black/15"
+                      className="inline-block size-2.5 border border-swatch-edge"
                       style={{ backgroundColor: line.colorHex ?? "transparent" }}
                     />
                     {line.colorName} · {line.styleCode}

@@ -12,6 +12,7 @@ import { ConsentBanner } from "@/components/site/consent-banner";
 import { SelectionDrawer } from "@/components/selection/selection-drawer";
 import { BuyerSessionBootstrap } from "@/components/account/session-bootstrap";
 import { LegalNotices } from "@/components/account/legal-notices";
+import { ThemeRoot } from "@/components/theme/theme-root";
 import { golos } from "@/fonts";
 import "../globals.css";
 
@@ -32,7 +33,14 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 /** `viewport-fit=cover` — przyklejone paski (zestawienie, przycisk dodania) omijają wcięcie ekranu przez safe-area. */
-export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
+export const viewport: Viewport = {
+  // motyw urządzenia; własny wybór nadpisuje `src/lib/theme.ts`
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+  ],
+  viewportFit: "cover",
+};
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -48,8 +56,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("site");
 
   return (
-    <html lang={locale} className={golos.variable}>
+    <html lang={locale} className={golos.variable} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        <ThemeRoot />
         <NextIntlClientProvider>
           <a
             href="#content"

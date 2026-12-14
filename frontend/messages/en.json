@@ -9,6 +9,8 @@
     "allProducts": "All",
     "skipToContent": "Skip to content",
     "language": "Language",
+    "themeDark": "Switch to dark theme",
+    "themeLight": "Switch to light theme",
     "selection": "Line sheet",
     "home": "Fabian's Style home",
     "demoNotice": "Demo catalogue: products and prices are illustrative.",

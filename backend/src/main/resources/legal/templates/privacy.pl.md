@@ -54,6 +54,7 @@ Gdy piszesz lub dzwonisz do opiekuna handlowego, przetwarzamy dane z koresponden
 - `showroom_buyer_refresh` — ciasteczko sesji zalogowanego kupca (niezbędne).
 - `fs-buyer-session` — znacznik, że na tym urządzeniu jest zalogowany kupiec (niezbędne).
 - `fs-line-sheet` — Twój wybór produktów do zestawienia, bez cen (niezbędne do działania funkcji, z której korzystasz).
+- `fs-theme` — wybrany motyw (jasny albo ciemny), gdy inny niż w ustawieniach urządzenia (niezbędne do działania funkcji, z której korzystasz).
 - `fs-consent` — Twoja decyzja w sprawie statystyk, ważna 12 miesięcy (niezbędne).
 - `fs-visitor`, `fs-session` — identyfikatory statystyk, wyłącznie po wyrażeniu zgody.
 

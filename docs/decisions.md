@@ -414,3 +414,11 @@ można je rewidować, jeśli zmienią się okoliczności. Nowe decyzje dopisuj n
 - **Skutki:** szkic powstaje po pierwszym kroku, więc przerwanie pracy niczego nie gubi. Krok jest w adresie (`?krok=`)
   i działa odświeżanie oraz „Wstecz”. Przejście do innego kroku zapisuje dane i tłumaczenia, a kolejne kroki są
   zamontowane i ukryte, więc nie przerywa to wysyłania zdjęć. Kreator działa tylko dla szkicu; bez zmian w API.
+
+## D41. Motyw ciemny *(użytkownik, 2026-12-14)*
+- **Decyzja:** katalog i panel mają motyw ciemny. Bez własnego wyboru obowiązuje ustawienie urządzenia; przełącznik
+  (słońce / księżyc) jest w nagłówku katalogu i w menu panelu. PDF, e-maile i wydruk zostają jasne.
+- **Jak:** ciemny motyw podmienia tylko wartości tokenów w `globals.css`, komponenty się nie zmieniają. Skrypt na początku
+  `<body>` ustawia `data-theme` przed pierwszym malowaniem, więc strona nie miga, a strony statyczne zostają wspólne.
+- **Zapis w przeglądarce:** `fs-theme` tylko wtedy, gdy wybór różni się od urządzenia (niezbędne, bez zgody). Wzory
+  polityki prywatności już go wymieniają; opublikowaną wersję trzeba uzupełnić w panelu.

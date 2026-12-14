@@ -63,7 +63,7 @@ export function ColorsView() {
                   <Td>
                     <span
                       aria-hidden
-                      className="block size-5 border border-black/15"
+                      className="block size-5 border border-swatch-edge"
                       style={{ backgroundColor: color.hex ?? "transparent" }}
                     />
                   </Td>

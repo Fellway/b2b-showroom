@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -22,9 +21,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { BrandLogo } from "@/components/site/brand-logo";
+import { ThemeIcon } from "@/components/theme/theme-toggle";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePendingBuyersCount } from "@/lib/admin/buyers";
 import { session, type AdminIdentity } from "@/lib/admin/session";
+import { theme, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; badge?: "pendingBuyers" };
@@ -74,6 +76,7 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
   const router = useRouter();
   const pendingBuyers = usePendingBuyersCount().data ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
+  const currentTheme = useTheme();
 
   async function logout() {
     await session.logout();
@@ -92,6 +95,10 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
           <ExternalLink aria-hidden className="size-4" strokeWidth={1.5} />
           Katalog publiczny
         </a>
+        <button type="button" onClick={theme.toggle} className="inline-flex min-h-10 items-center gap-2 text-ink-2 hover:text-foreground lg:min-h-0 lg:py-1">
+          <ThemeIcon className="size-4" />
+          {currentTheme === "dark" ? "Jasny motyw" : "Ciemny motyw"}
+        </button>
         <button type="button" onClick={logout} className="inline-flex min-h-10 items-center gap-2 text-ink-2 hover:text-foreground lg:min-h-0 lg:py-1">
           <LogOut aria-hidden className="size-4" strokeWidth={1.5} />
           Wyloguj
@@ -105,7 +112,7 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
       {/* telefon / tablet: górny pasek */}
       <div className="flex h-14 items-center gap-3 border-b border-line bg-background px-5 lg:hidden">
         <Link href="/admin/line-sheets" aria-label="Panel: zestawienia" className="shrink-0">
-          <Image src="/brand/fabians-style-logo.png" alt="Fabian's Style" width={866} height={191} className="h-5 w-auto" />
+          <BrandLogo className="h-5" />
         </Link>
         <span className="text-meta text-ink-3">Panel</span>
         <button
@@ -123,7 +130,7 @@ export function AdminShell({ admin, children }: { admin: AdminIdentity; children
       <aside className="hidden border-r border-line bg-background lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex h-(--header-height) items-center gap-3 border-b border-line px-6">
           <Link href="/admin/products" aria-label="Panel: modele" className="shrink-0">
-            <Image src="/brand/fabians-style-logo.png" alt="Fabian's Style" width={866} height={191} className="h-6 w-auto" />
+            <BrandLogo className="h-6" />
           </Link>
           <span className="text-meta text-ink-3">Panel</span>
         </div>

@@ -161,7 +161,7 @@ export function ProductView({
                     active ? "border-foreground" : "border-edge hover:border-foreground",
                   )}
                 >
-                  <span className="block size-full border border-black/10" style={{ backgroundColor: option.hex ?? "transparent" }} />
+                  <span className="block size-full border border-black/10 dark:border-swatch-edge" style={{ backgroundColor: option.hex ?? "transparent" }} />
                   {hydrated && inSelection && (
                     <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-background bg-foreground" />
                   )}

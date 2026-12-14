@@ -81,7 +81,7 @@ export function CatalogToolbar({ facets, selectedColors, selectedSizes, query, s
                   >
                     <span
                       aria-hidden
-                      className="size-4 shrink-0 border border-black/15"
+                      className="size-4 shrink-0 border border-swatch-edge"
                       style={{ backgroundColor: color.hex ?? "transparent" }}
                     />
                     <span className="flex-1">{color.name}</span>

@@ -22,6 +22,7 @@
 | — | E-maile kont kupców: wygląd marki (HTML + tekst), edycja treści per język i podgląd w panelu, wysyłka testowa (D34) | ✅ 2026-12-08 |
 | — | Opisy modeli ze słów kluczowych i tłumaczenia przez Claude API (D39) | ✅ 2026-12-13, wymaga `ANTHROPIC_API_KEY` na serwerze |
 | — | Dodawanie modelu krok po kroku (D40) | ✅ 2026-12-13 |
+| — | Motyw ciemny katalogu i panelu (D41) | ✅ 2026-12-14 |
 
 Aplikacja działa lokalnie end-to-end na danych demonstracyjnych (z kontami kupców i wysyłką e-maili przez Brevo).
 CI na GitHubie: testy backendu (z bazą w Testcontainers), typy/lint/build frontendu, obrazy w GHCR z `main`. Repozytorium: [github.com/Fellway/b2b-showroom](https://github.com/Fellway/b2b-showroom).

@@ -28,7 +28,7 @@ export function LocaleSwitcher() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={`${t("site.language")}: ${t(`languages.${locale}`)}`}
-        className="flex h-10 items-center gap-1 px-3 text-small uppercase text-ink-2 transition-colors hover:text-foreground data-[state=open]:text-foreground"
+        className="flex h-10 items-center gap-1 px-2 text-small uppercase sm:px-3 text-ink-2 transition-colors hover:text-foreground data-[state=open]:text-foreground"
       >
         {locale}
         <ChevronDown aria-hidden className="size-3.5" strokeWidth={1.5} />
