@@ -174,8 +174,8 @@ function ColorBlock({
       </div>
 
       {variants.length > 0 ? (
-        <Table>
-          <thead>
+        <Table className="max-md:block">
+          <thead className="max-md:hidden">
             <tr>
               <Th className="w-20">Rozmiar</Th>
               <Th>SKU</Th>
@@ -185,7 +185,7 @@ function ColorBlock({
               </Th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {variants.map((variant) => (
               <VariantRow key={`${variant.id}:${variant.sku}:${variant.active}`} product={product} variant={variant} />
             ))}
@@ -270,10 +270,16 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
     }
   }
 
+  // na telefonie wiersz to siatka: rozmiar i SKU na całą szerokość, pod nimi aktywność i akcje
   return (
-    <Tr className={cn(!variant.active && "text-ink-3")}>
-      <Td className="tabular font-medium">{variant.size}</Td>
-      <Td>
+    <Tr
+      className={cn(
+        "max-md:grid max-md:grid-cols-[2.5rem_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:py-3",
+        !variant.active && "text-ink-3",
+      )}
+    >
+      <Td className="tabular font-medium max-md:p-0">{variant.size}</Td>
+      <Td className="max-md:col-span-2 max-md:p-0">
         <input aria-label={`SKU rozmiaru ${variant.size}`} className={cellInput} value={sku} maxLength={64} onChange={(e) => setSku(e.target.value)} />
         {error && (
           <p role="alert" className="mt-1 text-meta text-danger">
@@ -281,8 +287,8 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
           </p>
         )}
       </Td>
-      <Td>
-        <label className="inline-flex cursor-pointer items-center gap-2">
+      <Td className="max-md:col-start-2 max-md:p-0">
+        <label className="inline-flex cursor-pointer items-center gap-2 max-md:h-10">
           <input
             type="checkbox"
             className="size-4 accent-foreground"
@@ -291,10 +297,13 @@ function VariantRow({ product, variant }: { product: AdminProduct; variant: Vari
             onChange={(e) => save(e.target.checked, e.target.checked ? `Rozmiar ${variant.size} aktywny` : `Rozmiar ${variant.size} wyłączony`)}
           />
           <span className="sr-only">Aktywny rozmiar {variant.size}</span>
-          <span aria-hidden>{variant.active ? "Tak" : "Nie"}</span>
+          <span aria-hidden>
+            <span className="md:hidden">Aktywny: </span>
+            {variant.active ? "Tak" : "Nie"}
+          </span>
         </label>
       </Td>
-      <Td className="text-right">
+      <Td className="text-right max-md:p-0">
         {changed ? (
           <span className="inline-flex items-center gap-1">
             <Button variant="text" size="sm" onClick={() => setSku(variant.sku)} disabled={pending}>
@@ -370,7 +379,7 @@ function AddSizes({
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 bg-well p-5">
+    <form onSubmit={submit} className="mt-4 bg-well p-4 md:p-5">
       <div className="flex items-baseline justify-between">
         <p className="text-meta text-ink-3">Wybierz rozmiary i sprawdź podpowiedziane SKU</p>
         <Button variant="text" size="sm" onClick={onDone}>
