@@ -32,7 +32,7 @@ export async function ProductCard({ product, priority }: { product: ProductCardD
               <span
                 key={color.id}
                 aria-hidden
-                className="inline-block size-2.5 border border-black/15"
+                className="inline-block size-2.5 border border-swatch-edge"
                 style={{ backgroundColor: color.hex ?? "transparent" }}
               />
             ))}

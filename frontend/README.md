@@ -104,6 +104,8 @@ Na Windowsie: `scripts\dev-up.ps1 -Seed -Frontend` stawia bazę, backend, dane d
   rozmiarówki na aktywne rozmiary) i danych konta w języku żądania.
 - **Nagłówek na stronach statycznych:** komponenty z `useSearchParams` muszą być w granicy `Suspense`
   (`CategoryNav`) albo czytać adres w obsłudze zdarzenia (`LocaleSwitcher`) — inaczej prerender kończy się błędem.
+- **Motyw** (D41, `src/lib/theme.ts`, `components/theme/`): atrybut `data-theme` na `<html>`, paleta w `globals.css`,
+  wybór w localStorage (`fs-theme`) tylko, gdy inny niż w urządzeniu.
 - **Analityka** (`src/lib/analytics.ts`) bez ciasteczek: zdarzenia paczkami, tylko identyfikator sesji karty.
   Trwały identyfikator odwiedzającego czeka na decyzję o zgodzie.
 - **Kierunek wizualny:** standard kategorii na poziomie COS / Arket — kontrakt w

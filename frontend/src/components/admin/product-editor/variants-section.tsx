@@ -155,7 +155,7 @@ function ColorBlock({
   return (
     <div aria-labelledby={`color-${color.id}`}>
       <div className="flex flex-wrap items-center gap-3 pb-3">
-        <span aria-hidden className="size-4 border border-black/15" style={{ backgroundColor: color.hex ?? "transparent" }} />
+        <span aria-hidden className="size-4 border border-swatch-edge" style={{ backgroundColor: color.hex ?? "transparent" }} />
         <h3 id={`color-${color.id}`} className="font-medium">
           {color.name}
         </h3>

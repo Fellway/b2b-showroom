@@ -14,7 +14,7 @@ type FlagComponent = (props: { className?: string; "aria-hidden"?: boolean }) =>
 /** Flaga jako SVG (Windows nie wyświetla emoji flag). Brak flagi dla kodu = neutralny prostokąt. */
 export function CountryFlag({ code, className }: { code: string; className?: string }) {
   const Flag = (Flags as unknown as Record<string, FlagComponent | undefined>)[code];
-  const box = cn("inline-block h-3.5 w-[21px] shrink-0 border border-black/10", className);
+  const box = cn("inline-block h-3.5 w-[21px] shrink-0 border border-black/10 dark:border-swatch-edge", className);
   return Flag ? <Flag aria-hidden className={box} /> : <span aria-hidden className={cn(box, "bg-well")} />;
 }
 

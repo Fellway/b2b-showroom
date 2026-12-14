@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { SalesRepresentative } from "@/lib/types";
+import { BrandLogo } from "./brand-logo";
 import { FooterContacts } from "./footer-contacts";
 import { ConsentSettingsLink } from "./consent-banner";
 
@@ -33,7 +33,7 @@ export async function SiteFooter({ representatives }: { representatives: SalesRe
         </div>
       </div>
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line px-5 py-6 text-meta text-ink-3 md:px-8">
-        <Image src="/brand/fabians-style-logo.png" alt="" width={866} height={191} className="h-5 w-auto opacity-80" />
+        <BrandLogo alt="" className="h-5 opacity-80" />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <ConsentSettingsLink />
           <p>{t("footer.rights", { year: new Date().getFullYear() })}</p>

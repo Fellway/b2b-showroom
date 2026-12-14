@@ -54,6 +54,7 @@ Když obchodnímu zástupci napíšete nebo zavoláte, zpracováváme údaje z k
 - `showroom_buyer_refresh` — cookie relace přihlášeného odběratele (nezbytná).
 - `fs-buyer-session` — značka, že je na tomto zařízení přihlášen odběratel (nezbytná).
 - `fs-line-sheet` — váš výběr produktů do přehledu, bez cen (nezbytný pro funkci, kterou používáte).
+- `fs-theme` — zvolený motiv (světlý nebo tmavý), pokud se liší od nastavení zařízení (nezbytný pro funkci, kterou používáte).
 - `fs-consent` — vaše rozhodnutí o statistikách, platné 12 měsíců (nezbytné).
 - `fs-visitor`, `fs-session` — identifikátory statistik, pouze s vaším souhlasem.
 

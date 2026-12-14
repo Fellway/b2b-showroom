@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { BrandLogo } from "@/components/site/brand-logo";
 import { Button } from "@/components/ui/button";
 import { session } from "@/lib/admin/session";
 import { useSession } from "@/lib/admin/use-session";
@@ -44,7 +44,7 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-5" noValidate={false}>
       <div className="mb-4 flex flex-col items-start gap-3">
-        <Image src="/brand/fabians-style-logo.png" alt="Fabian's Style" width={866} height={191} priority className="h-8 w-auto" />
+        <BrandLogo priority className="h-8" />
         <h1 className="text-body font-medium">Panel administracyjny</h1>
       </div>
       <Field label="E-mail">

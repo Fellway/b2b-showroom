@@ -54,6 +54,7 @@ When you write to or call a sales representative, we process the data from that 
 - `showroom_buyer_refresh` — session cookie of a signed-in buyer (strictly necessary).
 - `fs-buyer-session` — marker that a buyer is signed in on this device (strictly necessary).
 - `fs-line-sheet` — your product selection for a line sheet, without prices (necessary for the feature you use).
+- `fs-theme` — your chosen theme (light or dark), if it differs from your device setting (necessary for the feature you use).
 - `fs-consent` — your decision about statistics, valid for 12 months (strictly necessary).
 - `fs-visitor`, `fs-session` — statistics identifiers, only with your consent.
 

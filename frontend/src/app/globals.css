@@ -2,10 +2,13 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Fabian's Style — katalog hurtowy.
  * Biel jako tło, ciepłoszary podkład pod zdjęcia, czerń logo jako jedyny kolor interfejsu.
  * Kolor na stronie należy do kolekcji (printy sukienek), nie do interfejsu.
+ * Motyw ciemny (D41) podmienia wartości tych samych tokenów; atrybut `data-theme` ustawia `src/lib/theme.ts`.
  */
 
 @theme inline {
@@ -17,6 +20,8 @@
   --color-line: var(--line);
   --color-edge: var(--edge);
   --color-danger: var(--danger);
+  --color-swatch-edge: var(--swatch-edge);
+  --color-overlay: var(--overlay);
 
   /* aliasy oczekiwane przez komponenty shadcn/ui */
   --color-card: var(--background);
@@ -59,8 +64,8 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* cień tylko na warstwach nałożonych na stronę (DESIGN.md › Elevation) */
-  --shadow-menu: 0 12px 32px -16px rgb(17 17 17 / 0.3);
-  --shadow-panel: -24px 0 48px -32px rgb(17 17 17 / 0.35);
+  --shadow-menu: 0 12px 32px -16px var(--shadow-menu-color);
+  --shadow-panel: -24px 0 48px -32px var(--shadow-panel-color);
 }
 
 :root {
@@ -74,9 +79,33 @@
   --edge: #8a8782;
   --scrollbar: #c9c6c1;
   --danger: #a1271c;
+  --swatch-edge: rgb(0 0 0 / 0.15);
+  --overlay: rgb(0 0 0 / 0.25);
+  --shadow-menu-color: rgb(17 17 17 / 0.3);
+  --shadow-panel-color: rgb(17 17 17 / 0.35);
   --radius: 0px;
   --header-height: 4rem;
   color-scheme: light;
+}
+
+/* tylko ekran: wydruk zostaje czarny na białym. Kontrast na tle: ink-3 6.8:1, edge 4.2:1 */
+@media screen {
+  [data-theme="dark"] {
+    --background: #111110;
+    --foreground: #f3f1ee;
+    --well: #1f1e1c;
+    --ink-2: #c9c6c0;
+    --ink-3: #9f9b94;
+    --line: #302e2b;
+    --edge: #7a766f;
+    --scrollbar: #4a4743;
+    --danger: #f2897b;
+    --swatch-edge: rgb(255 255 255 / 0.25);
+    --overlay: rgb(0 0 0 / 0.6);
+    --shadow-menu-color: rgb(0 0 0 / 0.8);
+    --shadow-panel-color: rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
 }
 
 @layer base {

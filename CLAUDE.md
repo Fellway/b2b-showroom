@@ -36,6 +36,7 @@ etapów niżej; zmiana systemu wizualnego → `DESIGN.md`. Po zakończeniu etapu
 | — | Bez kodów EAN (tylko SKU) i automatyczna kolejność rozmiarów (D37, migracja V8) | ✅ |
 | — | Opisy modeli ze słów kluczowych i tłumaczenia przez Claude API, zatwierdzane w formularzu (D39) | ✅ wymaga `ANTHROPIC_API_KEY` |
 | — | Dodawanie modelu krok po kroku: dane, tłumaczenia, kolory/rozmiary/zdjęcia, specyfikacja (D40) | ✅ |
+| — | Motyw ciemny: katalog i panel, domyślnie według urządzenia, przełącznik w nagłówku i menu panelu (D41) | ✅ |
 
 Pracujemy etapami — nie piszemy całego systemu naraz. Przed startem etapu zadajemy pytania doprecyzowujące,
 jeśli decyzja zmienia kształt rozwiązania.

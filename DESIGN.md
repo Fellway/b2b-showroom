@@ -228,6 +228,9 @@ Achromatyczny, lekko ciepły zestaw: biel, pięć stopni ciepłej szarości i cz
 - **Suwak** (`scrollbar`): kciuk cienkiego paska przewijania (`scrollbar-width: thin`) na przezroczystym torze, globalnie.
 - **Krawędź próbki** (`swatch-edge`): 1 px półprzezroczystej czerni wokół każdej próbki koloru produktu, aby jasne kolory nie znikały na bieli.
 
+### Motyw ciemny (D41)
+Te same tokeny i reguły, inne wartości; motyw wybiera urządzenie albo przełącznik (ikona 16–18 px w nagłówku katalogu, wiersz w menu panelu). `paper` #111110, `ink` #f3f1ee, `well` #1f1e1c, `ink-2` #c9c6c0, `ink-3` #9f9b94 (6.8:1), `edge` #7a766f (4.2:1), `line` #302e2b, `scrollbar` #4a4743, `danger` #f2897b, `swatch-edge` biel 25% (czarne próbki nie znikają), zaciemnienie `overlay` 60% zamiast 25%. Logo staje się białe. Zdjęć nie przyciemniamy. Kolory wyłącznie przez tokeny: `white`, `black` ani HEX wpisany w komponencie psują drugi motyw. Poniżej 360 px szerokości przełącznik w nagłówku znika.
+
 ### Tertiary
 - **Czerwień błędu** (`danger`): wyłącznie komunikaty błędu (`role="alert"`) i obrys pola po nieudanej walidacji (`aria-invalid`, `:user-invalid`). Nigdy jako akcent i nigdy na przycisku — także usuwanie nie jest czerwone.
 
