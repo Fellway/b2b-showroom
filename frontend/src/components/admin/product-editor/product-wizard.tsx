@@ -12,7 +12,7 @@ import { isTranslationFilled, type AdminProduct } from "@/lib/admin/product-edit
 import { useUnsavedWarning } from "@/lib/admin/use-unsaved-warning";
 import { DetailsSection, TranslationsSection } from "./details-sections";
 import { ImagesSection } from "./images-section";
-import { SpecificationSection } from "./specification-section";
+import { SPECIFICATION_FORM_ID, SpecificationSection } from "./specification-section";
 import { useProductForm } from "./use-product-form";
 import { VariantsSection } from "./variants-section";
 import { WizardFrame } from "./wizard-frame";
@@ -83,7 +83,7 @@ export function ProductWizard({ product, step }: { product: AdminProduct; step: 
   const unsaved = form.dirty
     ? "Masz niezapisane zmiany w danych lub tłumaczeniach. Wróć do tego kroku i przejdź dalej, aby je zapisać."
     : specificationDirty
-      ? "Najpierw zapisz specyfikację przyciskiem przy jej tytule."
+      ? "Zapisz specyfikację, zanim zakończysz."
       : null;
 
   const messages: Record<WizardStepId, string> = {
@@ -113,7 +113,11 @@ export function ProductWizard({ product, step }: { product: AdminProduct; step: 
           Wstecz
         </Button>
       )}
-      {last ? (
+      {last && specificationDirty ? (
+        <Button type="submit" form={SPECIFICATION_FORM_ID} disabled={busy}>
+          Zapisz specyfikację
+        </Button>
+      ) : last ? (
         <>
           <Button variant="secondary" onClick={() => void finish(false)} disabled={busy || unsaved !== null}>
             Zostaw jako szkic
@@ -164,7 +168,7 @@ export function ProductWizard({ product, step }: { product: AdminProduct; step: 
           <ImagesSection product={product} />
         </div>
         <div hidden={step !== "specyfikacja"}>
-          <SpecificationSection product={product} onDirtyChange={setSpecificationDirty} />
+          <SpecificationSection product={product} onDirtyChange={setSpecificationDirty} hideSave />
         </div>
       </div>
     </WizardFrame>

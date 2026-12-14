@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useFlash } from "@/components/admin/ui/flash";
 import { Field, NumberInput, Select } from "@/components/admin/ui/field";
@@ -38,6 +38,8 @@ const parseCm = (text: string): number | null => {
   return value > 0 && value <= 500 ? value : null;
 };
 
+export const SPECIFICATION_FORM_ID = "specification-form";
+
 /**
  * Specyfikacja modelu (D27): skład (włókna z udziałem % osobno dla materiału zasadniczego, podszewki, wstawek),
  * symbole konserwacji i wymiary gotowego wyrobu dla rozmiarów, w których model występuje. Zapis osobny od danych
@@ -46,9 +48,12 @@ const parseCm = (text: string): number | null => {
 export function SpecificationSection({
   product,
   onDirtyChange,
+  hideSave = false,
 }: {
   product: AdminProduct;
   onDirtyChange?: (dirty: boolean) => void;
+  /** kreator zapisuje z dolnego paska (`form={SPECIFICATION_FORM_ID}`) */
+  hideSave?: boolean;
 }) {
   const refresh = useProductRefresh(product.id);
   const flash = useFlash();
@@ -80,6 +85,12 @@ export function SpecificationSection({
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const errorMessageRef = useRef<HTMLParagraphElement>(null);
+
+  // komunikat jest pod długim formularzem, a przycisk zapisu zawsze na ekranie
+  useEffect(() => {
+    if (error) errorMessageRef.current?.scrollIntoView({ block: "center" });
+  }, [error]);
 
   /** Rozmiary, w których model występuje (warianty), w kolejności rozmiarówki. */
   const sizes = useMemo(() => {
@@ -103,7 +114,8 @@ export function SpecificationSection({
   function validate(): string | null {
     for (const part of GARMENT_PARTS) {
       const rows = (composition[part] ?? []).filter((row) => row.fiber || row.percent.trim());
-      if (rows.length === 0) continue;
+      // nowa część ma od razu wiersz „100%” bez włókna; dopóki nic nie wybrano, skład pozostaje niepodany
+      if (rows.every((row) => !row.fiber)) continue;
       if (rows.some((row) => !row.fiber)) return `${partLabel(part)}: wybierz włókno w każdym wierszu.`;
       if (rows.some((row) => !/^\d{1,3}$/.test(row.percent.trim()) || Number(row.percent) < 1)) {
         return `${partLabel(part)}: udział to liczba całkowita od 1 do 100.`;
@@ -123,7 +135,9 @@ export function SpecificationSection({
     return null;
   }
 
-  async function save() {
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (pending) return;
     const problem = validate();
     if (problem) {
       setError(problem);
@@ -167,12 +181,14 @@ export function SpecificationSection({
       title="Specyfikacja"
       description="Skład, symbole prania i wymiary gotowego modelu. Kupcy widzą je na karcie produktu we wszystkich językach (tłumaczenia są automatyczne)."
       actions={
-        <Button onClick={() => void save()} disabled={!dirty || pending}>
-          {pending ? "Zapisywanie…" : "Zapisz specyfikację"}
-        </Button>
+        !hideSave && (
+          <Button type="submit" form={SPECIFICATION_FORM_ID} disabled={!dirty || pending}>
+            {pending ? "Zapisywanie…" : "Zapisz specyfikację"}
+          </Button>
+        )
       }
     >
-      <div className="grid gap-10">
+      <form id={SPECIFICATION_FORM_ID} onSubmit={save} noValidate className="grid grid-cols-1 gap-10">
         {/* skład */}
         <div>
           <h3 className="text-small font-medium">Skład</h3>
@@ -220,6 +236,7 @@ export function SpecificationSection({
                         <span className="text-ink-3">%</span>
                       </div>
                       <Button
+                        type="button"
                         variant="icon"
                         size="icon"
                         aria-label="Usuń włókno"
@@ -343,8 +360,9 @@ export function SpecificationSection({
             <p className="mt-4 text-small text-ink-3">Wybierz wymiary, które chcesz podać.</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full border-collapse text-small">
-                <thead>
+              {/* na telefonie każdy rozmiar to osobna grupa pól z podpisami zamiast przewijanej tabeli */}
+              <table className="w-full border-collapse text-small max-md:block">
+                <thead className="max-md:hidden">
                   <tr className="text-left align-bottom text-meta text-ink-3">
                     <th scope="col" className="pb-2 pr-3 font-normal">Rozmiar</th>
                     {columns.map((column) => (
@@ -354,17 +372,21 @@ export function SpecificationSection({
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="max-md:block">
                   {sizes.map((size) => (
-                    <tr key={size.id} className="border-t border-line">
-                      <th scope="row" className="tabular py-1.5 pr-3 text-left font-normal">
+                    <tr key={size.id} className="border-t border-line max-md:grid max-md:grid-cols-2 max-md:gap-3 max-md:py-4">
+                      <th scope="row" className="tabular py-1.5 pr-3 text-left font-normal max-md:col-span-2 max-md:p-0 max-md:font-medium">
+                        <span className="md:hidden">Rozmiar </span>
                         {size.code}
                       </th>
                       {columns.map((column) => (
-                        <td key={column} className="px-1.5 py-1.5">
+                        <td key={column} className="px-1.5 py-1.5 max-md:flex max-md:flex-col max-md:justify-end max-md:gap-1.5 max-md:p-0">
+                          <span aria-hidden className="text-meta text-ink-3 md:hidden">
+                            {garmentLabel(column)}
+                          </span>
                           <NumberInput
                             aria-label={`Rozmiar ${size.code}: ${garmentLabel(column)} w cm`}
-                            className="w-24"
+                            className="md:w-24"
                             value={values[size.id]?.[column] ?? ""}
                             onChange={(e) => {
                               const text = e.target.value;
@@ -383,11 +405,11 @@ export function SpecificationSection({
         </div>
 
         {error && (
-          <p role="alert" className="text-small text-danger">
+          <p ref={errorMessageRef} role="alert" className="text-small text-danger">
             {error}
           </p>
         )}
-      </div>
+      </form>
     </Section>
   );
 }
